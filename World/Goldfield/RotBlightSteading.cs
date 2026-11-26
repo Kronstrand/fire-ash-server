@@ -1,6 +1,7 @@
 using fire_ash_server.Enums;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
+using fire_ash_server.Props.Items.Weapons;
 
 namespace fire_ash_server.World.Goldfield
 {
@@ -77,6 +78,16 @@ namespace fire_ash_server.World.Goldfield
             rotMinderThrum.AddFeat(FeatKey.MeleeAttack);
             rotMinderThrum.Faction = Program.WorldSoul.GetFaction(FactionKey.KettleKeepers);
             rotMinderThrum.SetDialogue(DialogueKey.RotMinder);
+            rotMinderThrum.AddEquippedItem(InventorySlot.MainHand, WeaponList.Machete());
+            rotMinderThrum.AddToInventory(new Item(
+                "Thrum's Pet Rock", 
+                "A small, smooth grey rock that Thrum has inexplicably taken to caring for. " +
+                "It has two tiny eyes painted on it and appears to be very well behaved.", 
+                1));
+            Item thrumsLunch = ConsumableList.Food("Thrum's Lunch");
+            thrumsLunch.Description = "A dented iron lunchbox containing a surprisingly modest portion of food.";
+            rotMinderThrum.AddToInventory(thrumsLunch);
+
             rotMinderThrum.GoToRoom(steading);
             rotMinderThrum.MoveToGroup(clayVats);
 

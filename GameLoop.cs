@@ -11,6 +11,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using fire_ash_server.Abstract_Entities;
 using fire_ash_server.Dialogue;
 using fire_ash_server.Enums;
@@ -28,6 +29,8 @@ namespace fire_ash_server
     {     
         public async Task Open(int port, string[] args)
         {
+            bool isProduction = Environment.MachineName == "moonzone";
+
             PrintLogo();
             
             ConsumableList.InitConsumableDicts();
@@ -49,6 +52,22 @@ namespace fire_ash_server
             Program.WorldTick.StartRoomsLoop();
 
             var builder = WebApplication.CreateBuilder(args);
+
+            if (isProduction)
+            {
+                var certificate = X509Certificate2.CreateFromPemFile(
+                    "/etc/letsencrypt/live/fireandashes.duckdns.org/fullchain.pem",
+                    "/etc/letsencrypt/live/fireandashes.duckdns.org/privkey.pem");
+
+                builder.WebHost.ConfigureKestrel(options =>
+                {
+                    options.ListenAnyIP(port, listenOptions =>
+                    {
+                        listenOptions.UseHttps(certificate);
+                    });
+                });
+            }
+
             var app = builder.Build();
             app.UseWebSockets();
 
@@ -68,7 +87,10 @@ namespace fire_ash_server
             });
 
             Console.WriteLine("Starting server on port " + port);
-            await app.RunAsync($"http://0.0.0.0:{port}");
+            if (isProduction)
+                await app.RunAsync(); //https
+            else
+                await app.RunAsync($"http://0.0.0.0:{port}"); //http
         }
 
         public void CleanUpThreadBufferText()
@@ -143,7 +165,7 @@ namespace fire_ash_server
                     soul.Character.AddToInventory(ArmorList.DriftersVest());
                     soul.Character.AddToInventory(new Coins(7000, 30));*/
 
-                    await soul.SendAsync("Welcome to Fire & Ashes: Death of Solthera.");
+                    await soul.SendAsync("Welcome to Fire & Ashes: The Death of Solthera.");
 
                     await soul.SendAsync("The world continues in the aftermath. " +
                         "Its regions no longer share a common rhythm. Each has settled into its own way of enduring.\n\n" +
@@ -239,12 +261,14 @@ namespace fire_ash_server
                         await soul.SendPossibleMovesAsync(genderChoices);
                     }
 
-                    await soul.SendAsync($"Ah, a {Description(soul.Character.Gender).ToLower()}. What name lingers in your mind? (Enter name)");
+                    await soul.SendAsync($"Ah, a {Description(soul.Character.Gender).ToLower()}. What would you like to name your character? (Enter a name and press Enter)");
                     soul.Character.Name = await soul.AwaitInput(true);
 
                     await soul.SendAsync("A name remembered.");
 
                     soul.Character.HP = 8 + soul.Character.GetModifer(Ability.Constitution);
+                    soul.Character.Faction = Character.NewPlayerFaction(soul.Character.Name);
+
                     string messageToSoul =
                         "This is your character\n" +
                         soul.Character.StatsToString();

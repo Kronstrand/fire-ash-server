@@ -1,6 +1,7 @@
 using fire_ash_server.Enums;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
+using fire_ash_server.World;
 
 internal class BoneStrewnPulpit
 {
@@ -50,6 +51,13 @@ internal class BoneStrewnPulpit
         shamanGorg.HP = 16; // Less physical than Thrum, relies on mental stats
         shamanGorg.Faction = Program.WorldSoul.GetFaction(FactionKey.KettleKeepers);
         shamanGorg.SetDialogue(DialogueKey.Shaman);
+        shamanGorg.AddToInventory(new Coins(55, 6));
+        shamanGorg.AddToInventory(new Item(
+            "Blight Ledger",
+            "A thick, water-stained ledger filled with frantic calculations, crossed-out projections, and increasingly angry notes about rot distribution. Several pages simply read 'THRUM?!' in large letters.",
+            3));
+
+        shamanGorg.AddEquippedItem(InventorySlot.MainHand, WeaponList.StoneKnife());
         shamanGorg.GoToRoom(pulpit);
         shamanGorg.MoveToGroup(moldyLedgers);
 

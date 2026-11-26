@@ -181,7 +181,7 @@ namespace fire_ash_server.Props
                     if (hasMainHand || hasOffHand || hasRanged)
                     {
                         if (character.Dead)
-                            description += $", a dead {character.GetType()}, equipped with";
+                            description += $", a dead {character.Kindred}, equipped with";
                         else
                             description += $", a {character.Kindred}, equipped with";
 

@@ -110,7 +110,7 @@ namespace fire_ash_server.Props
             HP = 8 + GetModifer(Ability.Constitution);
             UniqueName = true;
 
-            Faction = NewPlayerFaction(Name);
+            //Faction = NewPlayerFaction(name);
 
             DeathDescription = "";
 
@@ -520,47 +520,52 @@ namespace fire_ash_server.Props
             Relationship rel = GetRelationShipTo(character);
             rel.Value += modifier;
 
-            /*string message = "";
+            return;
+
+            string message = "";
+
+            string targetCharDescription = $"{character.Name}, member of {character.Faction.Name}";
+            string acterCharDescription = $"{Name}, member of {Faction.Name}";
 
             if (modifier > 0)
             {
                 if (modifier == 1)
                 {
-                    message = $"{character.Faction.Name} seems pleased with {Faction.Name}.";
+                    message = $"{targetCharDescription} seems pleased with {acterCharDescription}.";
                 }
                 else if (modifier <= 5)
                 {
-                    message = $"{character.Faction.Name} seems delighted with {Faction.Name}.";
+                    message = $"{targetCharDescription} seems delighted with {acterCharDescription}.";
                 }
                 else
                 {
-                    message = $"{character.Faction.Name} seems ecstatic with {Faction.Name}.";
+                    message = $"{targetCharDescription} seems ecstatic with {acterCharDescription}.";
                 }
             }
             else if (modifier < 0)
             {
                 if (modifier == -1)
                 {
-                    message = $"{character.Faction.Name} seems annoyed with {Faction.Name}.";
+                    message = $"{targetCharDescription} seems annoyed with {acterCharDescription}.";
                 }
                 else if (modifier >= -5)
                 {
-                    message = $"{character.Faction.Name} seems furious with {Faction.Name}.";
+                    message = $"{targetCharDescription} seems furious with {acterCharDescription}.";
                 }
                 else
                 {
-                    message = $"{character.Faction.Name} seems enraged with {Faction.Name}.";
+                    message = $"{targetCharDescription} seems enraged with {acterCharDescription}.";
                 }
             }
 
             if (message != "")
-                CurrentRoom.BroadcastToSoulsInRoom(message);*/
+                CurrentRoom.BroadcastToSoulsInRoom(message);
 
         }
 
         public void Speak(string message)
         {
-            CurrentRoom.BroadcastToSoulsInRoom($"{Name} says:\"{message}\"");
+            CurrentRoom.BroadcastToSoulsInRoom($"{Name} says: \"{message}\"");
         }
 
         public void Yell(string message)
@@ -1128,10 +1133,19 @@ namespace fire_ash_server.Props
         {
             foreach(Item item in Inventory.Items)
             {
-                DropItem.RemoveItemFromCharacter(this, item);
-                CurrentRoom.AddItem(item);
-                item.MoveToGroup(this);
+                MoveHeldItemToGround(item);
             }
+            foreach(Item item in EquippedItems.Values)
+            {
+                MoveHeldItemToGround(item);
+            }
+        }
+
+        public void MoveHeldItemToGround(Item item)
+        {
+            DropItem.RemoveItemFromCharacter(this, item);
+            CurrentRoom.AddItem(item);
+            item.MoveToGroup(this);
         }
 
         public void RemoveFromCurrentRoom()

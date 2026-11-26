@@ -75,4 +75,13 @@ C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\obj\Debug\net8.0\rjimswa.ds
 C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
 C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
 C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\obj\Debug\net8.0\staticwebassets.build.json.cache
-C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\bin\Debug\net8.0\publish\fire-ash-server.staticwebassets.endpoints.json
+C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\bin\Debug\net8.0\publish\publish\fire-ash-server.staticwebassets.endpoints.json
+C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\bin\Debug\net8.0\publish\publish\publish\fire-ash-server.staticwebassets.endpoints.json
+C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\bin\Debug\net8.0\publish\publish\publish\publish\fire-ash-server.staticwebassets.endpoints.json
+C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\bin\Debug\net8.0\publish\publish\publish\publish\publish\fire-ash-server.staticwebassets.endpoints.json
+C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\bin\Debug\net8.0\publish\publish\publish\publish\publish\publish\fire-ash-server.staticwebassets.endpoints.json
+C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\bin\Debug\net8.0\publish\publish\publish\publish\publish\publish\publish\fire-ash-server.staticwebassets.endpoints.json
+C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\bin\Debug\net8.0\publish\publish\publish\publish\publish\publish\publish\publish\fire-ash-server.staticwebassets.endpoints.json
+C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\bin\Debug\net8.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\fire-ash-server.staticwebassets.endpoints.json
+C:\Users\jkkn\Documents\C#\fire-ash-server-websocket\bin\Debug\net8.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\fire-ash-server.staticwebassets.endpoints.json

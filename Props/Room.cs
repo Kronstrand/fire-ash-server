@@ -624,6 +624,7 @@ namespace fire_ash_server.Props
                     bool playerTurnBroadcasted = false;
                     
                     bool ActionUsed = false;
+                    int movesUsedForTurn = 0;
                     while (!ActionUsed && character.InCombat && character.CurrentRoom == this)
                     {
                         character.Soul.ClearMoves();
@@ -684,8 +685,16 @@ namespace fire_ash_server.Props
                                     //await Task.Delay(1000);
                             }
                         }
-                        character.TickConditionsDown(false);
+                        movesUsedForTurn++;
+                        if (movesUsedForTurn > 12)
+                        {
+                            _ = character.Soul.SendAsync("To many moves used this turn...");
+                            Console.WriteLine($"{character} used to many moves this combat turn: {movesUsedForTurn }.");
+                            break;
+                        }
                     }
+                    character.TickConditionsDown(false);
+
                     if (TestCombatReslovedIsFlagged())
                     {
                         if (CombatIsResolved())

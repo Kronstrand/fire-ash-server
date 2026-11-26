@@ -553,7 +553,7 @@ namespace fire_ash_server
 
             AddExitGameMove(true);
 
-            AddPossibleMove(new SaveGameState(this));
+            //AddPossibleMove(new SaveGameState(this));
             //AddPossibleMove(new LoadGameState(this));
         }
 

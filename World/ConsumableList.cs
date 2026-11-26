@@ -379,12 +379,12 @@ namespace fire_ash_server.World
             return Food("Gold Berry Pie");
         }
 
-        private static Item Food(string name)
+        public static Item Food(string name)
         {
             Item food = new Consumable(
                 name,
-                "A potion that restores health, healing for 1d6+2 health points when consumed.",
-                ConsumableKey.SetBearTrap,
+                "A simple portion of food, suitable for eating.",
+                ConsumableKey.EatFood,
                 0.8);
             food.UsableInCombat = false;
             

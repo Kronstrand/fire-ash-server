@@ -100,6 +100,7 @@ namespace fire_ash_server.World.Goldfield
             vendorBorin.AddToInventory(WeaponList.RustedSword());
             vendorBorin.AddToInventory(WeaponList.RustedSword());
             vendorBorin.AddToInventory(WeaponList.YShapedSlingShot());
+            vendorBorin.AddToInventory(new Coins(61, 94));
 
             Character townGuard = new Character(
                 "Garrick",
@@ -117,6 +118,7 @@ namespace fire_ash_server.World.Goldfield
             townGuard.AddEquippedItem(InventorySlot.MainHand, WeaponList.RustedSword());
             townGuard.AddEquippedItem(InventorySlot.Body, ArmorList.GuardLeather());
             townGuard.AddEquippedItem(InventorySlot.OffHand, ArmorList.SteelShield());
+            townGuard.AddToInventory(new Coins(11, 2));
             townGuard.Faction = Program.WorldSoul.GetFaction(FactionKey.Goldfield);
             townGuard.GoToRoom(goldfieldSquare);
             townGuard.MoveToGroup(toFarmland);

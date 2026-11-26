@@ -394,7 +394,7 @@ namespace fire_ash_server.World
             Head wolfSkull = new Head(
                    Names.WolfSkull,
                    "The skull of a wolf, a silent remnant of a fierce and untamed spirit.",
-                   10);
+                   3);
             wolfSkull.SetIsBodyPart();
             ItemPopulation.TryAddLimitedItem(wolfSkull, wolf);
 

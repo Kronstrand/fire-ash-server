@@ -22,6 +22,9 @@ namespace fire_ash_server.Abstract_Entities
         public void AddToCountedCharacters(Character character)
         {
             string characterName = character.NameWithTitle();
+            if (character.Dead)
+                characterName = "Dead " + characterName;
+
             if (CountedCharacters.ContainsKey(characterName))
                 CountedCharacters[characterName] = new CountedCharacter(
                     CountedCharacters[characterName].Count + 1,

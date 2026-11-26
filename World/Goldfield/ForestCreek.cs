@@ -16,7 +16,7 @@ internal class ForestCreekCrossing
         );
 
         Item beneathBridge = new Item(
-            "Beneath the Wooden Bridge",
+            "Waterlogged Bridge Pilings",
             "Shadowed beneath the rotting timbers",
             "Thick wooden support beams sink deep into the black creek bed. " +
             "Silt, fallen leaves, and tangle-weed collect around the base of the timber, lost in quiet, cold shadow.",

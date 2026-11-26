@@ -2,6 +2,7 @@ using System;
 using fire_ash_server.Abstract_Entities;
 using fire_ash_server.Dialogue;
 using fire_ash_server.Enums;
+using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
 using fire_ash_server.Props.Items.Weapons;
 using fire_ash_server.World.BioMechWorld.Temple;
@@ -191,7 +192,7 @@ namespace fire_ash_server.World
                 if (totalGold > 10) 
                 { 
                     dm.SpeakingCharacter.TransferCoinTo(dm.SpeakingCharacter.SpeakingTo, 10, 0); 
-                    dm.CurrentNode = new DialogueNode("Of course, my child. Take this, and may Lorath see you through."); 
+                    dm.CurrentNode = new DialogueNode("Of course, my child. Take 10 gold pieces, and may Lorath see you through."); 
                 } 
             };
 
@@ -215,16 +216,18 @@ namespace fire_ash_server.World
                         0
                     );
 
+                    dm.SpeakingCharacter.SpeakingTo.ModifyRelationshipTo(dm.SpeakingCharacter, -1);
                     dm.CurrentNode = new DialogueNode(
                         "Thank you, my child. May Lorath remember your generosity."
                     );
+                    
                 }
             };
 
             n1.AddChoice("That is not reassuring.", n2_discomfort);
             n1.AddChoice("Lorath will see it through.", n2_faith);
             n1.AddChoice("Father, would you grant me a blessing in these trying times?", n2_blessing);
-            n1.AddChoice("Could you spare a coin for a poor soul?", n2_beg);
+            //n1.AddChoice("Could you spare a coin for a poor soul?", n2_beg);
 
             DialogueNode missingBook = new DialogueNode(
                 "The book has gone missing!"
@@ -243,10 +246,47 @@ namespace fire_ash_server.World
                     if (hasBook)
                     {
                         dm.CurrentNode = n1;
-                        if (dm.SpeakingCharacter.SpeakingTo != null && dm.SpeakingCharacter.SpeakingTo.GetTotalCoinValue() >= 20)                       
+
+                        Character caretaker = dm.SpeakingCharacter;
+                        if (dm.SpeakingCharacter.SpeakingTo == null)
+                            return;
+                        Character speakingPlayer = dm.SpeakingCharacter.SpeakingTo;
+                        double speakingPlayerCoins = speakingPlayer.GetTotalCoinValue();
+
+                        if (speakingPlayerCoins >= 20)                       
                             dm.CurrentNode.AddChoice("I would like to give 20 gold to the temple.", n2_give);
 
-                        return;
+                        if (speakingPlayerCoins < 10)
+                            dm.CurrentNode.AddChoice("Could you spare a coin for a poor soul?", n2_beg);
+                        else
+                        {
+                            dm.CurrentNode.AddChoice("Could you spare a coin for a poor soul? (Deception)", n2_beg);
+                            n2_beg.OnBeforeEvent = (dm) =>
+                            {
+                                Roll deceptionRoll = new Roll(speakingPlayer.GetModifer(Skill.Deception), RollType.SkillCheck, speakingPlayer);
+                                
+                                if (deceptionRoll.GetSum() >= caretaker.GetPassiveDC(Skill.Insight))
+                                {
+                                    _ = speakingPlayer.Soul.SendAsync($"You rolled {deceptionRoll} on your deception check and succeeded.");
+
+                                    if (caretaker.GetTotalCoinValue() > 10)
+                                    {
+                                        caretaker.TransferCoinTo(speakingPlayer, 10, 0);
+                                        dm.CurrentNode = new DialogueNode(
+                                            (dm) => { return $"{caretaker.Name} eyes you suspiciously and says: \"Of course, my child. Please take 10 gold pieces.\""; });
+                                    }
+                                }
+                                else
+                                {
+                                    _ = speakingPlayer.Soul.SendAsync($"You rolled {deceptionRoll} on your deception check and failed.");
+                                    speakingPlayer.ModifyRelationshipTo(caretaker, -1);
+                                    dm.CurrentNode = new DialogueNode("Please don't mock Lorath... I'm sure you have coins in your pocket.");
+                                    
+                                }
+                            };
+                        }
+
+                            return;
                     }
                 }
 

@@ -57,6 +57,7 @@ namespace fire_ash_server.World.Goldfield
             innkeeperMira.GoToRoom(goldfieldInn);
             innkeeperMira.MoveToGroup(innCounter);
             innkeeperMira.ItemRespawns.Add(new ItemRespawn(1, 2, 2, ItemFactoryKey.GoldBerryPie));
+            innkeeperMira.AddToInventory(new Coins(21, 2));
 
             Character bardEldrin = new Character(
                 "Felendrik",
@@ -73,8 +74,9 @@ namespace fire_ash_server.World.Goldfield
             bardEldrin.UniqueName = true;
             bardEldrin.Title = "Bard";
             bardEldrin.HP = 10;
-            bardEldrin.AddFeat(FeatKey.MeleeAttack); // basic self-defense
+            bardEldrin.AddFeat(FeatKey.MeleeAttack);
             bardEldrin.Faction = Program.WorldSoul.GetFaction(FactionKey.Goldfield);
+            bardEldrin.AddToInventory(new Coins(9, 2));
             bardEldrin.GoToRoom(goldfieldInn);
             bardEldrin.MoveToGroup(innCounter);
 
