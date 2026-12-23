@@ -13,7 +13,7 @@ namespace fire_ash_server.Enums
         ra, //ranged attack
         ba, //bite attack
         bg, //browse goods
-        e,  //equip
+        eq,  //equip
         g,  //grap
         i,  //investigate, look own inventory
         j,  //journal
@@ -34,5 +34,6 @@ namespace fire_ash_server.Enums
         c,  //character stats
         cs, //consume
         s, //say
+        e, //emote
     }
 }

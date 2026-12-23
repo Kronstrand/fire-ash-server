@@ -134,3 +134,4 @@ C:\Users\jkkn\Documents\C#\fire-ash-server-websocket - codex\obj\Debug\net8.0\re
 C:\Users\jkkn\Documents\C#\fire-ash-server-websocket - codex\obj\Debug\net8.0\fire-ash-server.pdb
 C:\Users\jkkn\Documents\C#\fire-ash-server-websocket - codex\obj\Debug\net8.0\fire-ash-server.genruntimeconfig.cache
 C:\Users\jkkn\Documents\C#\fire-ash-server-websocket - codex\obj\Debug\net8.0\ref\fire-ash-server.dll
+C:\Users\jkkn\Documents\C#\fire-ash-server-websocket - codex\bin\Debug\net8.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\fire-ash-server.staticwebassets.endpoints.json

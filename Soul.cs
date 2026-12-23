@@ -302,6 +302,7 @@ namespace fire_ash_server
             }
             AddPossibleHiddenLookAtMove(Character);
             AddPossibleHiddenSayMove(Character);
+            AddPossibleHiddenEmoteMove(Character);
 
             if (Character.LookAt != null)
             {
@@ -585,6 +586,13 @@ namespace fire_ash_server
             AddPossibleMove(sayMove);
         }
 
+        public void AddPossibleHiddenEmoteMove(Character character)
+        {
+            Emote emoteMove = new Emote(this, character);
+            emoteMove.Hidden = true;
+            AddPossibleMove(emoteMove);
+        }
+
         private void AddPossibleSpeakChoice(int i, DialogueChoice choice, DialogueManager dialogueManager)
         {
             AddPossibleMove(
@@ -758,12 +766,14 @@ namespace fire_ash_server
             string restOfMessage = "";
             if (input.Length >= 3)
             {
-                string sayCommand = input.Substring(0, 2).ToLower();
+                int commandEnd = input.IndexOf(' ');
+                if (commandEnd > 0)
                 {
-                    if ($"{MoveKey.s.ToString()} " == sayCommand)
+                    string command = input[..commandEnd].ToLowerInvariant();
+                    if (command == MoveKey.s.ToString() || command == MoveKey.e.ToString())
                     {
-                        restOfMessage = input.Substring(2);
-                        input = sayCommand.Substring(0,1);
+                        restOfMessage = input[(commandEnd + 1)..];
+                        input = command;
                     }
                 }
             }
@@ -835,7 +845,7 @@ namespace fire_ash_server
             if (Character.TradingWith != null)
             {
                 if (!move.AllowedInTrade) return;
-                if (move.Hidden && !(move is LookInventory) && !(move is Say)) return;
+                if (move.Hidden && !(move is LookInventory) && !(move is Say) && !(move is Emote)) return;
                 if (forceHide) return;
             }
 
