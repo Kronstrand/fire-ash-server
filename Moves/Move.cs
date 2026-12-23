@@ -235,7 +235,7 @@ namespace fire_ash_server.Moves
                         continue;
 
                     Character character = (Character)prop;
-                    if (character == soul.Character || !character.InitAttack)
+                    if (character == soul.Character || !character.InitAttack || character.Dead)
                         continue;
                     if (character.IsHostileTowards(soul.Character))
                     {
@@ -248,7 +248,7 @@ namespace fire_ash_server.Moves
             else if (targetProp is Character)
             {
                 Character character = (Character)targetProp;
-                if (character.InitAttack && character.IsHostileTowards(soul.Character))
+                if (character.InitAttack && !character.Dead && character.IsHostileTowards(soul.Character))
                 {
                     EnablesCombat = true;
                     soul.Character.EnableCombatWith = new ToxicRelationship(character, false);
