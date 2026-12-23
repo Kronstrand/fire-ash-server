@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket\\fire-ash-server.csproj": {}
+    "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\fire-ash-server.csproj": {}
   },
   "projects": {
-    "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket\\fire-ash-server.csproj": {
+    "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\fire-ash-server.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket\\fire-ash-server.csproj",
+        "projectUniqueName": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\fire-ash-server.csproj",
         "projectName": "fire-ash-server",
-        "projectPath": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket\\fire-ash-server.csproj",
+        "projectPath": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\fire-ash-server.csproj",
         "packagesPath": "C:\\Users\\jkkn\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket\\obj\\",
+        "outputPath": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -50,6 +50,12 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "dependencies": {
+            "Microsoft.NET.ILLink.Tasks": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[8.0.34, )",
+              "autoReferenced": true
+            },
             "Newtonsoft.Json": {
               "target": "Package",
               "version": "[13.0.3, )"
@@ -66,6 +72,20 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Runtime.linux-arm64",
+              "version": "[8.0.34, 8.0.34]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Host.linux-arm64",
+              "version": "[8.0.34, 8.0.34]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Runtime.linux-arm64",
+              "version": "[8.0.34, 8.0.34]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.AspNetCore.App": {
               "privateAssets": "none"
@@ -74,7 +94,12 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.315/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.321/PortableRuntimeIdentifierGraph.json"
+        }
+      },
+      "runtimes": {
+        "linux-arm64": {
+          "#import": []
         }
       }
     }

@@ -85,6 +85,8 @@ namespace fire_ash_server.Props
         [JsonInclude]   public BehaviorKey BehaviorKey = BehaviorKey.None;
         [JsonInclude]   public Stack<Goal> Goals = new Stack<Goal>();
         [JsonInclude]   public DateTime LastAte { get; set; } = DateTime.UtcNow;
+        [JsonInclude]   public DateTime LastAmbientAction { get; set; } = DateTime.UtcNow;
+        [JsonInclude]   public DateTime NextAmbientAction { get; set; } = DateTime.UtcNow.AddMinutes(Random.Shared.Next(3, 9));
 
         public Character() { }
 

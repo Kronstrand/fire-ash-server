@@ -1,6 +1,7 @@
 using fire_ash_server.Enums;
 using fire_ash_server.Props;
 using fire_ash_server.World.AI;
+using static fire_ash_server.Helpers;
 
 namespace fire_ash_server.World
 {
@@ -13,6 +14,7 @@ namespace fire_ash_server.World
         static public void InitBehavior()
         {
             behaviors.TryAdd(BehaviorKey.CaveWolf, UpdateCaveWolf);
+            behaviors.TryAdd(BehaviorKey.InnBard, UpdateInnBard);
             InitWolfCafeGoalAction();
         }
 
@@ -42,6 +44,27 @@ namespace fire_ash_server.World
             }
 
             character.ExecuteAIGoalAndTryEnambleCombat();
+        }
+
+        static private void UpdateInnBard(Character character)
+        {
+            if (character.CurrentRoom.RoomKey != Description(RoomKey.GoldfieldInn))
+                return;
+
+            if (character.NextAmbientAction > DateTime.UtcNow)
+                return;
+
+            string[] moments =
+            {
+                "Felendrik taps a slow rhythm against his mug and sings a few lines about a field that remembers every hand that worked it.",
+                "Felendrik hums an old road tune under his breath, pausing whenever the melody reaches a verse he cannot quite recall.",
+                "Felendrik leans toward the hearth and offers the room a dry little song about a traveler who mistook a scarecrow for a magistrate.",
+                "Felendrik listens to the inn for a while, then quietly plucks a wandering melody on his instrument."
+            };
+
+            character.CurrentRoom.BroadcastToSoulsInRoom(moments[Random.Shared.Next(moments.Length)]);
+            character.LastAmbientAction = DateTime.UtcNow;
+            character.NextAmbientAction = DateTime.UtcNow.AddMinutes(Random.Shared.Next(3, 9));
         }
 
     }

@@ -13,6 +13,7 @@ namespace fire_ash_server.Moves
         public Say(Soul soul, Character targetCharacter) : base(MoveKey.s.ToString(), $"Say")
         {
             Type = MoveType.MinorAction;
+            AllowedInTrade = true;
             Action = () =>
             {
                 soul.Character.Speak(Payload);

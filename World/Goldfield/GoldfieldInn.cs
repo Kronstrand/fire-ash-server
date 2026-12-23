@@ -69,10 +69,11 @@ namespace fire_ash_server.World.Goldfield
                 9, 12, 10, 11, 11, 16,
                 "Felendrik lies still, his expression distant and unreadable, as though his thoughts had already drifted elsewhere."
             );
-            innkeeperMira.IsTrader = true;
+            bardEldrin.IsTrader = true;
             bardEldrin.TradeModifier = 0.2;
             bardEldrin.UniqueName = true;
             bardEldrin.Title = "Bard";
+            bardEldrin.BehaviorKey = BehaviorKey.InnBard;
             bardEldrin.HP = 10;
             bardEldrin.AddFeat(FeatKey.MeleeAttack);
             bardEldrin.Faction = Program.WorldSoul.GetFaction(FactionKey.Goldfield);

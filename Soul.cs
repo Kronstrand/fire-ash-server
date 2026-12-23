@@ -835,7 +835,7 @@ namespace fire_ash_server
             if (Character.TradingWith != null)
             {
                 if (!move.AllowedInTrade) return;
-                if (move.Hidden && !(move is LookInventory)) return;
+                if (move.Hidden && !(move is LookInventory) && !(move is Say)) return;
                 if (forceHide) return;
             }
 

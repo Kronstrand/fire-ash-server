@@ -9,6 +9,7 @@ namespace fire_ash_server.Enums
     internal enum BehaviorKey
     {
         None,
-        CaveWolf
+        CaveWolf,
+        InnBard
     }
 }
