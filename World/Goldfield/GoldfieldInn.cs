@@ -27,6 +27,16 @@ namespace fire_ash_server.World.Goldfield
             );
             goldfieldInn.AddItem(innCounter);
 
+            Room upperFloor = GoldfieldInnUpperFloor.Create(goldfieldInn);
+
+            Exit staircaseUp = new Exit(
+                "At the back of the common room",
+                "A narrow wooden staircase climbs to the guest room above, its rail darkened by hearth smoke and worn smooth by passing hands.",
+                upperFloor,
+                "GoldfieldInnStaircaseUp"
+            );
+            goldfieldInn.AddExit(staircaseUp);
+
             Exit toSquare = new Exit(
                 "The inn's front door creaks as it opens onto Goldfield Square",
                 "Beyond the doorway lies the cobblestone square and the town statue.",

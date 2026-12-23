@@ -32,6 +32,7 @@ namespace fire_ash_server.Enums
         ThresholdOfTheNameless,
         GoldfieldSquare,
         GoldfieldInn,
+        GoldfieldInnUpperFloor,
         GoldfieldFarmland,
         GoldfieldCave,
         TwistedForestEdge,
