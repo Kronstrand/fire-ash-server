@@ -43,6 +43,53 @@ namespace fire_ash_server.World
                 "Aye. Empty. So I tapped three times on the casing and put my cheek up against it. " +
                 "That's how I lost the hearing on this side."));
             greeting.AddChoice("Does the mill ever stop?", jam);
+
+            DialogueNode MillingChoice(bool all)
+            {
+                DialogueNode choice = new DialogueNode("");
+                choice.OnBeforeEvent = dm =>
+                {
+                    if (dm.Initiater is not Character player)
+                        return;
+
+                    var skulls = player.Inventory.Items.Where(item => item.Name == Names.WolfSkull);
+                    var batch = (all ? skulls : skulls.Take(1)).ToList();
+                    if (batch.Count == 0)
+                    {
+                        dm.CurrentNode = new DialogueNode("Can't grind thin air. Bring me a wolf skull and I'll make you some dust.");
+                        return;
+                    }
+
+                    foreach (Item skull in batch)
+                    {
+                        player.LookBackFromItem(skull);
+                        player.DestroyHeldItem(skull);
+                        player.AddToInventory(new Item(Names.BoneDust,
+                            "A pinch of fine, ivory powder clings to the seams of a small linen pouch. " +
+                            "It smells faintly of marrow.", 1));
+                    }
+
+                    dm.CurrentNode = new DialogueNode(batch.Count == 1
+                        ? "There. One wolf skull, one pouch of bone dust. Keep it dry."
+                        : $"There you go. {Helpers.NumberToWord(batch.Count)} pouches of bone dust. Mind you don't breathe it in.");
+                };
+                return choice;
+            }
+
+            DialogueNode grindOne = MillingChoice(all: false);
+            DialogueNode grindAll = MillingChoice(all: true);
+            greeting.AddChoice("Can you grind wolf skulls into bone dust for me?", dm =>
+            {
+                int count = dm.Initiater?.Inventory.Items.Count(item => item.Name == Names.WolfSkull) ?? 0;
+                if (count <= 1)
+                    return grindOne;
+
+                DialogueNode quantity = new DialogueNode(
+                    $"I count {Helpers.NumberToWord(count).ToLowerInvariant()} wolf skulls in your pack. Want me to grind the lot or just one?");
+                quantity.AddChoice("Just one, please.", grindOne);
+                quantity.AddChoice("Grind them all.", grindAll);
+                return quantity;
+            });
             return greeting;
         }
 

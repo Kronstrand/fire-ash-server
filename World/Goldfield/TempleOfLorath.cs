@@ -99,7 +99,7 @@ Now the world persists, but no longer in agreement with itself. Growth, decay, a
                 "The ancient mark speaks of the bond between the wild and the cultivated, " +
                 "between the untamed forest and the tended field.", 
                 30);
-            caretaker.AddToInventory(wolfSkull);
+            caretaker.AddToInventory(wolfSkull);    
             caretaker.AddToInventory(ConsumableList.ResurrectionStone());
 
             string bookDescription =

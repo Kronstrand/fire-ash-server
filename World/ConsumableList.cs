@@ -424,7 +424,7 @@ namespace fire_ash_server.World
                 "marking it as a vessel entrusted to their care.",
                 ConsumableKey.RechargeResurrectionStone,
                 500);
-            resurrectionStone.State = PropState.Depleted;
+            resurrectionStone.State = PropState.Default;
 
             return resurrectionStone;
         }
