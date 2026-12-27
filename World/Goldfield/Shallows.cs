@@ -1,6 +1,7 @@
 using fire_ash_server.Enums;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
+using fire_ash_server.Props.Items.Weapons;
 
 namespace fire_ash_server.World.Goldfield
 {
@@ -45,10 +46,35 @@ namespace fire_ash_server.World.Goldfield
             steading,
             "ShallowsToRotBlightSteading"
         );
+            toSteading.AddOnBeforeExitEvent(EventKey.GuardEntrance, false);
             shallows.AddExit(toSteading);
 
             if (!initProps)
                 return shallows;
+
+            Character nob = new Character(
+                "Nob",
+                "This squat goblin has a crooked nose and a single tusk that pokes out over his upper lip. " +
+                "One ear turns towards the slightest rustle. The other is missing its top half.",
+                Kindred.Goblin,
+                CreatureType.Humanoid,
+                11, 12, 10, 8, 12, 8,
+                "Nob lies on his side, one small fist still clenched.");
+            nob.UniqueName = true;
+            nob.Title = "Kettle Guard";
+            nob.HP = 8;
+            nob.Faction = Program.WorldSoul.GetFaction(FactionKey.KettleKeepers);
+            nob.AddFeat(FeatKey.MeleeAttack);
+            nob.AddEquippedItem(InventorySlot.Body, ArmorList.GuardHauberk());
+            nob.AddEquippedItem(InventorySlot.MainHand, new Spear(
+                "Crude Spear",
+                "A flattened iron spike is lashed to a crooked ash shaft with strips of rawhide. " +
+                "Two shallow notches mark the wood just below the binding."));
+            nob.AddEquippedItem(InventorySlot.OffHand, ArmorList.WornWoodenShield());
+            nob.BehaviorKey = BehaviorKey.KettleGuard;
+            nob.NextAmbientAction = DateTime.UtcNow;
+            nob.GoToRoom(shallows);
+            nob.MoveToGroup(toSteading);
 
             return shallows;
         }

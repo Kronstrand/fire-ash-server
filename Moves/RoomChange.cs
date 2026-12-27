@@ -26,12 +26,8 @@ namespace fire_ash_server.Moves
         {
             return async () =>
             {                
-                if (exit.OnBeforeExitEvent != null)
-                {
-                    bool isHandled = await exit.OnBeforeExitEvent(soul);
-                    if (isHandled)
-                        return;
-                }
+                if (await exit.RunOnBeforeExitEvents(soul))
+                    return;
 
                 await soul.MoveCharToRoomAndSendDescriptionAsync(exit.GoToRoom);
 

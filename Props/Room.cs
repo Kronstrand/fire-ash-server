@@ -41,7 +41,7 @@ namespace fire_ash_server.Props
         [JsonPropertyName("Characters")]
         [JsonInclude]   public List<Character> CharactersSerializable
                         {
-                            get => Characters.Where(c => c.Soul.IsDaemon == true).ToList(); //exclude players
+                            get => Characters.Where(c => c.Soul?.IsDaemon == true).ToList(); //exclude players
                             set => Characters = new ThreadSafeList<Character>(value);
                         }
 

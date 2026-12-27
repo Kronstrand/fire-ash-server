@@ -21,6 +21,7 @@ namespace fire_ash_server.Enums
         Zathar,
         Goldfield,
         [Description("Kettle Keepers")]
-        KettleKeepers
+        KettleKeepers,
+        Wolves
     }
 }

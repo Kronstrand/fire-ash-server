@@ -64,7 +64,7 @@ namespace fire_ash_server.World.BioMechWorld.Complex
 
             Exit exitToBackRoom = new Exit(
                 "A narrow passage leads into the dim confines of a back room.",
-                backRoom
+                backRoom, "CaretakerRoomToBackRoom"
             );
 
             // Adding exit to the Enclosed Room
@@ -214,14 +214,7 @@ namespace fire_ash_server.World.BioMechWorld.Complex
             // Finally, assign this dialogue to Vexis
             vexisTheCaretaker.CreateDialogueManager(vexisIntroNode);
 
-            exitToBackRoom.OnBeforeExitEvent = async (soul) =>
-            {
-                if (exitToBackRoom.IsInGroupWith(Program.GlobalVariables.vexisTheCaretaker) != true)
-                    return false;
-
-                _ = soul.SendAsync("Vexis is blocking the way...");
-                return true;
-            };
+            exitToBackRoom.AddOnBeforeExitEvent(EventKey.VexisBlocksPassage, false);
 
             ref DialogueNode vexisTemplePermissionNode = ref Program.GlobalVariables.vexisTemplePermissionNode;
 

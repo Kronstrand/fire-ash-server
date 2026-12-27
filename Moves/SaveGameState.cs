@@ -51,7 +51,7 @@ namespace fire_ash_server.Moves
                 //save Exit states
                 List<ExitState> exitStates = new List<ExitState>();
                 foreach (Exit exit in room.Exits)
-                    exitStates.Add(exit.State);
+                    exitStates.Add(exit.GetStateForSave());
                 string jsonRoomExitsStates = JsonSerializer.Serialize(exitStates, options);
                 File.WriteAllText(
                     Path.Combine(Program.SaveFolder, $"{room.Name}_exitstates.json"),

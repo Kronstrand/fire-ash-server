@@ -34,27 +34,29 @@ namespace fire_ash_server.World.BioMechWorld.Temple
             Exit ironGate = new Exit(
                 "At the staircase's summit",
                 "A heavy, gear-driven iron door, its intricate mechanisms exposed and poised for motion.",
-                outerComplex
+                outerComplex, "ZigzaggingStairwayToOuterComplex"
             );
             ironGate.Light = Light.Darkness;
             ironGate.DynamicDescription = true;
             zigzaggingStairway.AddExit(ironGate);
 
-            ironGate.OnBeforeExitEvent = async (Soul soul) =>
-            {
-                await soul.SendAsync("This passage leads to the part of the complex controlled by the Purists. Entering alone would be certain suicide. " + "\n" +
-                    "Would you like to return to Ezekiel with the news that you found the way through the temple?" + "\n" +
-                    "(y/n)");
-                if (await soul.AwaitYesNo())
-                {
-                    await soul.SendAsync(GetBattleSceneEnding());
-                    soul.CompletedGame = true;
-                }
-                
-                return true;
-            };
+            ironGate.AddOnBeforeExitEvent(EventKey.PuristGate, false);
 
             return zigzaggingStairway;
+        }
+
+        internal static async Task<bool> PuristGate(Soul soul, Prop entrance)
+        {
+            await soul.SendAsync("This passage leads to the part of the complex controlled by the Purists. Entering alone would be certain suicide. " + "\n" +
+                "Would you like to return to Ezekiel with the news that you found the way through the temple?" + "\n" +
+                "(y/n)");
+            if (await soul.AwaitYesNo())
+            {
+                await soul.SendAsync(GetBattleSceneEnding());
+                soul.CompletedGame = true;
+            }
+
+            return true;
         }
 
         private static string GetBattleSceneEnding()

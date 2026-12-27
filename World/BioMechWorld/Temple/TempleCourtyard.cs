@@ -67,7 +67,7 @@ namespace fire_ash_server.World.BioMechWorld.Temple
             Exit toSubterraneanPassage = new Exit(
                 "At the eastern edge of the courtyard",
                 "A small stone staircase descends sharply into a subterranean passage.",
-                subterraneanPassage
+                subterraneanPassage, "TempleCourtyardToSubterraneanPassage"
             );
             templeCourtyard.AddExit(toSubterraneanPassage);
 
@@ -196,14 +196,7 @@ namespace fire_ash_server.World.BioMechWorld.Temple
             };
 
 
-            toSubterraneanPassage.OnBeforeExitEvent = async (Soul soul) =>
-            {
-                if (toSubterraneanPassage.IsInGroupWith(lily) != true)
-                    return false;
-
-                _ = soul.SendAsync("Lily is blocking the way...");
-                return true;
-            };
+            toSubterraneanPassage.AddOnBeforeExitEvent(EventKey.LilyBlocksPassage, false);
 
             return templeCourtyard;
         }

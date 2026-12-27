@@ -130,14 +130,10 @@ namespace fire_ash_server.World.BioMechWorld.MainHall
             Exit reinforcedSteelDoor = new Exit(
                 "In the northeast corner",
                 "A massive, reinforced steel door stands, secured with an intricate system of hydraulic braces and clamps.",
-                corridor2A);
+                corridor2A, "MainHallToCorridor2A");
             mainHall.AddExit(reinforcedSteelDoor);
 
-            reinforcedSteelDoor.OnBeforeExitEvent = (soul) =>
-            {
-                _ = soul.SendAsync("The steel door is sealed shut.");
-                return Task.FromResult(true);
-            };
+            reinforcedSteelDoor.AddOnBeforeExitEvent(EventKey.SealedSteelDoor, false);
 
             // Define the stage item
             Item stage = new Item(

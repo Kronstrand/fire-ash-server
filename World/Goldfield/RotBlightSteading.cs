@@ -129,31 +129,6 @@ namespace fire_ash_server.World.Goldfield
             grib.GoToRoom(steading);
             grib.MoveToGroup(rotMinderThrum);
 
-            Character nob = new Character(
-                "Nob",
-                "This squat goblin has a crooked nose and a single tusk that pokes out over his upper lip. " +
-                "One ear turns towards the slightest rustle. The other is missing its top half.",
-                Kindred.Goblin,
-                CreatureType.Humanoid,
-                11, 12, 10, 8, 12, 8,
-                "Nob lies on his side, one small fist still clenched.");
-            nob.UniqueName = true;
-            nob.Title = "Kettle Guard";
-            nob.HP = 8;
-            nob.Faction = grib.Faction;
-            nob.AddFeat(FeatKey.MeleeAttack);
-            nob.AddEquippedItem(InventorySlot.Body, ArmorList.GuardHauberk());
-            nob.AddEquippedItem(InventorySlot.MainHand, new Spear(
-                "Crude Spear",
-                "A flattened iron spike is lashed to a crooked ash shaft with strips of rawhide. " +
-                "Two shallow notches mark the wood just below the binding."));
-            nob.AddEquippedItem(InventorySlot.OffHand, ArmorList.WornWoodenShield());
-            nob.BehaviorKey = BehaviorKey.KettleGuard;
-            nob.LeaderId = grib.Id;
-            nob.NextAmbientAction = DateTime.UtcNow;
-            nob.GoToRoom(steading);
-            nob.MoveToGroup(grib);
-
             return steading;
         }
     }

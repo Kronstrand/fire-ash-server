@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using fire_ash_server.Enums;
 using fire_ash_server.Props;
 
 namespace fire_ash_server.Abstract_Entities
@@ -8,6 +9,9 @@ namespace fire_ash_server.Abstract_Entities
         [JsonInclude] public string ExitId { get; set; }
         [JsonInclude] public bool IsOpen { get; set; } = true;
         [JsonInclude] public string VisableClosedDiscription { get; set; } = "";
+
+        [JsonInclude] public List<EventKey> OnBeforeExitEvents { get; set; } = new();
+        [JsonInclude] public List<EventKey> OnBeforeExitEventsToBeRemoved { get; set; } = new();
 
         public ExitState() { }
 
@@ -21,7 +25,7 @@ namespace fire_ash_server.Abstract_Entities
             {
                 if (exit.Id == ExitId)
                 {
-                    exit.State = this;
+                    exit.RestoreState(this);
                     return;
                 }
             }

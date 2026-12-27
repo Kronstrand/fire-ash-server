@@ -386,7 +386,7 @@ namespace fire_ash_server.World
                 "Even in death, the body holds the taut silence of a predator, jaws set in a final snarl."
             );
 
-            // Set health
+            wolf.SetFaction(FactionKey.Wolves);
             wolf.HP = hp;
 
             // Claws

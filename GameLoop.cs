@@ -287,8 +287,6 @@ namespace fire_ash_server
                 //await soul.MoveCharToRoomAndSendDescriptionAsync(Program.WorldSoul.World.startingRoom.CreateIncubator());
                 //await soul.MoveCharToRoomAndSendDescriptionAsync(RoomKey.ThresholdOfTheNameless);
 
-                GoldfieldCreator.SetFactions();
-
                 soul.InitToolTipCounters();
 
                 while (true)//(!soul.Character.Dead)

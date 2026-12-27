@@ -10,6 +10,7 @@ using fire_ash_server.Moves;
 using fire_ash_server.Moves.Attacks;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
+using fire_ash_server.World.BioMechWorld.Temple;
 using fire_ash_server.World.Goldfield;
 using static fire_ash_server.Helpers;
 
@@ -25,9 +26,19 @@ namespace fire_ash_server
             events.Add(Description(EventKey.TriggerBearTrap), TriggerBearTrap());
             events.Add(Description(EventKey.PickUpBookOfLorath), TriggerPickedUpFromAlterOfLorath());
             events.Add(Description(EventKey.TriggerStealFlag), TriggerStealFlag());
+            events.Add(Description(EventKey.GuardEntrance), GuardEntrance);
+            events.Add(Description(EventKey.SealedSteelDoor), async (soul, _) =>
+            {
+                await soul.SendAsync("The steel door is sealed shut.");
+                return true;
+            });
+            events.Add(Description(EventKey.VexisBlocksPassage), BlockPassage("Vexis"));
+            events.Add(Description(EventKey.LilyBlocksPassage), BlockPassage("Lily"));
+            events.Add(Description(EventKey.PuristGate), ZigzaggingStairway.PuristGate);
         }
 
-        public static async Task RunEvents(Soul soul, Prop prop, ThreadSafeList<EventKey> events, ThreadSafeList<EventKey> eventsToBeRemoved)
+        public static async Task<bool> RunEvents(Soul soul, Prop prop, ThreadSafeList<EventKey> events,
+            ThreadSafeList<EventKey> eventsToBeRemoved, bool stopOnSuccess = false)
         {
             
             List<EventKey> successfulEvents = new();
@@ -39,8 +50,12 @@ namespace fire_ash_server
                 if (!Events.events.TryGetValue(key, out var evt) || evt == null)
                     continue;
 
-                if (await evt(soul, prop))
-                    successfulEvents.Add(eventKey);
+                if (!await evt(soul, prop))
+                    continue;
+
+                successfulEvents.Add(eventKey);
+                if (stopOnSuccess)
+                    break;
             }
 
             foreach (EventKey evnt in successfulEvents)
@@ -51,6 +66,36 @@ namespace fire_ash_server
                     eventsToBeRemoved.Remove(evnt);
                 }
             }
+            return successfulEvents.Count > 0;
+        }
+
+        private static async Task<bool> GuardEntrance(Soul soul, Prop entrance)
+        {
+            Character visitor = soul.Character;
+            Character? guard = visitor.CurrentRoom.Characters.FirstOrDefault(c =>
+                c.NPC && c.BehaviorKey == BehaviorKey.KettleGuard && !c.Dead &&
+                c.Soul.IsDaemon && c.IsInGroupWith(entrance) == true);
+
+            if (guard == null || guard.Faction == visitor.Faction ||
+                guard.GetRelationshipStatus(visitor) == RelationshipStatus.good)
+                return false;
+
+            await soul.SendAsync($"{guard.Name} steps into your path, blocking the entrance.");
+            guard.Speak("Keepers only. If you have to ask, you aren't one.");
+            return true;
+        }
+
+        private static Func<Soul, Prop, Task<bool>> BlockPassage(string name)
+        {
+            return async (soul, entrance) =>
+            {
+                if (!soul.Character.CurrentRoom.Characters.Any(c =>
+                    c.NPC && c.Name == name && c.IsInGroupWith(entrance) == true))
+                    return false;
+
+                await soul.SendAsync($"{name} is blocking the way...");
+                return true;
+            };
         }
 
         public static Func<Soul, Prop, Task<bool>> TriggerStealFlag()

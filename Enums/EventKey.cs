@@ -11,6 +11,11 @@ namespace fire_ash_server.Enums
         TriggerBearTrap,
         SetBearTrap,
         PickUpBookOfLorath,
-        TriggerStealFlag
+        TriggerStealFlag,
+        GuardEntrance,
+        SealedSteelDoor,
+        VexisBlocksPassage,
+        LilyBlocksPassage,
+        PuristGate
     }
 }

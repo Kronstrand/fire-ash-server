@@ -34,14 +34,35 @@ namespace fire_ash_server.World
                 return;
 
             guard.NextAmbientAction = DateTime.UtcNow.AddSeconds(2);
-            Character? leader = guard.CurrentRoom.Characters.FirstOrDefault(c => c.Id == guard.LeaderId)
-                ?? Program.WorldSoul.Rooms.Values.SelectMany(room => room.Characters)
-                    .FirstOrDefault(c => c.Id == guard.LeaderId);
+            Room shallows = Program.WorldSoul.GetRoom(RoomKey.Shallows);
+            Room steading = Program.WorldSoul.GetRoom(RoomKey.RotBlightSteading);
+            Exit entrance = shallows.Exits.First(e => e.GoToRoom == steading);
 
-            if (leader == null || leader.Dead)
-                guard.AI_TravelTo(Program.WorldSoul.GetRoom(RoomKey.RotBlightSteading));
+            Character? leader = null;
+            if (guard.LeaderId != null)
+                leader = guard.CurrentRoom.Characters.FirstOrDefault(c => c.Id == guard.LeaderId)
+                    ?? Program.WorldSoul.Rooms.Values.SelectMany(room => room.Characters)
+                        .FirstOrDefault(c => c.Id == guard.LeaderId);
+            else if (guard.CurrentRoom == shallows)
+                leader = shallows.Characters.FirstOrDefault(c =>
+                    c.BehaviorKey == BehaviorKey.KettleRunner && !c.Dead &&
+                    c.Goals.TryPeek(out var goal) && goal == Goal.GatherGoldberries);
+
+            if (leader == null || leader.Dead || leader.CurrentRoom == steading ||
+                (leader.CurrentRoom == shallows && leader.IsInGroupWith(entrance) == true &&
+                 leader.Goals.TryPeek(out var currentGoal) && currentGoal == Goal.DeliverGoldberries))
+            {
+                guard.LeaderId = null;
+                if (guard.CurrentRoom != shallows)
+                    guard.AI_TravelTo(shallows);
+                else if (guard.IsInGroupWith(entrance) != true)
+                    _ = new MoveTo(guard.Soul, entrance).Execute(guard.Soul);
+            }
             else
+            {
+                guard.LeaderId = leader.Id;
                 guard.AI_Follow(leader);
+            }
 
             guard.TryEnableCombat();
         }

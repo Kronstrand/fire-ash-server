@@ -13,16 +13,15 @@ namespace fire_ash_server.World.Goldfield
     {
         public static Room Create(bool initProps)
         {
-            
+            SetFactions();
             return GoldfieldSquare.Create(initProps);
         }
 
-        public static void SetFactions()
+        private static void SetFactions()
         {
-            //Relationship.Set(FactionKey.Players, FactionKey.Technomancers, 13);
-            //Relationship.Set(FactionKey.Technomancers, FactionKey.TechnomancersDefenceSystem, 18);
-            //Relationship.Set(FactionKey.Players, FactionKey.TechnomancersDefenceSystem, 6);
-            //Relationship.Set(FactionKey.Players, FactionKey.Wilders, -1);
+            foreach (FactionKey faction in Enum.GetValues<FactionKey>())
+                if (faction != FactionKey.Wolves)
+                    Relationship.Set(FactionKey.Wolves, faction, -5);
         }
     }
 }

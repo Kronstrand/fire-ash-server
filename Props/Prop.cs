@@ -568,57 +568,11 @@ namespace fire_ash_server.Props
         public async Task RunOnAfterPickUpEvents(Soul soul)
         {
             await Events.RunEvents(soul, this, OnAfterPickUpEvents, OnAfterPickUpEventsToBeRemoved);
-            
-            /*
-            List<EventKey> pickUpEventsThatRanSuccessfuly = new List<EventKey>();
-            foreach (EventKey eventKey in OnAfterPickUpEvents)
-            {
-                Func<Soul, Prop, Task<bool>>? pickUpEvent;
-                string key = Description(eventKey);
-                Events.events.TryGetValue(key, out pickUpEvent);
-                if (pickUpEvent == null)
-                    continue;
-                if (await pickUpEvent(soul, this))
-                    pickUpEventsThatRanSuccessfuly.Add(eventKey);
-            }
-
-            foreach (EventKey evnt in pickUpEventsThatRanSuccessfuly)
-            {
-                if (OnAfterPickUpEventsToBeRemoved.Contains(evnt))
-                {
-                    OnAfterPickUpEvents.Remove(evnt);
-                    OnAfterPickUpEventsToBeRemoved.Remove(evnt);
-                }
-            }
-            */
         }
 
         public async Task RunOnAfterMoveToEvents(Soul soul)
         {
             await Events.RunEvents(soul, this, OnAfterMoveToEvents, OnAfterMoveToEventsToBeRemoved);
-
-            /*
-            List<EventKey> afterMoveEventsThatRanSuccessfuly = new List<EventKey>();
-            foreach (EventKey afterMoveEventKey in OnAfterMoveToEvents)
-            {
-                Func<Soul, Prop, Task<bool>>? moveToEvent;
-                string key = Description(afterMoveEventKey);
-                Events.events.TryGetValue(key, out moveToEvent);
-                if (moveToEvent == null)
-                    continue;
-                if(await moveToEvent(soul,this))
-                    afterMoveEventsThatRanSuccessfuly.Add(afterMoveEventKey);
-            }
-
-            foreach(EventKey evnt in afterMoveEventsThatRanSuccessfuly)
-            {
-                if (OnAfterMoveToEventsToBeRemoved.Contains(evnt))
-                {
-                    OnAfterMoveToEvents.Remove(evnt);
-                    OnAfterMoveToEventsToBeRemoved.Remove(evnt);
-                }
-            }
-            */
         }
         public void AddOnAfterPickUpEvent(EventKey key, bool runOnce)
         {
