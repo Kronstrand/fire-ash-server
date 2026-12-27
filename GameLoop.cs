@@ -150,6 +150,7 @@ namespace fire_ash_server
                     soul.Character.AddFeat(FeatKey.RangedAttack);
                     soul.Character.AddToInventory(new Coins(10, 0));
                     soul.Character.AddToInventory(ConsumableList.BoneDust()); // For playtesting
+                    soul.Character.AddToInventory(WeaponList.Wolfsbane()); // For playtesting
 
                     /*soul.Character.AddFeat(FeatKey.Stealth);
                     soul.Character.AddToInventory(ConsumableList.ARC2000());

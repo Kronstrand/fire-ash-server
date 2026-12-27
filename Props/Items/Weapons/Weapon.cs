@@ -18,6 +18,7 @@ namespace fire_ash_server.Props.Items.Weapons
     [JsonDerivedType(typeof(InsectClaw), "InsectClaw")]
     [JsonDerivedType(typeof(ShortBow), "ShortBow")]
     [JsonDerivedType(typeof(Sling), "Sling")]
+    [JsonDerivedType(typeof(Spear), "Spear")]
     [JsonDerivedType(typeof(Sword), "Sword")]
     [JsonDerivedType(typeof(TailSnakeBite), "TailSnakeBite")]
     [JsonDerivedType(typeof(Tendril), "Tendril")]
@@ -28,6 +29,7 @@ namespace fire_ash_server.Props.Items.Weapons
         [JsonInclude] public bool TwoHander;
         [JsonInclude] public DamageType DamageType;
         [JsonInclude] public int Modifier;
+        [JsonInclude] public List<CreatureTypeModifier> CreatureTypeModifiers = new();
         [JsonInclude] public List<Func<string, string, Weapon, string>> AttackDescriptions = new List<Func<string, string, Weapon, string>>();
         [JsonInclude] public List<Func<string, string, Weapon, string>> OffHandAttackDescriptions = new List<Func<string, string, Weapon, string>>();
         [JsonIgnore]  public static Dictionary<Type, List<Func<string, string, Weapon, string>>> GeneralAttackDescriptionsForType = new Dictionary<Type, List<Func<string, string, Weapon, string>>>();
@@ -44,6 +46,16 @@ namespace fire_ash_server.Props.Items.Weapons
         }
 
         public virtual void InitAttackDescriptions() { }
+
+        public int GetModifierAgainst(Character target)
+        {
+            int total = Modifier;
+            foreach (var modifier in CreatureTypeModifiers)
+                if (target.IsOfCreatureType(modifier.Type))
+                    total += modifier.Modifier;
+
+            return total;
+        }
 
         public string? GetAttackDescription(string attacker, Prop target)
         {
@@ -89,6 +101,9 @@ namespace fire_ash_server.Props.Items.Weapons
                 output += $"+{Modifier}";
             else if (Modifier < 0) 
                 output += $"{Modifier}";
+
+            if (CreatureTypeModifiers.Count > 0)
+                output += $" ({string.Join(", ", CreatureTypeModifiers)})";
 
             return output;
 

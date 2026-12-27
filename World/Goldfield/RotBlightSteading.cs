@@ -1,6 +1,7 @@
 using fire_ash_server.Enums;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
+using fire_ash_server.Props.Items.Armoring;
 using fire_ash_server.Props.Items.Weapons;
 
 namespace fire_ash_server.World.Goldfield
@@ -23,7 +24,7 @@ namespace fire_ash_server.World.Goldfield
                 "Simmering Clay Vats",
                 "Perched along the edge of the creekbed",
                 "Massive earthen cauldrons sitting over smoldering fires. Inside, a miserable stew of blackened wheat, withered berries, and unidentifiable carcasses bubbles away, overflowing directly into the creek. It's an efficient, ugly operation.",
-                "rotBlightSteading.clayVats"
+                Ids.ClayVats
             );
             steading.AddItem(clayVats);
 
@@ -97,6 +98,61 @@ namespace fire_ash_server.World.Goldfield
 
             rotMinderThrum.GoToRoom(steading);
             rotMinderThrum.MoveToGroup(clayVats);
+
+            Character grib = new Character(
+                "Grib",
+                "A bent copper nail pierces one of this wiry goblin's enormous ears. An oversized wicker basket " +
+                "rides high on his back, its bottom patched with scraps of leather. His fingertips are stained " +
+                "the deep yellow of crushed Goldberries.",
+                Kindred.Goblin,
+                CreatureType.Humanoid,
+                8, 15, 10, 10, 11, 9,
+                "Grib lies crumpled beneath his wicker basket. A bent copper nail glints against one long ear.");
+            grib.UniqueName = true;
+            grib.Title = "Kettle Runner";
+            grib.HP = 9;
+            grib.Faction = rotMinderThrum.Faction;
+            grib.AddFeat(FeatKey.DualWield);
+            grib.AddEquippedItem(InventorySlot.Body, new Armor(
+                "Patched Leather Tunic",
+                "A second layer of stiff leather covers the ribs. Someone has stitched a row of " +
+                "small, tooth-shaped holes shut with waxed twine.",
+                ac: 13, value: 15));
+            grib.AddEquippedItem(InventorySlot.MainHand, WeaponList.Wolfsbane());
+            grib.AddEquippedItem(InventorySlot.OffHand, new Dagger(
+                "Small Picking Knife",
+                "A short iron blade curves inward at the tip to catch a berry stem. " +
+                "Goldberry juice has stained the grooves in the wooden handle yellow."));
+            grib.SetDialogue(DialogueKey.KettleRunner);
+            grib.BehaviorKey = BehaviorKey.KettleRunner;
+            grib.NextAmbientAction = DateTime.UtcNow.AddMinutes(1);
+            grib.GoToRoom(steading);
+            grib.MoveToGroup(rotMinderThrum);
+
+            Character nob = new Character(
+                "Nob",
+                "This squat goblin has a crooked nose and a single tusk that pokes out over his upper lip. " +
+                "One ear turns towards the slightest rustle. The other is missing its top half.",
+                Kindred.Goblin,
+                CreatureType.Humanoid,
+                11, 12, 10, 8, 12, 8,
+                "Nob lies on his side, one small fist still clenched.");
+            nob.UniqueName = true;
+            nob.Title = "Kettle Guard";
+            nob.HP = 8;
+            nob.Faction = grib.Faction;
+            nob.AddFeat(FeatKey.MeleeAttack);
+            nob.AddEquippedItem(InventorySlot.Body, ArmorList.GuardHauberk());
+            nob.AddEquippedItem(InventorySlot.MainHand, new Spear(
+                "Crude Spear",
+                "A flattened iron spike is lashed to a crooked ash shaft with strips of rawhide. " +
+                "Two shallow notches mark the wood just below the binding."));
+            nob.AddEquippedItem(InventorySlot.OffHand, ArmorList.WornWoodenShield());
+            nob.BehaviorKey = BehaviorKey.KettleGuard;
+            nob.LeaderId = grib.Id;
+            nob.NextAmbientAction = DateTime.UtcNow;
+            nob.GoToRoom(steading);
+            nob.MoveToGroup(grib);
 
             return steading;
         }

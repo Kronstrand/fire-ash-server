@@ -1,4 +1,5 @@
 using fire_ash_server.Enums;
+using fire_ash_server.Moves;
 using fire_ash_server.Props;
 using fire_ash_server.World.AI;
 using static fire_ash_server.Helpers;
@@ -15,7 +16,116 @@ namespace fire_ash_server.World
         {
             behaviors.TryAdd(BehaviorKey.CaveWolf, UpdateCaveWolf);
             behaviors.TryAdd(BehaviorKey.InnBard, UpdateInnBard);
+            behaviors.TryAdd(BehaviorKey.KettleRunner, UpdateKettleRunner);
+            behaviors.TryAdd(BehaviorKey.KettleGuard, UpdateKettleGuard);
+            goalActionsByBehaviorKey.TryAdd(BehaviorKey.KettleRunner, new Dictionary<Goal, GoalAction>
+            {
+                [Goal.GatherGoldberries] = new GoalAction(GatherGoldberries, Goal.DeliverGoldberries, null, false),
+                [Goal.DeliverGoldberries] = new GoalAction(DeliverGoldberries, null, null, false)
+            });
             InitWolfCafeGoalAction();
+        }
+
+        private static void UpdateKettleGuard(Character guard)
+        {
+            if (guard.Dead || guard.InCombat || guard.SpeakingTo != null ||
+                guard.HasCondition(Condition.Stunned) || guard.HasCondition(Condition.Rooted) ||
+                DateTime.UtcNow < guard.NextAmbientAction)
+                return;
+
+            guard.NextAmbientAction = DateTime.UtcNow.AddSeconds(2);
+            Character? leader = guard.CurrentRoom.Characters.FirstOrDefault(c => c.Id == guard.LeaderId)
+                ?? Program.WorldSoul.Rooms.Values.SelectMany(room => room.Characters)
+                    .FirstOrDefault(c => c.Id == guard.LeaderId);
+
+            if (leader == null || leader.Dead)
+                guard.AI_TravelTo(Program.WorldSoul.GetRoom(RoomKey.RotBlightSteading));
+            else
+                guard.AI_Follow(leader);
+
+            guard.TryEnableCombat();
+        }
+
+        private static void UpdateKettleRunner(Character runner)
+        {
+            if (runner.Dead || runner.InCombat || runner.SpeakingTo != null ||
+                runner.HasCondition(Condition.Stunned) || runner.HasCondition(Condition.Rooted) ||
+                DateTime.UtcNow < runner.NextAmbientAction)
+                return;
+
+            if (!runner.Goals.Any())
+                runner.Goals.Push(Goal.GatherGoldberries);
+
+            // A room change can put the runner in another room's update during this same tick.
+            runner.NextAmbientAction = DateTime.UtcNow.AddSeconds(4);
+            runner.ExecuteAIGoalAndTryEnambleCombat();
+        }
+
+        private static BehaviorResult GatherGoldberries(Character runner)
+        {
+            int carried = runner.Inventory.Items.Count(i => i.Name == Names.Goldberry);
+            if (carried >= 3)
+                return BehaviorResult.Completed;
+
+            Room farm = Program.WorldSoul.GetRoom(RoomKey.GoldfieldFarmland);
+            if (runner.CurrentRoom != farm)
+                return runner.AI_TravelTo(farm);
+
+            var bush = farm.GetItemById(Ids.GoldberryBush);
+            if (bush == null)
+                return BehaviorResult.Completed;
+
+            if (runner.IsInGroupWith(bush) != true)
+            {
+                _ = new MoveTo(runner.Soul, bush).Execute(runner.Soul);
+                runner.NextAmbientAction = DateTime.UtcNow.AddSeconds(15);
+                return BehaviorResult.Inprogress;
+            }
+
+            var berry = bush.Items.FirstOrDefault(i => i.Name == Names.Goldberry);
+            if (berry == null)
+            {
+                if (carried == 0)
+                    runner.BroadcastToSoulsInRoom($"{runner.Name} parts the branches, checks the empty basket and sighs. \"Greedy humans.\"");
+                return BehaviorResult.Completed;
+            }
+
+            _ = new Grab(runner.Soul, berry).Execute(runner.Soul);
+            if (carried + 1 < 3 && bush.Items.Any(i => i.Name == Names.Goldberry))
+                runner.NextAmbientAction = DateTime.UtcNow.AddSeconds(8);
+            return BehaviorResult.Inprogress;
+        }
+
+        private static BehaviorResult DeliverGoldberries(Character runner)
+        {
+            Room home = Program.WorldSoul.GetRoom(RoomKey.RotBlightSteading);
+            if (runner.CurrentRoom != home)
+                return runner.AI_TravelTo(home);
+
+            var vats = home.GetItemById(Ids.ClayVats);
+            if (vats == null)
+            {
+                runner.NextAmbientAction = DateTime.UtcNow.AddMinutes(1);
+                return BehaviorResult.CantComplete;
+            }
+            if (runner.IsInGroupWith(vats) != true)
+            {
+                _ = new MoveTo(runner.Soul, vats).Execute(runner.Soul);
+                return BehaviorResult.Inprogress;
+            }
+
+            var berries = runner.Inventory.Items.Where(i => i.Name == Names.Goldberry).Take(3).ToList();
+            if (berries.Count == 0)
+                runner.BroadcastToSoulsInRoom($"{runner.Name} peers into the empty basket and mutters, \"I checked twice.\"");
+            else
+            {
+                string amount = berries.Count == 1 ? "one Goldberry" : $"{NumberToWord(berries.Count).ToLowerInvariant()} Goldberries";
+                runner.BroadcastToSoulsInRoom($"{runner.Name} tips {amount} into a simmering clay vat and gives the basket a final shake.");
+                foreach (var berry in berries)
+                    runner.DestroyHeldItem(berry);
+            }
+            runner.NextAmbientAction = DateTime.UtcNow.AddMinutes(Random.Shared.Next(12, 19));
+            return BehaviorResult.Completed;
         }
 
         static private void InitWolfCafeGoalAction()
@@ -48,21 +158,35 @@ namespace fire_ash_server.World
 
         static private void UpdateInnBard(Character character)
         {
-            if (character.CurrentRoom.RoomKey != Description(RoomKey.GoldfieldInn))
+            if (character.Dead || character.CurrentRoom.RoomKey != Description(RoomKey.GoldfieldInn))
                 return;
 
             if (character.NextAmbientAction > DateTime.UtcNow)
                 return;
 
+            const string berrySong = "Felendrik sings with a perfectly straight face,\n" +
+                "\"Grib picked the berries, Nob stood guard,\n" +
+                "They stripped the bushes in the yard.\n" +
+                "So if they took the whole supply,\n" +
+                $"What did {Names.Mira} put in the pie?\"";
+
             string[] moments =
             {
+                berrySong,
                 "Felendrik taps a slow rhythm against his mug and sings a few lines about a field that remembers every hand that worked it.",
                 "Felendrik hums an old road tune under his breath, pausing whenever the melody reaches a verse he cannot quite recall.",
                 "Felendrik leans toward the hearth and offers the room a dry little song about a traveler who mistook a scarecrow for a magistrate.",
                 "Felendrik listens to the inn for a while, then quietly plucks a wandering melody on his instrument."
             };
 
-            character.CurrentRoom.BroadcastToSoulsInRoom(moments[Random.Shared.Next(moments.Length)]);
+            string moment = moments[Random.Shared.Next(moments.Length)];
+            character.CurrentRoom.BroadcastToSoulsInRoom(moment);
+            if (moment == berrySong)
+            {
+                Character? mira = character.CurrentRoom.Characters.FirstOrDefault(c =>
+                    c.NPC && c.Name == Names.Mira && !c.Dead && c.Soul.IsDaemon);
+                mira?.Speak("Whatever's in it, Felendrik, you've had three slices.");
+            }
             character.LastAmbientAction = DateTime.UtcNow;
             character.NextAmbientAction = DateTime.UtcNow.AddMinutes(Random.Shared.Next(3, 9));
         }

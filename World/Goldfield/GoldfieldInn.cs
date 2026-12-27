@@ -49,13 +49,13 @@ namespace fire_ash_server.World.Goldfield
                 return goldfieldInn;
 
             Character innkeeperMira = new Character(
-                "Mira",
-                "Mira, the innkeeper, moves with careful, wary motions. Her hands are calloused and scarred, and her eyes dart constantly, " +
+                Names.Mira,
+                $"{Names.Mira}, the innkeeper, moves with careful, wary motions. Her hands are calloused and scarred, and her eyes dart constantly, " +
                 "as if expecting trouble at any moment. She wipes the counter with methodical precision, never fully at ease.",
                 Kindred.Human,
                 CreatureType.Humanoid,
                 8, 10, 10, 10, 12, 13,
-                "Mira lies sprawled across the floor, her eyes wide in a grim mockery of rest."
+                $"{Names.Mira} lies sprawled across the floor, her eyes wide in a grim mockery of rest."
             );
             innkeeperMira.IsTrader = true;
             innkeeperMira.TradeModifier = 0.2;

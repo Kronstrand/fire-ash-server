@@ -13,5 +13,7 @@ namespace fire_ash_server.Enums
         HuntPrey,
         LeaveRoom,
         WaitForHunger,
+        GatherGoldberries,
+        DeliverGoldberries,
     }
 }

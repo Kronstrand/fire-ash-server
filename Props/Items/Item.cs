@@ -36,6 +36,7 @@ namespace fire_ash_server.Props.Items
     [JsonDerivedType(typeof(InsectClaw), "InsectClaw")]
     [JsonDerivedType(typeof(ShortBow), "ShortBow")]
     [JsonDerivedType(typeof(Sling), "Sling")]
+    [JsonDerivedType(typeof(Spear), "Spear")]
     [JsonDerivedType(typeof(Sword), "Sword")]
     [JsonDerivedType(typeof(TailSnakeBite), "TailSnakeBite")]
     [JsonDerivedType(typeof(Tendril), "Tendril")]

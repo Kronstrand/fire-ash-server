@@ -11,6 +11,7 @@ namespace fire_ash_server.Enums
         CaretakerTempleOfLorath,
         RotMinder,
         Shaman,
-        MarrowMiller
+        MarrowMiller,
+        KettleRunner
     }
 }

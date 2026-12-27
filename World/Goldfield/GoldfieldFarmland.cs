@@ -30,41 +30,34 @@ namespace fire_ash_server.World.Goldfield
                 "Goldberry Bush",
                 "Near the edge of the farmland",
                 "A twisted bush with thick, tangled branches, its berries mottled and glistening with rot.",
-                "goldfieldFarmland.goldberryBush"
+                Ids.GoldberryBush
             );
             goldberryBushInField.HoldsDescription = "tangled in the twisted branches of the";
             goldfieldFarmland.AddItem(goldberryBushInField);
 
 
-            Item goldberry = new Item(
-                "Wrinkled Goldberry",
+            static Item NewBerry() => new Item(
+                Names.Goldberry,
                 "A small golden berry, firm and wrinkled, formed by cruel seasons.",
                 0.3
             );
-            goldberryBushInField.AddItem((Item)goldberry.ShallowCopy());
-            goldberryBushInField.AddItem((Item)goldberry.ShallowCopy());
-            goldberryBushInField.AddItem((Item)goldberry.ShallowCopy());
-
-            
-            DateTime nextBerryTime = DateTime.UtcNow;
-
-            goldberryBushInField.Update = () =>
+            // Saved bush contents are restored by LoadPersistedWorld.
+            if (initProps)
             {
-                if (DateTime.Now >= nextBerryTime)
-                {
-                    // Count current berries
-                    int berryCount = goldberryBushInField.Items.Count(item => item.Name == "Wrinkled Goldberry");
+                for (int i = 0; i < 3; i++)
+                    goldberryBushInField.AddItem(NewBerry());
+            }
 
-                    if (berryCount < 3)
-                    {
-                        Item newBerry = (Item)goldberry.ShallowCopy();
-                        goldberryBushInField.AddItem(newBerry);
-                    }
+            DateTime nextBerryTime = DateTime.UtcNow.AddMinutes(Random.Shared.Next(5, 16));
+            goldfieldFarmland.Update = () =>
+            {
+                if (DateTime.UtcNow < nextBerryTime)
+                    return;
 
-                    // Schedule next check using the same Random instance
-                    Random rand = new Random();
-                    nextBerryTime = DateTime.UtcNow.AddMinutes(rand.Next(5, 16));
-                }
+                if (goldberryBushInField.Items.Count(item => item.Name == Names.Goldberry) < 3)
+                    goldberryBushInField.AddItem(NewBerry());
+
+                nextBerryTime = DateTime.UtcNow.AddMinutes(Random.Shared.Next(5, 16));
             };
 
             Exit toSquareFromFarmland = new Exit(

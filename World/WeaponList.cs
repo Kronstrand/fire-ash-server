@@ -154,6 +154,17 @@ namespace fire_ash_server.World
         }
 
 
+        public static Sword Wolfsbane()
+        {
+            return new Sword(
+                "Wolfsbane",
+                "A wolf's head is scratched into the blade of this short, broad iron sword. " +
+                "Two deep punctures mark the leather wrapping around the grip.")
+            {
+                CreatureTypeModifiers = { new CreatureTypeModifier(CreatureType.Beast, 1) }
+            };
+        }
+
         public static Sword Machete()
         {
             Sword machete = new Sword(

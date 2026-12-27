@@ -10,6 +10,8 @@ namespace fire_ash_server.Enums
     {
         None,
         CaveWolf,
-        InnBard
+        InnBard,
+        KettleRunner,
+        KettleGuard
     }
 }

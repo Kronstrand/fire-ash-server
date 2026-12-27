@@ -17,7 +17,7 @@ namespace fire_ash_server
     internal static class Helpers
     {
         private static int randomIdentifer = 0;
-        public static Dictionary<string, string> irregularNouns = new Dictionary<string, string>();
+        public static Dictionary<string, string> irregularNouns = new Dictionary<string, string> { ["undead"] = "undead" };
 
         static Dictionary<int, string> numberWords = new Dictionary<int, string>
     {
@@ -206,7 +206,7 @@ namespace fire_ash_server
             return result;
         }
 
-        static string GetPluralizedName(string creature)
+        public static string GetPluralizedName(string creature)
         {
             // Check if the creature is in the irregulars dictionary
             if (irregularNouns.ContainsKey(creature))

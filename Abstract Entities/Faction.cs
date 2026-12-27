@@ -10,7 +10,7 @@ namespace fire_ash_server
 {
     internal class Faction
     {
-        public string Name;
+        public string Name { get; set; }
 
         public Faction() { }
         

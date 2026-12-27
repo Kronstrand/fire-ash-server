@@ -18,7 +18,7 @@ using static fire_ash_server.Helpers;
 
 namespace fire_ash_server.Props
 {
-    internal class Character : Prop
+    internal class Character : Prop, IJsonOnDeserialized
     {       
         [JsonInclude]   public string Title = "";
         [JsonInclude]   public bool NPC = true;
@@ -84,12 +84,20 @@ namespace fire_ash_server.Props
         [JsonIgnore]    public Action<Soul, Character>? OnAfterSpeakTo;
 
         [JsonInclude]   public BehaviorKey BehaviorKey = BehaviorKey.None;
+        [JsonInclude]   public string? LeaderId;
         [JsonInclude]   public Stack<Goal> Goals = new Stack<Goal>();
         [JsonInclude]   public DateTime LastAte { get; set; } = DateTime.UtcNow;
         [JsonInclude]   public DateTime LastAmbientAction { get; set; } = DateTime.UtcNow;
         [JsonInclude]   public DateTime NextAmbientAction { get; set; } = DateTime.UtcNow.AddMinutes(Random.Shared.Next(3, 9));
 
         public Character() { }
+
+        void IJsonOnDeserialized.OnDeserialized()
+        {
+            // NPCs saved in different room files still belong to the same world faction.
+            if (NPC && Faction?.Name != null)
+                Faction = Program.WorldSoul.GetFaction(Faction.Name) ?? Faction;
+        }
 
         public Character(Soul soul, string name) : base(name, "", name + "-" + Guid.NewGuid().ToString())
         {
@@ -769,37 +777,37 @@ namespace fire_ash_server.Props
                 prop);
         }
 
-        public Roll GetMeleeAttackRoll(Weapon meleeWeapon)
+        public Roll GetMeleeAttackRoll(Weapon meleeWeapon, Character target)
         {
-           return new Roll(GetModifer(Skill.CloseCombat) + meleeWeapon.Modifier, RollType.Attack, this);
+           return new Roll(GetModifer(Skill.CloseCombat) + meleeWeapon.GetModifierAgainst(target), RollType.Attack, this);
         }
 
-        public Roll GetRangedAttackRoll(Weapon rangedWeapon)
+        public Roll GetRangedAttackRoll(Weapon rangedWeapon, Character target)
         {
-            int modifier = GetModifer(Skill.RangedCombat) + rangedWeapon.Modifier;
+            int modifier = GetModifer(Skill.RangedCombat) + rangedWeapon.GetModifierAgainst(target);
             if (lookAt is Character && IsInGroupWith((Character)lookAt) == true)
                 modifier -= 5;
             return new Roll(modifier, RollType.Attack, this);
         }
 
-        public Damage GetRangedDamageRoll(Weapon rangedWeapon)
+        public Damage GetRangedDamageRoll(Weapon rangedWeapon, Character target)
         {
             return new Damage(
-                new Roll(rangedWeapon.DamageDie, GetModifer(Ability.Dexterity) + rangedWeapon.Modifier, RollType.Damage, this),
+                new Roll(rangedWeapon.DamageDie, GetModifer(Ability.Dexterity) + rangedWeapon.GetModifierAgainst(target), RollType.Damage, this),
                 rangedWeapon.DamageType);
         }
 
-        public Damage GetMainMeleeDamageRoll(Weapon mainHandWeapon)
+        public Damage GetMainMeleeDamageRoll(Weapon mainHandWeapon, Character target)
         {
             return new Damage(
-                new Roll(mainHandWeapon.DamageDie, GetModifer(Ability.Strength) + mainHandWeapon.Modifier, RollType.Damage, this),
+                new Roll(mainHandWeapon.DamageDie, GetModifer(Ability.Strength) + mainHandWeapon.GetModifierAgainst(target), RollType.Damage, this),
                 mainHandWeapon.DamageType);
         }
 
-        public Damage GetOffHandDamageRoll(Weapon offHandWeapon)
+        public Damage GetOffHandDamageRoll(Weapon offHandWeapon, Character target)
         {
             return new Damage(
-                new Roll(offHandWeapon.DamageDie, offHandWeapon.Modifier, RollType.Damage, this),
+                new Roll(offHandWeapon.DamageDie, offHandWeapon.GetModifierAgainst(target), RollType.Damage, this),
                 offHandWeapon.DamageType);
         }
 
@@ -862,10 +870,10 @@ namespace fire_ash_server.Props
                 return;
 
             string? attack = GetRangedAttackDescription(weapon, characterToAttack);
-            Roll roll = GetRangedAttackRoll(weapon);
+            Roll roll = GetRangedAttackRoll(weapon, characterToAttack);
             if (roll.GetSum() >= characterToAttack.GetAC())
             {
-                Damage damage = GetRangedDamageRoll(weapon);
+                Damage damage = GetRangedDamageRoll(weapon, characterToAttack);
 
                 characterToAttack.TakeDamage(
                     damage,
@@ -885,10 +893,10 @@ namespace fire_ash_server.Props
             //weapon override not implemented.
             string? attack = GetMainHandAttackDescription(characterToAttack);
             Weapon weapon = GetMainHand();
-            Roll roll = GetMeleeAttackRoll(weapon);
+            Roll roll = GetMeleeAttackRoll(weapon, characterToAttack);
             if (roll.GetSum() >= characterToAttack.GetAC())
             {
-                Damage damage = GetMainMeleeDamageRoll(weapon);
+                Damage damage = GetMainMeleeDamageRoll(weapon, characterToAttack);
                 characterToAttack.TakeDamage(
                     damage,
                     this,
@@ -915,15 +923,15 @@ namespace fire_ash_server.Props
         {
             //weapon override not implemented.
             string? attack = GetOffHandAttackDescription(characterToAttack);
-            Weapon wapon = GetOffHand();
-            Roll roll = GetMeleeAttackRoll(wapon);
+            Weapon weapon = GetOffHand();
+            Roll roll = GetMeleeAttackRoll(weapon, characterToAttack);
             if (roll.GetSum() >= characterToAttack.GetAC())
             {
-                Damage damage = GetMainMeleeDamageRoll(wapon);
+                Damage damage = GetMainMeleeDamageRoll(weapon, characterToAttack);
                 characterToAttack.TakeDamage(
                     damage,
                     this,
-                    wapon.Name,
+                    weapon.Name,
                     attack + SingleHitMessage(roll),
                     true);
             }
@@ -938,10 +946,10 @@ namespace fire_ash_server.Props
             //weapon override not implemented.
             string? attack = GetTeethAttackDescription(characterToAttack);
             Weapon weapon = GetTeethWeapon();
-            Roll roll = GetMeleeAttackRoll(weapon);
+            Roll roll = GetMeleeAttackRoll(weapon, characterToAttack);
             if (roll.GetSum() >= characterToAttack.GetAC())
             {
-                Damage damage = GetMainMeleeDamageRoll(weapon);
+                Damage damage = GetMainMeleeDamageRoll(weapon, characterToAttack);
                 characterToAttack.TakeDamage(
                     damage,
                     this,
@@ -989,7 +997,7 @@ namespace fire_ash_server.Props
                 Inventory.AddItem(itemToAdd);
             LookBackFromItem(itemToAdd);
             string toolTip = "";
-            if (Soul.InventoryToolTip < 4)
+            if (!NPC && Soul.InventoryToolTip < 4)
             {
                 toolTip = " (Type 'i' and press Enter to open inventory)";
                 Soul.InventoryToolTip++;
@@ -1534,17 +1542,61 @@ namespace fire_ash_server.Props
             // If there are forward exits, pick one; otherwise, fall back to any open exit
             List<Exit> candidateExits = forwardExits.Any() ? forwardExits : relevantExits;
 
-            Exit ChosenExit = candidateExits[GetRandomInt(candidateExits.Count)];
+            return AI_ExitRoom(candidateExits[GetRandomInt(candidateExits.Count)]);
+        }
 
-            if (IsInGroupWith(ChosenExit) == false)
+        private BehaviorResult AI_ExitRoom(Exit exit)
+        {
+            if (IsInGroupWith(exit) == false)
             {
-                _ = new MoveTo(Soul, ChosenExit).Execute(Soul);
+                _ = new MoveTo(Soul, exit).Execute(Soul);
                 return BehaviorResult.Inprogress;
             }
 
-            _ = new RoomChange(Soul, ChosenExit).Execute(Soul);
+            _ = new RoomChange(Soul, exit).Execute(Soul);
             return BehaviorResult.Completed;
         }
+
+        public BehaviorResult AI_Follow(Character leader)
+        {
+            if (CurrentRoom != leader.CurrentRoom)
+                return AI_TravelTo(leader.CurrentRoom);
+
+            if (IsInGroupWith(leader) == true)
+                return BehaviorResult.Completed;
+
+            _ = new MoveTo(Soul, leader).Execute(Soul);
+            return BehaviorResult.Inprogress;
+        }
+
+        public BehaviorResult AI_TravelTo(Room destination)
+        {
+            if (CurrentRoom == destination)
+                return BehaviorResult.Completed;
+
+            // Find the first exit on the shortest open route. Take just one action per update.
+            var visited = new HashSet<Room> { CurrentRoom };
+            var pending = new Queue<(Room room, Exit? firstExit)>();
+            pending.Enqueue((CurrentRoom, null));
+            while (pending.TryDequeue(out var step))
+            {
+                foreach (Exit exit in step.room.Exits)
+                {
+                    if (!exit.State.IsOpen || exit.IsHidden() || !visited.Add(exit.GoToRoom))
+                        continue;
+
+                    Exit firstExit = step.firstExit ?? exit;
+                    if (exit.GoToRoom == destination)
+                    {
+                        AI_ExitRoom(firstExit);
+                        return BehaviorResult.Inprogress;
+                    }
+                    pending.Enqueue((exit.GoToRoom, firstExit));
+                }
+            }
+            return BehaviorResult.CantComplete;
+        }
+
         public BehaviorResult AI_Prey()
         {
             //add food
