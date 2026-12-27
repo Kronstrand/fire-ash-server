@@ -57,6 +57,13 @@ namespace fire_ash_server.World.Goldfield
             toHollowTree.State.VisableClosedDiscription = "The entrance to the hollowed tree is bared by a locked iron gate.";
             steading.AddExit(toHollowTree);
 
+            Room mill = MarrowMill.Create(initProps, steading);
+            steading.AddExit(new Exit(
+                "East of the vats",
+                "A plank walk crosses a narrow millrace to a timber shed. A heavy thumping shakes the boards.",
+                mill,
+                "RotBlightSteadingToMarrowMill"));
+
             if (!initProps)
                 return steading;
 

@@ -50,5 +50,6 @@ namespace fire_ash_server.Enums
         OvergrownForestPath,
         DeepwoodThistledown,
         GrateWall,
+        MarrowMill,
     }
 }

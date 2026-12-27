@@ -20,6 +20,30 @@ namespace fire_ash_server.World
             Registry.Add(DialogueKey.CaretakerTempleOfLorath, CaretakerTempleOfLorath);
             Registry.Add(DialogueKey.RotMinder, RotMinder);
             Registry.Add(DialogueKey.Shaman, Shaman);
+            Registry.Add(DialogueKey.MarrowMiller, MarrowMiller);
+        }
+
+        private static DialogueNode MarrowMiller()
+        {
+            DialogueNode greeting = new DialogueNode(dm =>
+                $"{dm.SpeakingCharacter.Name} cups a hand behind one ear. \"What? Face me when you talk. I can read lips. Mostly.\"");
+
+            DialogueNode meal = new DialogueNode(
+                "Fine meal goes in the kettles. Binds the fat to the muck. Otherwise the fat floats off and the muck " +
+                "sinks and all we've done is wash a pig.");
+            meal.AddChoice("What happens to the coarse stuff?", new DialogueNode(
+                "Gorg used to send it through twice. Now we call it grit and put it on the plank walk. " +
+                "First winter I've kept all my teeth."));
+            greeting.AddChoice("What do the Keepers use bone meal for?", meal);
+
+            DialogueNode jam = new DialogueNode(dm =>
+                $"{dm.SpeakingCharacter.Name} presses two fingers to the floorboards. \"Sometimes the teeth catch. " +
+                "Wheel pulls hard enough, they come loose. It's the three little taps in between I don't like.\"");
+            jam.AddChoice("Have you looked inside?", new DialogueNode(
+                "Aye. Empty. So I tapped three times on the casing and put my cheek up against it. " +
+                "That's how I lost the hearing on this side."));
+            greeting.AddChoice("Does the mill ever stop?", jam);
+            return greeting;
         }
 
         private static DialogueNode Shaman()
