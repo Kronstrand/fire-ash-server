@@ -161,6 +161,7 @@ namespace fire_ash_server.World
 
             // Set the creature's health
             skeleton.HP = 8;
+            skeleton.NeedsToBreathe = false;
 
             // Add special feats or abilities
             skeleton.AddFeat(FeatKey.MeleeAttack);

@@ -22,6 +22,7 @@ namespace fire_ash_server.Props
     {       
         [JsonInclude]   public string Title = "";
         [JsonInclude]   public bool NPC = true;
+        [JsonInclude]   public bool NeedsToBreathe = true;
         [JsonIgnore]    public Room CurrentRoom;
         [JsonPropertyName("CurrentRoom")]
         [JsonInclude]   public string CurrentRoomSerialization
@@ -318,12 +319,19 @@ namespace fire_ash_server.Props
                     continue;
 
                 buffDebuff.Turns--;
-                
+
+                if (buffDebuff.Name == Names.BoneDust)
+                {
+                    TakeDamage(new Damage(new Roll(new Die(1, 1), 0, RollType.None, null), DamageType.None), Names.BoneDust);
+                    if (Dead)
+                        return;
+                }
 
                 if (buffDebuff.Turns == 0)
                 {
-                    if (!removedConditionsAndBuffs.Contains(buffDebuff.Name))
-                        removedConditionsAndBuffs.Add(buffDebuff.Name);
+                    string status = buffDebuff.Name == Names.BoneDust ? "affected by Bone Dust" : buffDebuff.Name;
+                    if (!removedConditionsAndBuffs.Contains(status))
+                        removedConditionsAndBuffs.Add(status);
 
                     buffsDebuffsToBeRemoved.Add(buffDebuff);
                 }

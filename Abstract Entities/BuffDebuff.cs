@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using fire_ash_server.Enums;
 
@@ -9,12 +10,12 @@ namespace fire_ash_server.Abstract_Entities
 {
     internal class BuffDebuff
     {
-        public string Name;
-        public bool Unique = true;
-        public Condition? Condition;
-        public int Turns;
-        public bool UnlimitedTurn;
-        public Effect? Effect;
+        [JsonInclude] public string Name;
+        [JsonInclude] public bool Unique = true;
+        [JsonInclude] public Condition? Condition;
+        [JsonInclude] public int Turns;
+        [JsonInclude] public bool UnlimitedTurn;
+        [JsonInclude] public Effect? Effect;
 
         public BuffDebuff() { }
         

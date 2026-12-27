@@ -19,10 +19,26 @@ namespace fire_ash_server.Moves
             Action = CreateAction(soul, consumable);
             AllowedInCombat = consumable.UsableInCombat;
         }
-            
+
+        public static Character? CharacterTarget(Character user, Item item)
+        {
+            Prop? focus = user.LookAt;
+            if (focus == user.Inventory || focus == item)
+                focus = user.lookAtBeforeInventory;
+
+            if (focus is not Character target || target.Dead || target.CurrentRoom != user.CurrentRoom)
+                return null;
+
+            return target.IsHidden() || target.GetLightState(user) == Light.Darkness ? null : target;
+        }
 
         private static string CreateName(Soul soul, Consumable consumable)
         {
+            if (consumable.ConsumeKey == ConsumableKey.ThrowBoneDust)
+                return CharacterTarget(soul.Character, consumable) is Character target
+                    ? $"Throw Bone Dust at {target.Name} and everyone nearby."
+                    : "Throw Bone Dust (look at a living character first).";
+
             string name = $"Use {consumable.Name}";
             if (consumable.HasTarget && soul.Character.lookAtBeforeInventory is Prop)
                 name += $" on {soul.Character.lookAtBeforeInventory.Name}";

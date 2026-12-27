@@ -13,6 +13,7 @@ namespace fire_ash_server.Enums
         SetBearTrap,
         ResurrectSoul,
         RechargeResurrectionStone,
-        BookOfTwoWeapons
+        BookOfTwoWeapons,
+        ThrowBoneDust
     }
 }

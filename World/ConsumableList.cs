@@ -33,6 +33,65 @@ namespace fire_ash_server.World
             ConsumableEffects.TryAdd(ConsumableKey.EatFood, EatFood());
             ConsumableEffects.TryAdd(ConsumableKey.ResurrectSoul, ResurrectSoul());
             ConsumableEffects.TryAdd(ConsumableKey.RechargeResurrectionStone, RechargeResurrectionStone());
+            ConsumableEffects.TryAdd(ConsumableKey.ThrowBoneDust, ThrowBoneDust);
+        }
+
+        public static Consumable BoneDust() => new Consumable(
+            Names.BoneDust,
+            "Fine ivory powder clings to the seams of a linen pouch. It smells faintly of marrow. " +
+            "Throw it at a character to expose everyone nearby, including allies. On a failed DC 12 Constitution save, " +
+            "breathing creatures take 1 damage per turn and suffer a -3 penalty to attack rolls for 3 turns.",
+            ConsumableKey.ThrowBoneDust, 1)
+        {
+            HasTarget = true,
+            Range = RangeType.RangeSingleTarget
+        };
+
+        private static Task ThrowBoneDust(Soul soul, Item item)
+        {
+            Character user = soul.Character;
+            Character? target = Consume.CharacterTarget(user, item);
+            if (target == null || !user.Inventory.Items.Contains(item))
+            {
+                ((Consumable)item).WasNotConsumed = true;
+                return soul.SendAsync("Look at a living character in this room before throwing Bone Dust.");
+            }
+
+            // Only characters present at impact are exposed. A lone target has no grouping.
+            var victims = target.GetGrouping()?.Props.OfType<Character>()
+                .Where(c => !c.Dead && c.CurrentRoom == user.CurrentRoom).ToList()
+                ?? new List<Character> { target };
+
+            if (user.IsHidden())
+                user.Unhide();
+            if (target != user)
+                user.EnableCombatWith = new ToxicRelationship(target, false);
+
+            Room room = user.CurrentRoom;
+            room.BroadcastToSoulsInRoom(
+                $"{user.Name} throws a pouch of bone dust at {target.Name}. It bursts on impact, scattering fine white powder over everyone nearby.");
+            foreach (Character victim in victims)
+            {
+                if (!victim.NeedsToBreathe)
+                {
+                    room.BroadcastToSoulsInRoom($"{victim.Name} is unaffected by the bone dust.");
+                    continue;
+                }
+
+                Roll save = new Roll(victim.GetModifer(Ability.Constitution), RollType.SavingThrow, victim);
+                if (save.BeatsDC(12))
+                {
+                    room.BroadcastToSoulsInRoom($"{victim.Name} resists the bone dust (Constitution save: {save}).");
+                    continue;
+                }
+
+                Effect dust = new Effect(Names.BoneDust);
+                dust.rollModifiers.Add(new RollModifier(RollType.Attack, -3));
+                victim.AddBuffDebuff(new BuffDebuff(Names.BoneDust, 3, dust));
+                room.BroadcastToSoulsInRoom(
+                    $"{victim.Name} fails the Constitution save ({save}) and is affected by Bone Dust for 3 turns.");
+            }
+            return Task.CompletedTask;
         }
 
         public static string SetResurrectionMark(Character character)

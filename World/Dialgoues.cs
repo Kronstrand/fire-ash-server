@@ -64,9 +64,7 @@ namespace fire_ash_server.World
                     {
                         player.LookBackFromItem(skull);
                         player.DestroyHeldItem(skull);
-                        player.AddToInventory(new Item(Names.BoneDust,
-                            "A pinch of fine, ivory powder clings to the seams of a small linen pouch. " +
-                            "It smells faintly of marrow.", 1));
+                        player.AddToInventory(BoneDust());
                     }
 
                     dm.CurrentNode = new DialogueNode(batch.Count == 1

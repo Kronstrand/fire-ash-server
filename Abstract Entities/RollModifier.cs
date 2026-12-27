@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Text;
 using System.Threading.Tasks;
 using fire_ash_server.Enums;
@@ -10,8 +11,10 @@ namespace fire_ash_server
 {
     internal class RollModifier
     {
-        public RollType Type;
-        public int Modifer;
+        [JsonInclude] public RollType Type;
+        [JsonInclude] public int Modifer;
+
+        public RollModifier() { }
 
         public RollModifier(RollType rollType, int modifer)
         {
@@ -21,14 +24,7 @@ namespace fire_ash_server
 
         public override string ToString() 
         {
-            string toString = $"{Description(Type)} ";
-            if (Modifer < 0)
-                toString += "-";
-            else
-                toString += "+";
-            toString += Modifer;
-
-            return toString;
+            return $"{Description(Type)} {Modifer:+0;-0;0}";
         }
     }
 }
