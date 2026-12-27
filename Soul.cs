@@ -524,6 +524,7 @@ namespace fire_ash_server
                                     {
                                         return $"{Character.Name} failed to flee combat...";
                                     });
+                                flee.IsMovement = true;
                                 flee.MoveDuration = 2000;
                                 AddPossibleMove(flee);
                             }

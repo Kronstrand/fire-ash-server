@@ -148,7 +148,7 @@ namespace fire_ash_server
                     soul.Character.AddFeat(FeatKey.MeleeAttack);
                     //soul.Character.AddFeat(FeatKey.DualWield);
                     soul.Character.AddFeat(FeatKey.RangedAttack);
-                    //soul.Character.AddToInventory(new Coins(20, 0));
+                    soul.Character.AddToInventory(new Coins(10, 0));
 
                     /*soul.Character.AddFeat(FeatKey.Stealth);
                     soul.Character.AddToInventory(ConsumableList.ARC2000());

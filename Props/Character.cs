@@ -301,13 +301,11 @@ namespace fire_ash_server.Props
             return false;
         }
 
-        public void TickConditionsDown(bool endOfCombat)
+        public void TickConditionsDown(IReadOnlySet<BuffDebuff>? conditionsAtTurnStart = null)
         {
-            TickBuffsDown(endOfCombat, true);
-        }
-        public void TickBuffsDown(bool endOfCombat, bool broardcast)
-        {
-            if (!InCombat && !Program.NewGlobalTurn)
+            // Only combat turns supply a snapshot. World turns advance noncombatants only.
+            bool combatTurn = conditionsAtTurnStart != null;
+            if (Dead || InCombat != combatTurn)
                 return;
             
             List<string> removedConditionsAndBuffs = new List<string>();
@@ -315,12 +313,10 @@ namespace fire_ash_server.Props
             foreach (BuffDebuff buffDebuff in BuffDebuffs)
             {
 
-                if (buffDebuff.CreatedThisTurn)
-                {
-                    buffDebuff.CreatedThisTurn = false;
-                    if (InCombat)
-                        continue;
-                }
+                // Refreshing a condition replaces the instance, so it keeps its full duration.
+                if (buffDebuff.UnlimitedTurn || (conditionsAtTurnStart != null && !conditionsAtTurnStart.Contains(buffDebuff)))
+                    continue;
+
                 buffDebuff.Turns--;
                 
 
@@ -334,18 +330,14 @@ namespace fire_ash_server.Props
             }
             BuffDebuffs.RemoveAll(buffsDebuffsToBeRemoved);
 
-            string endOfCombatOrTurn = "their turn";
-            if (endOfCombat)
-                endOfCombatOrTurn = "combat";
-
             string conditions = "";
             for (int i = 0; i < removedConditionsAndBuffs.Count; i++)
             {
                 if (i == 0)
                 {
-                    if (InCombat)
+                    if (combatTurn)
                     {
-                        conditions = $"At end of {endOfCombatOrTurn}, {Name} is no longer " + removedConditionsAndBuffs[i];
+                        conditions = $"At the end of their turn, {Name} is no longer " + removedConditionsAndBuffs[i];
                     }
                     else
                     {
@@ -366,7 +358,7 @@ namespace fire_ash_server.Props
                 if (i + 1 == removedConditionsAndBuffs.Count)
                     conditions += ".";
             }
-            if (conditions != "" && broardcast)
+            if (conditions != "")
             {
                 BroadcastToSoulsInRoom(conditions);
             }

@@ -22,6 +22,7 @@ namespace fire_ash_server.World
         public static Dictionary<ConsumableKey, Func<Soul, Item, Task>> ConsumableEffects = new Dictionary<ConsumableKey, Func<Soul, Item, Task>>();
 
         public static string BearTrapName = "Bear Trap";
+        public const int BearTrapRootTurns = 3;
         public static string ScrollofEntanglementName = "Scroll of Entanglement";
         public static string HealingPotionName = "Healing Potion";
 
@@ -213,7 +214,7 @@ namespace fire_ash_server.World
 
         public static Func<Soul, Item, Task> SetBearTrap()
         {
-            Item trap = new Item("Loaded Beartrap", "This bear trap deals 1d4 piercing damage, stuns its target for 1 round, and roots them for 2 rounds.", 25);
+            Item trap = new Item("Loaded Beartrap", $"This bear trap deals 1d4 piercing damage, stuns its target for 1 turn, and roots them for {BearTrapRootTurns} turns.", 25);
             trap.AddOnAfterMoveToEvent(
                 EventKey.TriggerBearTrap,
                 true);
@@ -235,14 +236,14 @@ namespace fire_ash_server.World
         {
             //should be hidden
 
-            Item trap = new Item("Loaded Beartrap", "This bear trap deals 1d4 piercing damage, stuns its target for 1 round, and roots them for 2 rounds.", 25);
+            Item trap = new Item("Loaded Beartrap", $"This bear trap deals 1d4 piercing damage, stuns its target for 1 turn, and roots them for {BearTrapRootTurns} turns.", 6);
             trap.AddOnAfterMoveToEvent(
                 EventKey.TriggerBearTrap, 
                 true);
 
             Consumable unloadedTrap = new Consumable(
                 BearTrapName,
-                "When set, this bear trap deals 1d4 piercing damage, stuns its target for 1 round, and roots them for 2 rounds.",
+                $"When set, this bear trap deals 1d4 piercing damage, stuns its target for 1 turn, and roots them for {BearTrapRootTurns} turns.",
                 ConsumableKey.SetBearTrap,
                 trap.VendorValue);
 

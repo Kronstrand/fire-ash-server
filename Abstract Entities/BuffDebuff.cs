@@ -14,7 +14,6 @@ namespace fire_ash_server.Abstract_Entities
         public Condition? Condition;
         public int Turns;
         public bool UnlimitedTurn;
-        public bool CreatedThisTurn;
         public Effect? Effect;
 
         public BuffDebuff() { }
@@ -24,7 +23,6 @@ namespace fire_ash_server.Abstract_Entities
             Name = name;
             Turns = turns;
             Effect = effect;
-            CreatedThisTurn = true;        
         }
 
         public BuffDebuff(string name, Condition condition, int turns, Effect effect)
@@ -33,7 +31,6 @@ namespace fire_ash_server.Abstract_Entities
             Condition = condition;
             Turns = turns;
             Effect = effect;
-            CreatedThisTurn = true;
 
         }
 
@@ -42,7 +39,6 @@ namespace fire_ash_server.Abstract_Entities
             Name = name;
             Condition = condition;
             Turns = turns;
-            CreatedThisTurn = true;
         }
     }
 }

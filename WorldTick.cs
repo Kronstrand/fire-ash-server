@@ -47,9 +47,10 @@ namespace fire_ash_server
                     foreach (Room room in Program.WorldSoul.Rooms.Values)
                     {
                         room.Update?.Invoke();
-                        foreach (Character character in room.Characters.Where(c => !c.Dead).ToList())
+                        if (Program.NewGlobalTurn)
                         {
-                            character.TickConditionsDown(true);
+                            foreach (Character character in room.Characters)
+                                character.TickConditionsDown();
                         }
 
                         foreach (Character character in room.Characters.Where(c => c.Soul.IsDaemon).ToList())

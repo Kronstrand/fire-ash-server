@@ -496,7 +496,6 @@ namespace fire_ash_server.Props
             foreach (Character character in Characters.Where(c => c.InCombat))
             {
                 character.InCombat = false;
-                character.TickConditionsDown(true);
             }
             
             Console.WriteLine("Combat has ended.");
@@ -620,6 +619,8 @@ namespace fire_ash_server.Props
 
                 foreach (Character character in orderedCombatChars)
                 {
+                    // Capture once for the whole turn, including minor actions and skipped turns.
+                    var conditionsAtTurnStart = character.BuffDebuffs.ToHashSet();
                     bool skipLoop = false;
                     bool playerTurnBroadcasted = false;
                     
@@ -693,7 +694,8 @@ namespace fire_ash_server.Props
                             break;
                         }
                     }
-                    character.TickConditionsDown(false);
+                    if (character.CurrentRoom == this)
+                        character.TickConditionsDown(conditionsAtTurnStart);
 
                     if (TestCombatReslovedIsFlagged())
                     {

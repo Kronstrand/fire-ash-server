@@ -144,9 +144,9 @@ namespace fire_ash_server
                         RollType.Damage,
                         null),
                     DamageType.Piercing), item.Name);
-                    soul.Character.BroadcastToSoulsInRoom($"{soul.Character.Name} is stunned 1 turn and rooted 2 turns.");
+                    soul.Character.BroadcastToSoulsInRoom($"{soul.Character.Name} is stunned for 1 turn and rooted for {World.ConsumableList.BearTrapRootTurns} turns.");
                     soul.Character.AddBuffDebuff(new BuffDebuff(Description(Condition.Stunned), Condition.Stunned, 1));
-                    soul.Character.AddBuffDebuff(new BuffDebuff(Description(Condition.Rooted), Condition.Rooted, 2));
+                    soul.Character.AddBuffDebuff(new BuffDebuff(Description(Condition.Rooted), Condition.Rooted, World.ConsumableList.BearTrapRootTurns));
 
                     if (item.SetByCharacterId != null)
                     {
