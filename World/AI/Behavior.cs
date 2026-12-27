@@ -82,6 +82,21 @@ namespace fire_ash_server.World
             runner.ExecuteAIGoalAndTryEnambleCombat();
         }
 
+        private static readonly Action<Character>[] BerryPickingReactions =
+        {
+            c => c.Speak("That's a good one. Shame what's going to happen to it."),
+            c => c.Speak("Ingredient acquisition. Getting quite good at saying that."),
+            c => c.Speak("One day I'll be the one holding the paddle."),
+            c => c.BroadcastToSoulsInRoom($"{c.Name} rubs a yellow stain on his thumb and manages to stain two more fingers."),
+            c => c.BroadcastToSoulsInRoom($"{c.Name} fishes a leaf out of his basket and tucks it back into the bush."),
+            c => c.BroadcastToSoulsInRoom($"{c.Name} counts on his fingers, frowns and starts again."),
+            c => c.BroadcastToSoulsInRoom($"{c.Name} gives the bush a little pat."),
+            c => c.BroadcastToSoulsInRoom($"{c.Name} checks the stitching on the bottom of his basket with a fingertip. It pokes through."),
+            c => c.BroadcastToSoulsInRoom($"{c.Name} works a tiny thorn out of his thumb with his teeth."),
+            c => c.BroadcastToSoulsInRoom($"{c.Name} starts to whistle, then glances about and settles for humming."),
+            c => c.BroadcastToSoulsInRoom($"{c.Name} twists round to peer into his basket. The basket turns with him.")
+        };
+
         private static BehaviorResult GatherGoldberries(Character runner)
         {
             int carried = runner.Inventory.Items.Count(i => i.Name == Names.Goldberry);
@@ -112,6 +127,9 @@ namespace fire_ash_server.World
             }
 
             _ = new Grab(runner.Soul, berry).Execute(runner.Soul);
+            if (berry.HeldBy == runner.Inventory)
+                BerryPickingReactions[Random.Shared.Next(BerryPickingReactions.Length)](runner);
+
             if (carried + 1 < 3 && bush.Items.Any(i => i.Name == Names.Goldberry))
                 runner.NextAmbientAction = DateTime.UtcNow.AddSeconds(8);
             return BehaviorResult.Inprogress;
