@@ -527,17 +527,14 @@ namespace fire_ash_server
                                     MoveKey.f.ToString(),
                                     $"Flee combat and enter {exit.GoToRoom.Name}.",
                                     new SkillNumber(Skill.Acrobatics, DC),
-                                    true, //should be a nonpersonal process?
+                                    isPersonal: false,
                                     async (Soul s) =>
                                     {
                                         RoomChange roomChange = new RoomChange(this, exit);
                                         await roomChange.Action();
-                                        return null;
+                                        return "";
                                     },
-                                    async (Soul s) =>
-                                    {
-                                        return $"{Character.Name} failed to flee combat...";
-                                    });
+                                    failFunc: null);
                                 flee.IsMovement = true;
                                 flee.MoveDuration = 2000;
                                 AddPossibleMove(flee);

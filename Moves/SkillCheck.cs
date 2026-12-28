@@ -41,6 +41,7 @@ namespace fire_ash_server.Moves
         {
             Range = RangeType.RangeSingleTarget;
             SkillNumber = skillNumber;
+            IsPersonal = isPersonal;
             Repeatable = true;
             this.successFunc = successFunc;
             this.failFunc = failFunc;
@@ -77,11 +78,10 @@ namespace fire_ash_server.Moves
 
         private async Task MessageHandler(bool success, Soul soul, Roll roll)
         {
-            string rollMessage = "";
-            if (success)
-                rollMessage = $"{soul.Character.Name} rolls {roll} and succeeds.";
-            else
-                rollMessage = $"{soul.Character.Name} rolls {roll} and fails.";
+            string check = Key == MoveKey.f.ToString()
+                ? $" to flee ({SkillNumber.Skill} vs DC {SkillNumber.number})"
+                : "";
+            string rollMessage = $"{soul.Character.Name} rolls {roll}{check} and {(success ? "succeeds" : "fails")}.";
 
             await soul.SendAsync(rollMessage, IsPersonal);
 

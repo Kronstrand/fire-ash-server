@@ -559,8 +559,7 @@ namespace fire_ash_server.World
                 player.LookBackFromItem(berry);
                 player.DestroyHeldItem(berry);
                 player.AddToInventory(new Item(Names.PoisonedGoldberry,
-                    "Black mash clings to the wrinkles of a goldberry. Its sickly sweetness might lure a grave rat " +
-                    "if left on the ground.", 0.3));
+                    "Black mash clings to the wrinkles of a goldberry. It smells sickly sweet.", 0.3));
                 return new DialogueNode(d => $"{d.SpeakingCharacter.Name} dips the berry in the bubbling mash and hands it back. " +
                     "\"Saw a grave rat eat one of those once. Went stiff as a board. " +
                     "Didn't make a sound till Grib dropped it.\"");
