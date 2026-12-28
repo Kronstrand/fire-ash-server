@@ -148,7 +148,7 @@ namespace fire_ash_server
                     soul.Character.AddFeat(FeatKey.MeleeAttack);
                     //soul.Character.AddFeat(FeatKey.DualWield);
                     soul.Character.AddFeat(FeatKey.RangedAttack);
-                    soul.Character.AddToInventory(new Coins(10, 0)); // For playtesting
+                    //soul.Character.AddToInventory(new Coins(10, 0)); // For playtesting
                     //soul.Character.AddToInventory(ConsumableList.BoneDust()); // For playtesting
                     //soul.Character.AddToInventory(WeaponList.ShortSword()); // For playtesting
 

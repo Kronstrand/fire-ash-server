@@ -144,7 +144,7 @@ internal class ForestCreekCrossing
         });
 
         pell.GoToRoom(creekCrossing);
-        pell.MoveToGroup(toOvergrownPath);
+        pell.MoveToGroup(beneathBridge);
 
         return creekCrossing;
     }
