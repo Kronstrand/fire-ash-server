@@ -79,15 +79,15 @@ namespace fire_ash_server
         {
             Character rat = (Character)prop;
             rat.BroadcastToSoulsInRoom($"As {rat.Name} dies, a chorus of voices screams in the minds of those closest to it.");
-            var group = rat.GetGrouping();
-            if (group == null)
-                return Task.FromResult(true);
-
-            Damage scream = new Damage(new Roll(new Die(1, 1), 4, RollType.None, null), DamageType.Psychic);
-            foreach (Character victim in group.Props.OfType<Character>().ToList())
-                if (!victim.Dead && victim.CurrentRoom == rat.CurrentRoom)
-                    victim.TakeDamage(scream, $"{rat.Name}'s dying scream");
+            GraveRatScream(rat);
             return Task.FromResult(true);
+        }
+
+        public static void GraveRatScream(Character center)
+        {
+            Damage scream = new Damage(new Roll(new Die(1, 1), 4, RollType.None, null), DamageType.Psychic);
+            foreach (Character victim in center.LivingGroupMembers())
+                victim.TakeDamage(scream, "the grave rat's dying scream");
         }
 
         private static Task<bool> SellGoldberryToMira(Soul soul, Prop item)

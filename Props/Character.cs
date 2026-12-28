@@ -1218,8 +1218,21 @@ namespace fire_ash_server.Props
             SetLookAt(CurrentRoom);         
         }
 
-        public void ConsumeCorpse()
+        public List<Character> LivingGroupMembers()
         {
+            var members = GetGrouping()?.Props.OfType<Character>() ?? new[] { this };
+            return members.Where(c => !c.Dead && c.CurrentRoom == CurrentRoom).ToList();
+        }
+
+        public void ConsumeCorpse(bool consumeMeat = false)
+        {
+            if (consumeMeat)
+            {
+                Item? meat = Inventory.Items.FirstOrDefault(i =>
+                    i.Name == Names.GraveRatMeat && i.IsBodyPartOf == Id);
+                if (meat != null)
+                    DestroyHeldItem(meat);
+            }
             EmptyInventoryOnGround();
             
             if (UniqueName)

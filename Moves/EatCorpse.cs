@@ -13,11 +13,7 @@ namespace fire_ash_server.Moves
             {
                 soul.Character.CurrentRoom.BroadcastToSoulsInRoom($"{soul.Character.Name} devours the remains of {targetCharacter.Name}.");
                 soul.Character.LastAte = DateTime.UtcNow;            
-                var meat = targetCharacter.Inventory.Items.FirstOrDefault(i =>
-                    i.Name == Names.GraveRatMeat && i.IsBodyPartOf == targetCharacter.Id);
-                if (meat != null)
-                    targetCharacter.DestroyHeldItem(meat);
-                targetCharacter.ConsumeCorpse();
+                targetCharacter.ConsumeCorpse(consumeMeat: true);
                 if (soul.Character.LookAt == targetCharacter)
                     soul.Character.LookBack();
                 return Task.CompletedTask;

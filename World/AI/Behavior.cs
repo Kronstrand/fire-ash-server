@@ -188,6 +188,29 @@ namespace fire_ash_server.World
                 return;
 
             rat.NextAmbientAction = DateTime.UtcNow.AddSeconds(3);
+            var bait = rat.CurrentRoom.Items.FirstOrDefault(i => i.Name == Names.PoisonedGoldberry && !i.IsHidden());
+            if (bait != null)
+            {
+                if (rat.IsInGroupWith(bait) != true)
+                {
+                    _ = new MoveTo(rat.Soul, bait).Execute(rat.Soul);
+                    rat.TryEnableCombat();
+                }
+                else if (rat.CurrentRoom.Items.Remove(bait))
+                {
+                    bait.RemoveFromCurrentGrouping();
+                    bait.HeldBy = null;
+                    rat.BroadcastToSoulsInRoom($"{rat.Name} gulps down the poisoned goldberry. Its legs stiffen and it topples over, silent.");
+                    var stiffRat = ConsumableList.StiffGraveRat();
+                    rat.CurrentRoom.AddItem(stiffRat);
+                    stiffRat.MoveToGroup(rat);
+                    // The scream stays in the body until impact. Skip the normal death event.
+                    rat.Dead = true;
+                    rat.ConsumeCorpse(consumeMeat: true);
+                }
+                return;
+            }
+
             var world = Program.WorldSoul;
             Room destination = world.GetRoom(RoomKey.GoldfieldGraveyard);
             var bush = destination.GetItemById(Ids.GraveyardGoldberryBush);

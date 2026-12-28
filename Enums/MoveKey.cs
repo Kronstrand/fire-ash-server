@@ -36,5 +36,6 @@ namespace fire_ash_server.Enums
         s, //say
         e, //emote
         vm, //vicious mockery
+        rd, //read
     }
 }

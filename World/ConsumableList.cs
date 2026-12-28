@@ -33,7 +33,8 @@ namespace fire_ash_server.World
             ConsumableEffects.TryAdd(ConsumableKey.EatFood, EatFood());
             ConsumableEffects.TryAdd(ConsumableKey.ResurrectSoul, ResurrectSoul());
             ConsumableEffects.TryAdd(ConsumableKey.RechargeResurrectionStone, RechargeResurrectionStone());
-            ConsumableEffects.TryAdd(ConsumableKey.ThrowBoneDust, ThrowBoneDust);
+            ConsumableEffects.TryAdd(ConsumableKey.ThrowBoneDust, ThrowAtGroup);
+            ConsumableEffects.TryAdd(ConsumableKey.ThrowStiffGraveRat, ThrowAtGroup);
             ConsumableEffects.TryAdd(ConsumableKey.EatRatPie, (soul, item) =>
             {
                 Character eater = soul.Character;
@@ -66,20 +67,25 @@ namespace fire_ash_server.World
             Range = RangeType.RangeSingleTarget
         };
 
-        private static Task ThrowBoneDust(Soul soul, Item item)
+        public static Consumable StiffGraveRat() => new Consumable(
+            "Stiff Grave Rat",
+            "The rat is rigid, its mouth frozen open. A faint whisper prickles at the back of your mind. " +
+            "Throw it at a character to deal 5 psychic damage to everyone in their group, including allies.",
+            ConsumableKey.ThrowStiffGraveRat, 1)
+        {
+            HasTarget = true,
+            Range = RangeType.RangeSingleTarget
+        };
+
+        private static Task ThrowAtGroup(Soul soul, Item item)
         {
             Character user = soul.Character;
             Character? target = Consume.CharacterTarget(user, item);
             if (target == null || !user.Inventory.Items.Contains(item))
             {
                 ((Consumable)item).WasNotConsumed = true;
-                return soul.SendAsync("Look at a living character in this room before throwing Bone Dust.");
+                return soul.SendAsync($"Look at a living character in this room before throwing {item.Name}.");
             }
-
-            // Only characters present at impact are exposed. A lone target has no grouping.
-            var victims = target.GetGrouping()?.Props.OfType<Character>()
-                .Where(c => !c.Dead && c.CurrentRoom == user.CurrentRoom).ToList()
-                ?? new List<Character> { target };
 
             if (user.IsHidden())
                 user.Unhide();
@@ -87,9 +93,17 @@ namespace fire_ash_server.World
                 user.EnableCombatWith = new ToxicRelationship(target, false);
 
             Room room = user.CurrentRoom;
+            if (((Consumable)item).ConsumeKey == ConsumableKey.ThrowStiffGraveRat)
+            {
+                room.BroadcastToSoulsInRoom($"{user.Name} throws a stiff grave rat at {target.Name}. " +
+                    "On impact, a chorus of voices screams in the minds of those closest to it.");
+                Events.GraveRatScream(target);
+                return Task.CompletedTask;
+            }
+
             room.BroadcastToSoulsInRoom(
                 $"{user.Name} throws a pouch of bone dust at {target.Name}. It bursts on impact, scattering fine white powder over everyone nearby.");
-            foreach (Character victim in victims)
+            foreach (Character victim in target.LivingGroupMembers())
             {
                 if (!victim.NeedsToBreathe)
                 {

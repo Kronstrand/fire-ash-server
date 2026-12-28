@@ -7,6 +7,7 @@ public static class Names
     public const string BoneDust = "Bone Dust";
     public const string GraveRatMeat = "Grave Rat Meat";
     public const string Goldberry = "Wrinkled Goldberry";
+    public const string PoisonedGoldberry = "Poisoned Goldberry";
     public const string ResurrectionStone = "Resurrection Stone";
     public const string MarkOfDeath = "Mark of Death";
     public const string CameBackWrong = "Came Back Wrong";

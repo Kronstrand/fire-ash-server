@@ -387,6 +387,8 @@ namespace fire_ash_server
 
                             if (item is Consumable)
                                 AddPossibleMove(new Consume(this, (Consumable)item));
+                            if (item.ReadText != null && Character.Inventory.Items.Contains(item))
+                                AddPossibleMove(new Read(this, item));
                             
                             AddPossibleMove(new DropItem(this, item));
                         }

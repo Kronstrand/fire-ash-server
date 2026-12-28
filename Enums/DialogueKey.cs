@@ -15,6 +15,7 @@ namespace fire_ash_server.Enums
         KettleRunner,
         InnBard,
         GoldfieldGuard,
-        Innkeeper
+        Innkeeper,
+        BridgeTrader
     }
 }

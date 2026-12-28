@@ -34,10 +34,10 @@ namespace fire_ash_server.Moves
 
         private static string CreateName(Soul soul, Consumable consumable)
         {
-            if (consumable.ConsumeKey == ConsumableKey.ThrowBoneDust)
+            if (consumable.ConsumeKey is ConsumableKey.ThrowBoneDust or ConsumableKey.ThrowStiffGraveRat)
                 return CharacterTarget(soul.Character, consumable) is Character target
-                    ? $"Throw Bone Dust at {target.Name} and everyone nearby."
-                    : "Throw Bone Dust (look at a living character first).";
+                    ? $"Throw {consumable.Name} at {target.Name} and everyone nearby."
+                    : $"Throw {consumable.Name} (look at a living character first).";
 
             string name = $"Use {consumable.Name}";
             if (consumable.HasTarget && soul.Character.lookAtBeforeInventory is Prop)

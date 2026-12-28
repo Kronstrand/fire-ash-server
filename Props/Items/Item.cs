@@ -68,6 +68,7 @@ namespace fire_ash_server.Props.Items
         [JsonInclude]   public bool UsableInCombat = true;
         [JsonInclude]   public double VendorValue = 0;
         [JsonInclude]   public bool Sellable = true;
+        [JsonInclude]   public string? ReadText;
         [JsonIgnore]    public ThreadSafeList<InventorySlot> CarriableByInventorySlots = new ThreadSafeList<InventorySlot>();
         [JsonPropertyName("CarriableByInventorySlots")]
         [JsonInclude]   public List<InventorySlot> CarriableByInventorySlotsSerializable

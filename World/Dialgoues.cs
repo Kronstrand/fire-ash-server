@@ -25,6 +25,21 @@ namespace fire_ash_server.World
             Registry.Add(DialogueKey.InnBard, InnBard);
             Registry.Add(DialogueKey.GoldfieldGuard, GoldfieldGuard);
             Registry.Add(DialogueKey.Innkeeper, Innkeeper);
+            Registry.Add(DialogueKey.BridgeTrader, BridgeTrader);
+        }
+
+        private static DialogueNode BridgeTrader()
+        {
+            DialogueNode greeting = new DialogueNode(
+                "Pell. Trader, author, and for three very unpleasant weeks, a footnote in the Goldfield burial register.");
+            greeting.AddChoice("What did you write?", new DialogueNode(
+                "The Art of Throwing Grave Rats. First proper study of the grave rat as a throwing weapon. " +
+                "I did all the drawings myself. Even the view from the receiving end."));
+            greeting.AddChoice("How did you get out of the burial register?", new DialogueNode(
+                "Had to go down there in person. Twice. First time they said I was upsetting the widow."));
+            greeting.AddChoice("I'll have a look at your wares.", new DialogueNode(
+                "Take your time. I've got hours. According to the clerk, they're all borrowed."));
+            return greeting;
         }
 
         private static DialogueNode Innkeeper()
@@ -532,6 +547,26 @@ namespace fire_ash_server.World
 
             // Hooking the choices to the first node
             n1.AddChoice("What exactly is stewing in these cauldrons?", n2_vats);
+            n1.AddChoice(new DialogueChoice("Could you dip one of my goldberries in the kettle?", dm =>
+            {
+                Character player = dm.Initiater!;
+                Character thrum = dm.SpeakingCharacter;
+                Item? berry = player.Inventory.Items.FirstOrDefault(i => i.Name == Names.Goldberry);
+                if (berry == null || thrum.CurrentRoom.GetItemById(Ids.ClayVats) is not Item vats ||
+                    thrum.IsInGroupWith(vats) != true)
+                    return new DialogueNode("I need a berry and a kettle. Count 'em.");
+
+                player.LookBackFromItem(berry);
+                player.DestroyHeldItem(berry);
+                player.AddToInventory(new Item(Names.PoisonedGoldberry,
+                    "Black mash clings to the wrinkles of a goldberry. Its sickly sweetness might lure a grave rat " +
+                    "if left on the ground.", 0.3));
+                return new DialogueNode(d => $"{d.SpeakingCharacter.Name} dips the berry in the bubbling mash and hands it back. " +
+                    "\"Saw a grave rat eat one of those once. Went stiff as a board. " +
+                    "Didn't make a sound till Grib dropped it.\"");
+            }, dm => dm.SpeakingCharacter.CurrentRoom.GetItemById(Ids.ClayVats) is Item vats &&
+                     dm.SpeakingCharacter.IsInGroupWith(vats) == true &&
+                     dm.Initiater!.Inventory.Items.Any(i => i.Name == Names.Goldberry)));
             n1.AddChoice("Is Grib really going to get a turn with the paddle?", new DialogueNode(
                 "Told him he could hold it when I was done stirring. Six months ago, that was."));
             n1.AddChoice("I am here to tear this camp to the ground.", n2_camp);

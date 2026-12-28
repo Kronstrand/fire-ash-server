@@ -93,12 +93,8 @@ namespace fire_ash_server.World.Goldfield
             vendorBorin.GoToRoom(goldfieldSquare);
             vendorBorin.MoveToGroup(vendorStall);
             vendorBorin.AddToInventory(ConsumableList.HealthPotion());
-            vendorBorin.AddToInventory(ConsumableList.BearTrap());
             vendorBorin.AddToInventory(WeaponList.Torch());
-            vendorBorin.AddToInventory(WeaponList.Torch());
-            vendorBorin.AddToInventory(WeaponList.RustedSword());
-            vendorBorin.AddToInventory(WeaponList.RustedSword());
-            vendorBorin.AddToInventory(WeaponList.RustedSword());
+            vendorBorin.AddToInventory(WeaponList.RustedSword());         
             vendorBorin.AddToInventory(WeaponList.YShapedSlingShot());
             vendorBorin.AddToInventory(new Coins(61, 94));
 
