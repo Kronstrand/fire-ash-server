@@ -16,6 +16,10 @@ namespace fire_ash_server.Enums
         BalladMercy,
         BalladMurder,
         BalladDelay,
-        FirstCombatTogether
+        FirstCombatTogether,
+        ReceivedGuardSword,
+        DonatedGuardSwords,
+        GuardSwordReward,
+        GuardSwordApproval
     }
 }

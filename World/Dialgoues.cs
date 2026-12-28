@@ -23,6 +23,89 @@ namespace fire_ash_server.World
             Registry.Add(DialogueKey.MarrowMiller, MarrowMiller);
             Registry.Add(DialogueKey.KettleRunner, KettleRunner);
             Registry.Add(DialogueKey.InnBard, InnBard);
+            Registry.Add(DialogueKey.GoldfieldGuard, GoldfieldGuard);
+        }
+
+        private static DialogueNode GoldfieldGuard()
+        {
+            DialogueNode greeting = new DialogueNode(
+                "I keep spare blades for anyone willing to defend Goldfield. Need one, or have you got one to spare?");
+
+            greeting.AddChoice("Could I have a sword?", dm =>
+            {
+                Character player = dm.Initiater!;
+                Character guard = dm.SpeakingCharacter;
+                if (player.HasFlag(FlagKey.ReceivedGuardSword, guard.Id))
+                    return new DialogueNode("You've had your blade. Leave the next one for someone else.");
+
+                Sword? sword = guard.Inventory.Items.OfType<Sword>().FirstOrDefault();
+                if (sword == null)
+                    return new DialogueNode("I'm down to my own blade. Try me again when someone's brought in a spare.");
+
+                player.AddToInventory(sword);
+                player.AddFlag(new Flag(FlagKey.ReceivedGuardSword, guard.Id));
+                return new DialogueNode(_ =>
+                    $"{guard.Name} hands {player.Name} a {sword.Name}.\n" +
+                    "\"If the wolves make it past me, you're next in line. Keep it handy.\"");
+            });
+
+            greeting.AddChoice("I'd like to donate a sword to the town guard.", dm =>
+            {
+                Character player = dm.Initiater!;
+                Character guard = dm.SpeakingCharacter;
+                var swords = player.Inventory.Items.OfType<Sword>().DistinctBy(s => s.Name).ToList();
+                if (swords.Count == 0)
+                    return new DialogueNode("Doesn't look like you've got a spare. Keep what you're using.");
+
+                DialogueNode offer = new DialogueNode("Which blade can you spare?");
+                foreach (Sword sword in swords)
+                {
+                    offer.AddChoice($"Donate {sword.Name}.", _ =>
+                    {
+                        if (!player.Inventory.Items.Contains(sword))
+                            return new DialogueNode("I don't see that one in your pack.");
+
+                        guard.AddToInventory(sword);
+                        player.LookBackFromItem(sword);
+
+                        Flag donations = player.Flags.FirstOrDefault(f =>
+                            f.Type == FlagKey.DonatedGuardSwords && f.PropId == guard.Id)
+                            ?? new Flag(FlagKey.DonatedGuardSwords, guard.Id);
+                        donations.Count++;
+                        player.AddFlag(donations);
+
+                        int received = player.HasFlag(FlagKey.ReceivedGuardSword, guard.Id) ? 1 : 0;
+                        int contribution = donations.Count - received;
+                        bool earnedReputation = contribution >= 2 && !player.HasFlag(FlagKey.GuardSwordReward, guard.Id);
+                        string reply = earnedReputation
+                            ? "That's two more blades for the watch. I'll make sure Goldfield knows who to thank."
+                            : "Thank you. That's one less soul facing a wolf with a pitchfork.";
+                        DialogueNode response = new DialogueNode(_ =>
+                            $"{guard.Name} takes the {sword.Name} from {player.Name}.\n\"{reply}\"");
+                        if (contribution == 1 && !player.HasFlag(FlagKey.GuardSwordApproval, guard.Id))
+                        {
+                            response.OnAfterEvent = _ =>
+                            {
+                                player.AddFlag(new Flag(FlagKey.GuardSwordApproval, guard.Id));
+                                guard.ModifyPersonalRelationshipAndBroadcast(player, 1);
+                            };
+                        }
+                        else if (earnedReputation)
+                        {
+                            response.OnAfterEvent = dialogue =>
+                            {
+                                player.AddFlag(new Flag(FlagKey.GuardSwordReward, guard.Id));
+                                dialogue.ImproveRelationship();
+                            };
+                        }
+                        return response;
+                    });
+                }
+                offer.AddChoice("I've changed my mind.", new DialogueNode("Fair enough. Keep it sharp."));
+                return offer;
+            });
+            greeting.AddChoice("Neither. Just passing through.", new DialogueNode("Watch the road by the fields."));
+            return greeting;
         }
 
         internal const string BalladOpening =
@@ -115,8 +198,9 @@ namespace fire_ash_server.World
                 "All right. If I start humming the same four notes over and over, say something. I can lose a day that way.");
             join.OnAfterEvent = dm =>
             {
-                dm.SpeakingCharacter.LeaderId = dm.Initiater!.Id;
-                dm.Initiater.AddFlag(new Flag(FlagKey.Recruited, dm.SpeakingCharacter.Id));
+                Character player = dm.Initiater!;
+                dm.SpeakingCharacter.JoinParty(player);
+                player.AddFlag(new Flag(FlagKey.Recruited, dm.SpeakingCharacter.Id));
                 dm.SpeakingCharacter.NextAmbientAction = DateTime.UtcNow;
             };
             DialogueNode reflection = new DialogueNode("");
@@ -142,7 +226,7 @@ namespace fire_ash_server.World
             DialogueNode part = new DialogueNode("I'll head back to the inn. Come by sometime. You might hear yourself in a verse.");
             part.OnAfterEvent = dm =>
             {
-                dm.SpeakingCharacter.LeaderId = null;
+                dm.SpeakingCharacter.LeaveParty();
                 dm.SpeakingCharacter.NextAmbientAction = DateTime.UtcNow;
             };
             travelling.AddChoice("We should part ways here.", part);

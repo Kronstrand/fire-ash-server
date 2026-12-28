@@ -142,6 +142,13 @@ namespace fire_ash_server.World
             return tribalShortBow;
         }
 
+        public static Sword ShortSword()
+        {
+            return new Sword(
+                "Short Sword",
+                "The narrow blade has been sharpened often enough to leave a shallow hollow near the guard.");
+        }
+
         public static Sword RustedSword()
         {
             Sword rustedSword = new Sword(

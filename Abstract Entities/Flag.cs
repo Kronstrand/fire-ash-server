@@ -9,6 +9,7 @@ namespace fire_ash_server
         [JsonInclude] public FactionKey? FactionKey;
         [JsonInclude] public string? RoomKey;
         [JsonInclude] public string? PropId;
+        [JsonInclude] public int Count;
         [JsonInclude] public DateTime Time;
         public Flag() { }
 

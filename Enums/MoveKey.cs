@@ -35,5 +35,6 @@ namespace fire_ash_server.Enums
         cs, //consume
         s, //say
         e, //emote
+        vm, //vicious mockery
     }
 }

@@ -98,9 +98,6 @@ namespace fire_ash_server
                 npc.DialogueManager == null || player.HasFlag(FlagKey.CompletedIntroduction, npc.Id))
                 return false;
 
-            if (npc.IntroductionRoomKey != null && npc.IntroductionRoomKey != player.CurrentRoom.RoomKey)
-                return false;
-
             if (npc.TradingWith != null || player.CurrentRoom.Characters.Any(c => c.TradingWith == npc))
                 return false;
 

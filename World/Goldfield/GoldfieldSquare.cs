@@ -112,12 +112,15 @@ namespace fire_ash_server.World.Goldfield
             );
             townGuard.UniqueName = true;
             townGuard.Title = "Guard";
+            townGuard.SetDialogue(DialogueKey.GoldfieldGuard);
             townGuard.HP = 21;
             townGuard.AddFeat(FeatKey.MeleeAttack);
             townGuard.AddFeat(FeatKey.RangedAttack);
             townGuard.AddEquippedItem(InventorySlot.MainHand, WeaponList.RustedSword());
             townGuard.AddEquippedItem(InventorySlot.Body, ArmorList.GuardLeather());
             townGuard.AddEquippedItem(InventorySlot.OffHand, ArmorList.SteelShield());
+            for (int i = 0; i < 3; i++)
+                townGuard.AddToInventory(WeaponList.ShortSword());
             townGuard.AddToInventory(new Coins(11, 2));
             townGuard.Faction = Program.WorldSoul.GetFaction(FactionKey.Goldfield);
             townGuard.GoToRoom(goldfieldSquare);

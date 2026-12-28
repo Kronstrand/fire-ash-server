@@ -210,7 +210,7 @@ namespace fire_ash_server.World
                     character.AI_Follow(leader);
                 else
                 {
-                    character.LeaderId = null;
+                    character.LeaveParty();
                     character.AI_TravelTo(inn);
                 }
                 character.TryEnableCombat();

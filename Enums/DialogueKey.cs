@@ -13,6 +13,7 @@ namespace fire_ash_server.Enums
         Shaman,
         MarrowMiller,
         KettleRunner,
-        InnBard
+        InnBard,
+        GoldfieldGuard
     }
 }

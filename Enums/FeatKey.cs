@@ -14,6 +14,7 @@ namespace fire_ash_server.Enums
         DualWield,
         BiteAttack,
         PickPocket,
-        DarkVision
+        DarkVision,
+        ViciousMockery
     }
 }

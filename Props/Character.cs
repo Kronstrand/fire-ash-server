@@ -103,7 +103,7 @@ namespace fire_ash_server.Props
 
         [JsonInclude]   public BehaviorKey BehaviorKey = BehaviorKey.None;
         [JsonInclude]   public string? LeaderId;
-        [JsonInclude]   public string? IntroductionRoomKey;
+        [JsonInclude]   private Faction? OriginalFaction;
         [JsonInclude]   public Stack<Goal> Goals = new Stack<Goal>();
         [JsonInclude]   public DateTime LastAte { get; set; } = DateTime.UtcNow;
         [JsonInclude]   public DateTime LastAmbientAction { get; set; } = DateTime.UtcNow;
@@ -116,6 +116,8 @@ namespace fire_ash_server.Props
             // NPCs saved in different room files still belong to the same world faction.
             if (NPC && Faction?.Name != null)
                 Faction = Program.WorldSoul.GetFaction(Faction.Name) ?? Faction;
+            if (OriginalFaction != null)
+                OriginalFaction = Program.WorldSoul.GetFaction(OriginalFaction.Name) ?? OriginalFaction;
         }
 
         public Character(Soul soul, string name) : base(name, "", name + "-" + Guid.NewGuid().ToString())
@@ -322,7 +324,6 @@ namespace fire_ash_server.Props
             if (BehaviorKey == BehaviorKey.InnBard && !HasOnAfterMoveToEvent(EventKey.TriggerIntroduction))
             {
                 dialogueKey ??= DialogueKey.InnBard;
-                IntroductionRoomKey = Description(RoomKey.GoldfieldInn);
                 AddOnAfterMoveToEvent(EventKey.TriggerIntroduction, false);
             }
 
@@ -593,56 +594,32 @@ namespace fire_ash_server.Props
 
         public void ModifyRelationshipTo(Character? character, int modifier)
         {
-            if (character == null)
-                return;
-
-            if (!(IsInfluencer && character.IsInfluencer))
+            if (character == null || modifier == 0 || !IsInfluencer || !character.IsInfluencer)
                 return;
 
             Relationship rel = GetRelationShipTo(character);
             rel.Value += modifier;
 
-            return;
+            if (Faction == character.Faction)
+                return;
 
-            string message = "";
+            string change = modifier > 0 ? "improves" : "worsens";
+            if (modifier is > 5 or < -5)
+                change += " greatly";
+            else if (modifier is 1 or -1)
+                change += " slightly";
 
-            string targetCharDescription = $"{character.Name}, member of {character.Faction.Name}";
-            string acterCharDescription = $"{Name}, member of {Faction.Name}";
-
-            if (modifier > 0)
+            string message;
+            if (NPC != character.NPC)
             {
-                if (modifier == 1)
-                {
-                    message = $"{targetCharDescription} seems pleased with {acterCharDescription}.";
-                }
-                else if (modifier <= 5)
-                {
-                    message = $"{targetCharDescription} seems delighted with {acterCharDescription}.";
-                }
-                else
-                {
-                    message = $"{targetCharDescription} seems ecstatic with {acterCharDescription}.";
-                }
+                Character player = NPC ? character : this;
+                Faction faction = NPC ? Faction : character.Faction;
+                message = $"{FormatPossessive(player.Name)} reputation with {faction.Name} {change}.";
             }
-            else if (modifier < 0)
-            {
-                if (modifier == -1)
-                {
-                    message = $"{targetCharDescription} seems annoyed with {acterCharDescription}.";
-                }
-                else if (modifier >= -5)
-                {
-                    message = $"{targetCharDescription} seems furious with {acterCharDescription}.";
-                }
-                else
-                {
-                    message = $"{targetCharDescription} seems enraged with {acterCharDescription}.";
-                }
-            }
+            else
+                message = $"The relationship between {Faction.Name} and {character.Faction.Name} {change}.";
 
-            if (message != "")
-                CurrentRoom.BroadcastToSoulsInRoom(message);
-
+            CurrentRoom.BroadcastToSoulsInRoom(message);
         }
 
         public void Speak(string message)
@@ -1630,6 +1607,20 @@ namespace fire_ash_server.Props
 
             _ = new RoomChange(Soul, exit).Execute(Soul);
             return BehaviorResult.Completed;
+        }
+
+        public void JoinParty(Character leader)
+        {
+            OriginalFaction ??= Faction;
+            Faction = leader.Faction;
+            LeaderId = leader.Id;
+        }
+
+        public void LeaveParty()
+        {
+            LeaderId = null;
+            Faction = OriginalFaction ?? Faction;
+            OriginalFaction = null;
         }
 
         public Character? FindLeader()
