@@ -3,6 +3,18 @@
   "WorkspaceRootPath": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|c:\\users\\jkkn\\documents\\c#\\fire-ash-server-websocket - codex\\world\\goldfield\\goldfieldinn.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:world\\goldfield\\goldfieldinn.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|c:\\users\\jkkn\\documents\\c#\\fire-ash-server-websocket - codex\\props\\character.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:props\\character.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|c:\\users\\jkkn\\documents\\c#\\fire-ash-server-websocket - codex\\world\\dialgoues.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:world\\dialgoues.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|c:\\users\\jkkn\\documents\\c#\\fire-ash-server-websocket - codex\\gameloop.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:gameloop.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -83,10 +95,6 @@
       "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:world\\goldfield\\templeoflorath.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|c:\\users\\jkkn\\documents\\c#\\fire-ash-server-websocket - codex\\props\\character.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:props\\character.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|c:\\users\\jkkn\\documents\\c#\\fire-ash-server-websocket - codex\\world\\ai\\behavior.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:world\\ai\\behavior.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -111,10 +119,6 @@
       "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:world\\consumablelist.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|c:\\users\\jkkn\\documents\\c#\\fire-ash-server-websocket - codex\\world\\dialgoues.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:world\\dialgoues.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|c:\\users\\jkkn\\documents\\c#\\fire-ash-server-websocket - codex\\world\\goldfield\\marrowmill.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:world\\goldfield\\marrowmill.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -133,10 +137,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|c:\\users\\jkkn\\documents\\c#\\fire-ash-server-websocket - codex\\world\\feats.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:world\\feats.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|c:\\users\\jkkn\\documents\\c#\\fire-ash-server-websocket - codex\\world\\goldfield\\goldfieldinn.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|solutionrelative:world\\goldfield\\goldfieldinn.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{9C4A2678-62D5-4438-889C-66B532EC7368}|fire-ash-server.csproj|c:\\users\\jkkn\\documents\\c#\\fire-ash-server-websocket - codex\\world\\goldfield\\goldfieldsquare.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -226,46 +226,7 @@
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "Events.cs",
-              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Events.cs",
-              "RelativeDocumentMoniker": "Events.cs",
-              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Events.cs",
-              "RelativeToolTip": "Events.cs",
-              "ViewState": "AgIAAB8AAAAAAAAAAAAgwHQAAAARAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-27T22:21:03.701Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "EventKey.cs",
-              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Enums\\EventKey.cs",
-              "RelativeDocumentMoniker": "Enums\\EventKey.cs",
-              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Enums\\EventKey.cs",
-              "RelativeToolTip": "Enums\\EventKey.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAVAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-27T22:21:00.419Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "FactionKey.cs",
-              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Enums\\FactionKey.cs",
-              "RelativeDocumentMoniker": "Enums\\FactionKey.cs",
-              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Enums\\FactionKey.cs",
-              "RelativeToolTip": "Enums\\FactionKey.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-27T22:20:56.751Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 9,
               "Title": "ExitState.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Abstract Entities\\ExitState.cs",
               "RelativeDocumentMoniker": "Abstract Entities\\ExitState.cs",
@@ -273,12 +234,11 @@
               "RelativeToolTip": "Abstract Entities\\ExitState.cs",
               "ViewState": "AgIAAAgAAAAAAAAAAAAQwAwAAAAWAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-27T22:11:15.197Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-27T22:11:15.197Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 5,
               "Title": "Shallows.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\Shallows.cs",
               "RelativeDocumentMoniker": "World\\Goldfield\\Shallows.cs",
@@ -286,12 +246,11 @@
               "RelativeToolTip": "World\\Goldfield\\Shallows.cs",
               "ViewState": "AgIAABoAAAAAAAAAAADgvzAAAAA1AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-27T21:49:18.449Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-27T21:49:18.449Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 14,
               "Title": "GoldfieldCreator.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\GoldfieldCreator.cs",
               "RelativeDocumentMoniker": "World\\Goldfield\\GoldfieldCreator.cs",
@@ -299,12 +258,11 @@
               "RelativeToolTip": "World\\Goldfield\\GoldfieldCreator.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAABFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-27T21:48:04.593Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-27T21:48:04.593Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 24,
+              "DocumentIndex": 26,
               "Title": "RollModifier.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Abstract Entities\\RollModifier.cs",
               "RelativeDocumentMoniker": "Abstract Entities\\RollModifier.cs",
@@ -316,7 +274,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 25,
+              "DocumentIndex": 27,
               "Title": "BuffDebuff.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Abstract Entities\\BuffDebuff.cs",
               "RelativeDocumentMoniker": "Abstract Entities\\BuffDebuff.cs",
@@ -328,7 +286,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 15,
               "Title": "Names.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\Names.cs",
               "RelativeDocumentMoniker": "World\\Goldfield\\Names.cs",
@@ -336,12 +294,11 @@
               "RelativeToolTip": "World\\Goldfield\\Names.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAA6AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-27T12:22:03.963Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-27T12:22:03.963Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 13,
               "Title": "RotBlightSteading.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\RotBlightSteading.cs",
               "RelativeDocumentMoniker": "World\\Goldfield\\RotBlightSteading.cs",
@@ -349,12 +306,11 @@
               "RelativeToolTip": "World\\Goldfield\\RotBlightSteading.cs",
               "ViewState": "AgIAAAUAAAAAAAAAAAAiwIcAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-08-22T13:53:30.905Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-08-22T13:53:30.905Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 10,
               "Title": "RoomChange.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Moves\\RoomChange.cs",
               "RelativeDocumentMoniker": "Moves\\RoomChange.cs",
@@ -362,12 +318,11 @@
               "RelativeToolTip": "Moves\\RoomChange.cs",
               "ViewState": "AgIAAA0AAAAAAAAAAAA1wBwAAAAsAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-08-22T11:41:35.722Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-08-22T11:41:35.722Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 3,
               "Title": "GameLoop.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\GameLoop.cs",
               "RelativeDocumentMoniker": "GameLoop.cs",
@@ -380,7 +335,82 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 23,
+              "DocumentIndex": 2,
+              "Title": "Dialgoues.cs",
+              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Dialgoues.cs",
+              "RelativeDocumentMoniker": "World\\Dialgoues.cs",
+              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Dialgoues.cs",
+              "RelativeToolTip": "World\\Dialgoues.cs",
+              "ViewState": "AgIAADYAAAAAAAAAAAAowEsAAAAzAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-22T12:03:49.534Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Character.cs",
+              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Props\\Character.cs",
+              "RelativeDocumentMoniker": "Props\\Character.cs",
+              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Props\\Character.cs",
+              "RelativeToolTip": "Props\\Character.cs",
+              "ViewState": "AgIAACMCAAAAAAAAAAAhwE0CAABVAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-18T08:22:00.554Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "GoldfieldInn.cs",
+              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\GoldfieldInn.cs",
+              "RelativeDocumentMoniker": "World\\Goldfield\\GoldfieldInn.cs",
+              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\GoldfieldInn.cs",
+              "RelativeToolTip": "World\\Goldfield\\GoldfieldInn.cs",
+              "ViewState": "AgIAAE8AAAAAAAAAAAAgwGAAAAAeAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-22T18:52:22.973Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "FactionKey.cs",
+              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Enums\\FactionKey.cs",
+              "RelativeDocumentMoniker": "Enums\\FactionKey.cs",
+              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Enums\\FactionKey.cs",
+              "RelativeToolTip": "Enums\\FactionKey.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-27T22:20:56.751Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "EventKey.cs",
+              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Enums\\EventKey.cs",
+              "RelativeDocumentMoniker": "Enums\\EventKey.cs",
+              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Enums\\EventKey.cs",
+              "RelativeToolTip": "Enums\\EventKey.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAVAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-27T22:21:00.419Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Events.cs",
+              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Events.cs",
+              "RelativeDocumentMoniker": "Events.cs",
+              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Events.cs",
+              "RelativeToolTip": "Events.cs",
+              "ViewState": "AgIAAB8AAAAAAAAAAAAgwHQAAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-27T22:21:03.701Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
               "Title": "Effect.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Abstract Entities\\Effect.cs",
               "RelativeDocumentMoniker": "Abstract Entities\\Effect.cs",
@@ -392,7 +422,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 8,
               "Title": "SaveGameState.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Moves\\SaveGameState.cs",
               "RelativeDocumentMoniker": "Moves\\SaveGameState.cs",
@@ -400,12 +430,11 @@
               "RelativeToolTip": "Moves\\SaveGameState.cs",
               "ViewState": "AgIAACQAAAAAAAAAAAAowDoAAAASAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-08-18T08:38:34.164Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-08-18T08:38:34.164Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
+              "DocumentIndex": 24,
               "Title": "BehaviorKey.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Enums\\BehaviorKey.cs",
               "RelativeDocumentMoniker": "Enums\\BehaviorKey.cs",
@@ -417,7 +446,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 21,
               "Title": "OvergrownForestPath.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\OvergrownForestPath.cs",
               "RelativeDocumentMoniker": "World\\Goldfield\\OvergrownForestPath.cs",
@@ -429,7 +458,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 11,
               "Title": "Grab.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Moves\\Grab.cs",
               "RelativeDocumentMoniker": "Moves\\Grab.cs",
@@ -437,12 +466,11 @@
               "RelativeToolTip": "Moves\\Grab.cs",
               "ViewState": "AgIAABsAAAAAAAAAAAAowC4AAAAXAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-08-22T12:15:21.058Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-08-22T12:15:21.058Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 12,
               "Title": "Prop.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Props\\Prop.cs",
               "RelativeDocumentMoniker": "Props\\Prop.cs",
@@ -450,12 +478,11 @@
               "RelativeToolTip": "Props\\Prop.cs",
               "ViewState": "AgIAAC0CAAAAAAAAAADgvzcCAAA7AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-08-24T17:47:10.054Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-08-24T17:47:10.054Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 18,
               "Title": "WeaponList.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\WeaponList.cs",
               "RelativeDocumentMoniker": "World\\WeaponList.cs",
@@ -467,7 +494,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 17,
               "Title": "Item.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Props\\Items\\Item.cs",
               "RelativeDocumentMoniker": "Props\\Items\\Item.cs",
@@ -479,7 +506,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 16,
               "Title": "Spear.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Props\\Items\\Weapons\\Spear.cs",
               "RelativeDocumentMoniker": "Props\\Items\\Weapons\\Spear.cs",
@@ -491,7 +518,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 20,
               "Title": "MonsterCreator.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\MonsterCreator.cs",
               "RelativeDocumentMoniker": "World\\MonsterCreator.cs",
@@ -503,7 +530,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 21,
+              "DocumentIndex": 23,
               "Title": "Behavior.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\AI\\Behavior.cs",
               "RelativeDocumentMoniker": "World\\AI\\Behavior.cs",
@@ -511,24 +538,11 @@
               "RelativeToolTip": "World\\AI\\Behavior.cs",
               "ViewState": "AgIAAFAAAAAAAAAAAAAwwGYAAAApAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-23T00:45:17.457Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-23T00:45:17.457Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
-              "Title": "Character.cs",
-              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Props\\Character.cs",
-              "RelativeDocumentMoniker": "Props\\Character.cs",
-              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Props\\Character.cs",
-              "RelativeToolTip": "Props\\Character.cs",
-              "ViewState": "AgIAAGMGAAAAAAAAAAASwCgGAABfAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-08-18T08:22:00.554Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 19,
               "Title": "GoldfieldCave.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\GoldfieldCave.cs",
               "RelativeDocumentMoniker": "World\\Goldfield\\GoldfieldCave.cs",
@@ -540,19 +554,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 27,
-              "Title": "Dialgoues.cs",
-              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Dialgoues.cs",
-              "RelativeDocumentMoniker": "World\\Dialgoues.cs",
-              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Dialgoues.cs",
-              "RelativeToolTip": "World\\Dialgoues.cs",
-              "ViewState": "AgIAAE4AAAAAAAAAAAAowGgAAAAYAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-08-22T12:03:49.534Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 28,
+              "DocumentIndex": 29,
               "Title": "MarrowMill.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\MarrowMill.cs",
               "RelativeDocumentMoniker": "World\\Goldfield\\MarrowMill.cs",
@@ -564,7 +566,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
+              "DocumentIndex": 22,
               "Title": "TempleOfLorath.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\TempleOfLorath.cs",
               "RelativeDocumentMoniker": "World\\Goldfield\\TempleOfLorath.cs",
@@ -576,7 +578,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 29,
+              "DocumentIndex": 30,
               "Title": "RoomKey.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Enums\\RoomKey.cs",
               "RelativeDocumentMoniker": "Enums\\RoomKey.cs",
@@ -588,7 +590,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 30,
+              "DocumentIndex": 31,
               "Title": "Say.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Moves\\Say.cs",
               "RelativeDocumentMoniker": "Moves\\Say.cs",
@@ -600,7 +602,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 31,
+              "DocumentIndex": 32,
               "Title": "Soul.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\Soul.cs",
               "RelativeDocumentMoniker": "Soul.cs",
@@ -624,7 +626,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 26,
+              "DocumentIndex": 28,
               "Title": "ConsumableList.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\ConsumableList.cs",
               "RelativeDocumentMoniker": "World\\ConsumableList.cs",
@@ -685,18 +687,6 @@
             {
               "$type": "Document",
               "DocumentIndex": 33,
-              "Title": "GoldfieldInn.cs",
-              "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\GoldfieldInn.cs",
-              "RelativeDocumentMoniker": "World\\Goldfield\\GoldfieldInn.cs",
-              "ToolTip": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Goldfield\\GoldfieldInn.cs",
-              "RelativeToolTip": "World\\Goldfield\\GoldfieldInn.cs",
-              "ViewState": "AgIAAEMAAAAAAAAAAAAgwEwAAAAfAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-08-22T18:52:22.973Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 32,
               "Title": "Feats.cs",
               "DocumentMoniker": "C:\\Users\\jkkn\\Documents\\C#\\fire-ash-server-websocket - codex\\World\\Feats.cs",
               "RelativeDocumentMoniker": "World\\Feats.cs",

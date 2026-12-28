@@ -50,8 +50,8 @@ namespace fire_ash_server.World
 
             DialogueNode invitation = new DialogueNode(
                 "Four months I've spent on that verse. Then you come along. " +
-                "I'm Felendrik, by the way. I could use a few miles on the road with someone who surprises me. " +
-                "How about it?");
+                "I'm Felendrik, by the way. I think I could write something worth singing if I spent a little time on the road. " +
+                "Would you mind some company?");
             DialogueNode past = new DialogueNode(
                 "I used to have someone to try a verse out on. We could finish a song between breakfast and the next village.");
             DialogueNode deflection = new DialogueNode(dm =>
@@ -98,8 +98,16 @@ namespace fire_ash_server.World
             DialogueNode insight = new DialogueNode("");
             insight.OnBeforeEvent = dm => dm.CurrentNode = InsightCheck(dm) ? caught : dramaticPause;
             greeting.AddChoice("You haven't finished writing it, have you? (Insight)", insight);
-            greeting.AddChoice("Ignore him.", new DialogueNode(dm =>
-                $"{dm.SpeakingCharacter.Name} lets the silence stretch a moment, then quietly counts to four."));
+
+            DialogueNode unfinished = new DialogueNode("Changed your mind about helping me finish that song?");
+            DialogueNode problem = new DialogueNode(
+                "A man finds his brother by a ford, draws a knife and counts to three. " +
+                "I've got a dozen rhymes for three and no idea what he does next. Would you have killed him?");
+            foreach (var choice in dramaticPause.Choices)
+                problem.AddChoice(choice);
+            unfinished.AddChoice("Remind me how it goes.", greeting);
+            unfinished.AddChoice("What seems to be the problem?", problem);
+            unfinished.AddChoice("Maybe another time.", new DialogueNode("Take your time. He's still on three."));
 
             DialogueNode returning = new DialogueNode("Good to see you again. Care to come looking for a new song with me?");
             DialogueNode reunion = new DialogueNode("I missed the quiet when we parted. Then I missed the company. Shall we go again?");
@@ -138,7 +146,8 @@ namespace fire_ash_server.World
                 dm.SpeakingCharacter.NextAmbientAction = DateTime.UtcNow;
             };
             travelling.AddChoice("We should part ways here.", part);
-            greeting.OnBeforeEvent = dm =>
+            DialogueNode entry = new DialogueNode("");
+            entry.OnBeforeEvent = dm =>
             {
                 if (dm.SpeakingCharacter.LeaderId != null)
                     dm.CurrentNode = dm.SpeakingCharacter.LeaderId == dm.Initiater!.Id
@@ -146,9 +155,18 @@ namespace fire_ash_server.World
                 else if (dm.Initiater!.HasFlag(FlagKey.Recruited, dm.SpeakingCharacter.Id))
                     dm.CurrentNode = reunion;
                 else if (dm.Initiater.HasFlag(FlagKey.CompletedIntroduction, dm.SpeakingCharacter.Id))
-                    dm.CurrentNode = returning;
+                    dm.CurrentNode = BalladEndings.Keys.Any(key => dm.Initiater.HasFlag(key, dm.SpeakingCharacter.Id))
+                        ? returning : unfinished;
+                else
+                {
+                    DialogueNode ignored = new DialogueNode(d =>
+                        $"{d.SpeakingCharacter.Name} lets the silence stretch a moment, then quietly counts to four.");
+                    ignored.OnAfterEvent = d => d.SpeakingCharacter.ModifyPersonalRelationshipAndBroadcast(d.Initiater!, -1);
+                    greeting.AddChoice("Ignore him.", ignored);
+                    dm.CurrentNode = greeting;
+                }
             };
-            return greeting;
+            return entry;
         }
 
         public static DialogueNode FelendrikAfterCombat()
