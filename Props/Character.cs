@@ -1633,12 +1633,12 @@ namespace fire_ash_server.Props
                     .FirstOrDefault(c => c.Id == LeaderId);
         }
 
-        public BehaviorResult AI_Follow(Character leader)
+        public BehaviorResult AI_Follow(Character leader, bool moveToLeader)
         {
             if (CurrentRoom != leader.CurrentRoom)
                 return AI_TravelTo(leader.CurrentRoom);
 
-            if (IsInGroupWith(leader) == true)
+            if (!moveToLeader || IsInGroupWith(leader) == true)
                 return BehaviorResult.Completed;
 
             _ = new MoveTo(Soul, leader).Execute(Soul);

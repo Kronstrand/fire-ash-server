@@ -57,7 +57,7 @@ namespace fire_ash_server.World
             else
             {
                 guard.LeaderId = leader.Id;
-                guard.AI_Follow(leader);
+                guard.AI_Follow(leader, moveToLeader: true);
             }
 
             guard.TryEnableCombat();
@@ -207,7 +207,7 @@ namespace fire_ash_server.World
                 character.NextAmbientAction = DateTime.UtcNow.AddSeconds(2);
                 Character? leader = character.FindLeader();
                 if (leader != null && !leader.Dead)
-                    character.AI_Follow(leader);
+                    character.AI_Follow(leader, moveToLeader: false);
                 else
                 {
                     character.LeaveParty();
