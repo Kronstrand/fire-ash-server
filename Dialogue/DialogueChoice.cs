@@ -12,11 +12,11 @@ namespace fire_ash_server.Dialogue
         public string Text { get; set; }
         private Func<DialogueManager,bool> PreReq { get; set; }
         private Func<DialogueManager,DialogueNode> Result { get; set; }
-        public DialogueChoice(string text, Func<DialogueManager,DialogueNode> result)
+        public DialogueChoice(string text, Func<DialogueManager,DialogueNode> result, Func<DialogueManager, bool>? preReq = null)
         {
             Text = text;
             Result = result;
-            PreReq = (DialogueManager dm) => { return true; };
+            PreReq = preReq ?? (_ => true);
         }
 
         public DialogueChoice(string text, DialogueNode node)

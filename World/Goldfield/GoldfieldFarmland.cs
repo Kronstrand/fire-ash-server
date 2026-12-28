@@ -8,6 +8,36 @@ namespace fire_ash_server.World.Goldfield
 {
     internal class GoldfieldFarmland
     {
+        public static void AddGoldberryBush(Room room, bool initProps, Item bush)
+        {
+            bush.HoldsDescription = "tangled in the twisted branches of the";
+            room.AddItem(bush);
+
+            static Item NewBerry() => new Item(
+                Names.Goldberry,
+                "A small golden berry, firm and wrinkled, formed by cruel seasons.",
+                0.3
+            );
+            // Saved bush contents are restored by LoadPersistedWorld.
+            if (initProps)
+            {
+                for (int i = 0; i < 3; i++)
+                    bush.AddItem(NewBerry());
+            }
+
+            DateTime nextBerryTime = DateTime.UtcNow.AddMinutes(Random.Shared.Next(5, 16));
+            room.Update += () =>
+            {
+                if (DateTime.UtcNow < nextBerryTime)
+                    return;
+
+                if (bush.Items.Count(item => item.Name == Names.Goldberry) < 3)
+                    bush.AddItem(NewBerry());
+
+                nextBerryTime = DateTime.UtcNow.AddMinutes(Random.Shared.Next(5, 16));
+            };
+        }
+
         public static Room Create(bool initProps, Room goldfieldSquare)
         {
             Room goldfieldFarmland = new Room(
@@ -26,39 +56,12 @@ namespace fire_ash_server.World.Goldfield
             );
             goldfieldFarmland.AddItem(wheatPatch);
 
-            Item goldberryBushInField = new Item(
+            AddGoldberryBush(goldfieldFarmland, initProps, new Item(
                 "Goldberry Bush",
                 "Near the edge of the farmland",
                 "A twisted bush with thick, tangled branches, its berries mottled and glistening with rot.",
                 Ids.GoldberryBush
-            );
-            goldberryBushInField.HoldsDescription = "tangled in the twisted branches of the";
-            goldfieldFarmland.AddItem(goldberryBushInField);
-
-
-            static Item NewBerry() => new Item(
-                Names.Goldberry,
-                "A small golden berry, firm and wrinkled, formed by cruel seasons.",
-                0.3
-            );
-            // Saved bush contents are restored by LoadPersistedWorld.
-            if (initProps)
-            {
-                for (int i = 0; i < 3; i++)
-                    goldberryBushInField.AddItem(NewBerry());
-            }
-
-            DateTime nextBerryTime = DateTime.UtcNow.AddMinutes(Random.Shared.Next(5, 16));
-            goldfieldFarmland.Update = () =>
-            {
-                if (DateTime.UtcNow < nextBerryTime)
-                    return;
-
-                if (goldberryBushInField.Items.Count(item => item.Name == Names.Goldberry) < 3)
-                    goldberryBushInField.AddItem(NewBerry());
-
-                nextBerryTime = DateTime.UtcNow.AddMinutes(Random.Shared.Next(5, 16));
-            };
+            ));
 
             Exit toSquareFromFarmland = new Exit(
                 "A dirt path leads toward Goldfield, cobblestones faintly visible",

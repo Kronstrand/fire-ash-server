@@ -16,16 +16,23 @@ namespace fire_ash_server.Moves
             var price = item.GetTradePrice(vendor, player, buying: false);
             Description = $"Sell {item.Name} ({PriceToString(price)}).";
 
-            Action = () =>
+            Action = async () =>
             {
                 if (player.TradingWith != vendor || item.HeldByCharacter() != player)
-                    return soul.SendAsync("That trade is no longer available.");
+                {
+                    await soul.SendAsync("That trade is no longer available.");
+                    return;
+                }
 
                 if (!vendor.TryBuyItem(player, item, price))
-                    return soul.SendAsync($"{vendor.Name} can't afford {item.Name}.");
+                {
+                    await soul.SendAsync($"{vendor.Name} can't afford {item.Name}.");
+                    return;
+                }
 
                 player.LookBackFromItem(item);
-                return soul.SendAsync($"You sell {item.Name} to {vendor.Name} for {price.Gold} gold and {price.Silver} silver.");
+                await soul.SendAsync($"You sell {item.Name} to {vendor.Name} for {price.Gold} gold and {price.Silver} silver.");
+                await vendor.RunOnAfterSellEvents(soul, item);
             };
         }
     }

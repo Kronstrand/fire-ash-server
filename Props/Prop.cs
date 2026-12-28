@@ -45,7 +45,6 @@ namespace fire_ash_server.Props
         [JsonInclude]   public bool Unreachable = false;
         [JsonInclude]   public int HiddenDC { get; set; }
         [JsonInclude]   public FactionKey? BelongsToFaction;
-        [JsonInclude]   public List<ItemRespawn> ItemRespawns = new List<ItemRespawn>();
 
         [JsonIgnore]    public ThreadSafeList<Item> Items = new ThreadSafeList<Item>();
         [JsonPropertyName("Items")]
@@ -832,6 +831,15 @@ namespace fire_ash_server.Props
         public bool HasFlag(FlagKey type, string propId)
         {
             return Flags.Any(f => f.Type == type && f.PropId == propId);
+        }
+
+        public int IncrementFlagCount(FlagKey type, string propId)
+        {
+            Flag flag = Flags.FirstOrDefault(f => f.Type == type && f.PropId == propId)
+                ?? new Flag(type, propId);
+            flag.Count++;
+            AddFlag(flag);
+            return flag.Count;
         }
 
         public void AddFlag(Flag flag)

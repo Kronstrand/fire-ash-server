@@ -14,6 +14,7 @@ namespace fire_ash_server.Enums
         MarrowMiller,
         KettleRunner,
         InnBard,
-        GoldfieldGuard
+        GoldfieldGuard,
+        Innkeeper
     }
 }

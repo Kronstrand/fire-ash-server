@@ -28,6 +28,13 @@ namespace fire_ash_server.World.Goldfield
             );
             graveyard.AddItem(gravestones);
 
+            GoldfieldFarmland.AddGoldberryBush(graveyard, initProps, new Item(
+                "Goldberry Bush",
+                "Beside a leaning headstone",
+                "Twisted branches curl around the stone. Tiny tooth marks score the bark near the roots.",
+                Ids.GraveyardGoldberryBush
+            ));
+
             //Farmland
             Exit toFarmland = new Exit(
                 "Beyond the graves",

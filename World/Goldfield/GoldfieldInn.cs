@@ -1,4 +1,3 @@
-using fire_ash_server.Abstract_Entities;
 using fire_ash_server.Enums;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
@@ -62,12 +61,15 @@ namespace fire_ash_server.World.Goldfield
             innkeeperMira.TradeModifier = 0.2;
             innkeeperMira.UniqueName = true;
             innkeeperMira.Title = "Innkeeper";
+            innkeeperMira.SetDialogue(DialogueKey.Innkeeper);
+            innkeeperMira.AddOnAfterSellEvent(EventKey.SellGoldberryToMira, false);
             innkeeperMira.HP = 10;
             innkeeperMira.AddFeat(FeatKey.MeleeAttack);
             innkeeperMira.Faction = Program.WorldSoul.GetFaction(FactionKey.Goldfield);
             innkeeperMira.GoToRoom(goldfieldInn);
             innkeeperMira.MoveToGroup(innCounter);
-            innkeeperMira.ItemRespawns.Add(new ItemRespawn(1, 2, 2, ItemFactoryKey.GoldBerryPie));
+            innkeeperMira.BehaviorKey = BehaviorKey.Innkeeper;
+            innkeeperMira.NextAmbientAction = DateTime.UtcNow;
             innkeeperMira.AddToInventory(new Coins(21, 2));
 
             Character bardFelendrik = new Character(

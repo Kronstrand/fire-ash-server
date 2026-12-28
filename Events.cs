@@ -30,6 +30,8 @@ namespace fire_ash_server
             events.Add(Description(EventKey.GuardEntrance), GuardEntrance);
             events.Add(Description(EventKey.TriggerIntroduction), TriggerIntroduction);
             events.Add(Description(EventKey.FelendrikAfterCombat), FelendrikAfterCombat);
+            events.Add(Description(EventKey.SellGoldberryToMira), SellGoldberryToMira);
+            events.Add(Description(EventKey.GraveRatDeath), GraveRatDeath);
             events.Add(Description(EventKey.SealedSteelDoor), async (soul, _) =>
             {
                 await soul.SendAsync("The steel door is sealed shut.");
@@ -70,6 +72,50 @@ namespace fire_ash_server
                 }
             }
             return successfulEvents.Count > 0;
+        }
+
+
+        private static Task<bool> GraveRatDeath(Soul soul, Prop prop)
+        {
+            Character rat = (Character)prop;
+            rat.BroadcastToSoulsInRoom($"As {rat.Name} dies, a chorus of voices screams in the minds of those closest to it.");
+            var group = rat.GetGrouping();
+            if (group == null)
+                return Task.FromResult(true);
+
+            Damage scream = new Damage(new Roll(new Die(1, 1), 4, RollType.None, null), DamageType.Psychic);
+            foreach (Character victim in group.Props.OfType<Character>().ToList())
+                if (!victim.Dead && victim.CurrentRoom == rat.CurrentRoom)
+                    victim.TakeDamage(scream, $"{rat.Name}'s dying scream");
+            return Task.FromResult(true);
+        }
+
+        private static Task<bool> SellGoldberryToMira(Soul soul, Prop item)
+        {
+            Character player = soul.Character;
+            if (item.Name != Names.Goldberry || player.TradingWith is not Character mira)
+                return Task.FromResult(false);
+
+            DateTime soon = DateTime.UtcNow.AddSeconds(10);
+            if (mira.NextAmbientAction > soon && Behavior.CanBakePie(mira))
+                mira.NextAmbientAction = soon;
+
+            if (item.HasFlag(FlagKey.CountedForSale, mira.Id))
+                return Task.FromResult(false);
+
+            item.AddFlag(new Flag(FlagKey.CountedForSale, mira.Id));
+            int sold = player.IncrementFlagCount(FlagKey.GoldberriesSold, mira.Id);
+            if (sold == 3)
+            {
+                mira.Speak("Three! That's a pie. I'd save you a slice, but I know what I'm like.");
+                mira.ModifyPersonalRelationshipAndBroadcast(player, 1);
+            }
+            else if (sold == 6)
+            {
+                mira.Speak($"Two pies' worth now. When folk ask how I got the berries, I'll tell them it was you, {player.Name}.");
+                mira.ModifyRelationshipTo(player, 1);
+            }
+            return Task.FromResult(true);
         }
 
         private static Task<bool> FelendrikAfterCombat(Soul soul, Prop prop)

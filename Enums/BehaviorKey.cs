@@ -12,6 +12,8 @@ namespace fire_ash_server.Enums
         CaveWolf,
         InnBard,
         KettleRunner,
-        KettleGuard
+        KettleGuard,
+        Innkeeper,
+        GraveRat
     }
 }

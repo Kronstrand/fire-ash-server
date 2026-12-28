@@ -77,6 +77,24 @@ namespace fire_ash_server.Props
         [JsonIgnore]    public bool InitAttack = true;
         [JsonIgnore]    public ToxicRelationship? EnableCombatWith = null;
         [JsonInclude]   public bool InCombat;
+        [JsonInclude]   public EventKey? OnDeathEvent;
+        private ThreadSafeList<EventKey> onAfterSellEvents = new();
+        private ThreadSafeList<EventKey> onAfterSellEventsToBeRemoved = new();
+
+        [JsonInclude, JsonPropertyName("OnAfterSellEvents")]
+        public List<EventKey> OnAfterSellEventsSerializable
+        {
+            get => onAfterSellEvents.ToList();
+            set => onAfterSellEvents = new(value);
+        }
+
+        [JsonInclude, JsonPropertyName("OnAfterSellEventsToBeRemoved")]
+        public List<EventKey> OnAfterSellEventsToBeRemovedSerializable
+        {
+            get => onAfterSellEventsToBeRemoved.ToList();
+            set => onAfterSellEventsToBeRemoved = new(value);
+        }
+
         private ThreadSafeList<EventKey> onAfterCombatEvents = new();
         private ThreadSafeList<EventKey> onAfterCombatEventsToBeRemoved = new();
 
@@ -286,6 +304,18 @@ namespace fire_ash_server.Props
                 return item;
 
             return EquippedItems.Values.FirstOrDefault(i => i.Name == itemName);
+        }
+
+        public void AddOnAfterSellEvent(EventKey key, bool runOnce)
+        {
+            onAfterSellEvents.Add(key);
+            if (runOnce)
+                onAfterSellEventsToBeRemoved.Add(key);
+        }
+
+        public Task RunOnAfterSellEvents(Soul seller, Item item)
+        {
+            return Events.RunEvents(seller, item, onAfterSellEvents, onAfterSellEventsToBeRemoved);
         }
 
         public void AddOnAfterCombatEvent(EventKey key, bool runOnce)
@@ -510,11 +540,11 @@ namespace fire_ash_server.Props
             }
         }
 
-        private static readonly object tradeLock = new();
+        internal static readonly object TradeLock = new();
 
         public bool TryBuyItem(Character seller, Item item, (int Gold, int Silver) price)
         {
-            lock (tradeLock)
+            lock (TradeLock)
             {
                 if (!item.Sellable || item.HeldByCharacter() != seller ||
                     !TransferCoinTo(seller, price.Gold, price.Silver))
@@ -669,9 +699,22 @@ namespace fire_ash_server.Props
             _ = Soul.SendAsync($"$[hp]{CurrentHP}/{HP}$[hpend]");
         }
 
+        private bool ApplyDamage(Damage damage, string? preDmgMessage = null)
+        {
+            if (GetAllEffectsIncludingFeatsAndBuffs().Any(e => e.DamageImmunity == damage.DamageType))
+            {
+                string intro = string.IsNullOrEmpty(preDmgMessage) ? "" : preDmgMessage + "\n";
+                BroadcastToSoulsInRoom($"{intro}{Name} is immune to {Description(damage.DamageType).ToLower()} damage.");
+                return false;
+            }
+            CurrentHP -= damage.DmgRoll.GetSum();
+            return true;
+        }
+
         public void TakeDamage(Damage damage, Character sourceChar, string sourceName, string preDmgMessage, bool fromAttack)
         {
-            CurrentHP -= damage.DmgRoll.GetSum();
+            if (!ApplyDamage(damage, preDmgMessage))
+                return;
 
             if (preDmgMessage != null || preDmgMessage != "")
                 preDmgMessage += "\n";
@@ -700,7 +743,8 @@ namespace fire_ash_server.Props
         }
         public void TakeDamage(Damage damage, string sourceName)
         {
-            CurrentHP -= damage.DmgRoll.GetSum();
+            if (!ApplyDamage(damage))
+                return;
 
             string message = "";
             if (IsHidden())
@@ -757,7 +801,10 @@ namespace fire_ash_server.Props
                 TimeOfDeath = DateTime.UtcNow;
                 BuffDebuffs.Clear();
                 if (deathMessage != "")
-                    BroadcastToSoulsInRoom(deathMessage);           
+                    BroadcastToSoulsInRoom(deathMessage);
+
+                if (OnDeathEvent is EventKey key && Events.events.TryGetValue(Description(key), out var onDeath))
+                    _ = onDeath(Soul, this);
             }
 
             CurrentRoom.FlagCombatMightBeResolved();
@@ -1477,7 +1524,7 @@ namespace fire_ash_server.Props
             foreach(BuffDebuff buffDebuff in BuffDebuffs)
             {
                 if (buffDebuff.Effect != null)
-                allEffects.Add(buffDebuff.Effect);
+                    allEffects.Add(buffDebuff.Effect);
             }
             return allEffects;
         }
@@ -1492,29 +1539,6 @@ namespace fire_ash_server.Props
             return Feats.Contains(Description(key));
         }
 
-        public void RespawnItems()
-        {
-            if (ItemRespawns == null)
-                return;
-
-            foreach (ItemRespawn itemSpawn in ItemRespawns)
-            {
-                if (DateTime.UtcNow < itemSpawn.NextRespawn)
-                    continue;
-
-                if (Inventory.Items.Count(i => i.Name.Contains(Description(itemSpawn.ItemFactoryKey))) >= itemSpawn.MaxItems)
-                {
-                    itemSpawn.SetNextRespawnTime();
-                    continue;
-                }
-
-                Item item = ItemFactory.Registry[itemSpawn.ItemFactoryKey]();
-
-                AddToInventory(item);
-
-                itemSpawn.SetNextRespawnTime();
-            }
-        }
 
         #region AI
 
@@ -1564,8 +1588,20 @@ namespace fire_ash_server.Props
             }
         }
 
-        public BehaviorResult AI_MoveToDarkSpot()
+        public BehaviorResult AI_MoveToDarkSpot(bool preferAwayFromExits = false)
         {
+            if (preferAwayFromExits && CurrentRoom.Exits.Any(exit => IsInGroupWith(exit) == true))
+            {
+                Item? shelter = CurrentRoom.Items.FirstOrDefault(item =>
+                    !item.IsPickupable() && !item.IsHidden() && item.GetLightState(null) == Light.Darkness &&
+                    !CurrentRoom.Exits.Any(exit => item.IsInGroupWith(exit) == true));
+                if (shelter != null)
+                {
+                    _ = new MoveTo(Soul, shelter).Execute(Soul);
+                    return BehaviorResult.Completed;
+                }
+            }
+
             if (GetLightState(null) == Light.Darkness)
                 return BehaviorResult.Completed;
 
@@ -1700,19 +1736,20 @@ namespace fire_ash_server.Props
                 }
             }
 
-            List<Character> charactersThatDoNotShareType = CurrentRoom.Characters
-                .Where(c => c != this && !c.Dead && !c.IsHidden() && !c.Types.Any(t => this.Types.Contains(t)))
+            List<Character> prey = CurrentRoom.Characters
+                .Where(c => c != this && !c.Dead && !c.IsHidden() &&
+                    (c.BehaviorKey == BehaviorKey.GraveRat || !c.Types.Any(t => Types.Contains(t))))
                 .ToList();
 
 
 
-            if (!charactersThatDoNotShareType.Any())
+            if (!prey.Any())
                 return BehaviorResult.CantComplete;
 
-            Character? preyCloseBy = charactersThatDoNotShareType.Where(c => c.IsInGroupWith(this) == true).FirstOrDefault();
+            Character? preyCloseBy = prey.FirstOrDefault(c => c.IsInGroupWith(this) == true);
             if (preyCloseBy == null)
             {
-                preyCloseBy = charactersThatDoNotShareType[GetRandomInt(charactersThatDoNotShareType.Count)];
+                preyCloseBy = prey[GetRandomInt(prey.Count)];
                 _ = new MoveTo(Soul, preyCloseBy).Execute(Soul);
                 return BehaviorResult.Inprogress;
             }

@@ -361,6 +361,32 @@ namespace fire_ash_server.World
             return ratrocity;
         }
 
+        public static Character Rat()
+        {
+            Character rat = new Character(
+                "Grave Rat",
+                "A brown rat with a torn ear and a streak of goldberry juice down its chin.",
+                Kindred.None, CreatureType.Beast, 5, 14, 9, 2, 10, 4,
+                "The rat lies curled on its side, its thin tail still.")
+            {
+                HP = 3,
+                DefaultHand = new BeastClaw(),
+                BehaviorKey = BehaviorKey.GraveRat,
+                OnDeathEvent = EventKey.GraveRatDeath,
+                LastAte = DateTime.MinValue,
+                NextAmbientAction = DateTime.UtcNow.AddSeconds(3)
+            };
+            rat.SetFaction(FactionKey.Rats);
+            rat.AddFeat(FeatKey.MeleeAttack);
+            rat.AddFeat(FeatKey.DarkVision);
+
+            Item meat = new Item(Names.GraveRatMeat,
+                "A small cut of dark meat. Even freshly butchered, it smells of damp soil.", 0.3);
+            rat.AddToInventory(meat);
+            meat.SetIsBodyPart();
+            return rat;
+        }
+
         public static Character Wolf()
         {
             return Wolf(10);

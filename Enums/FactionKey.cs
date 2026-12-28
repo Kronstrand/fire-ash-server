@@ -22,6 +22,7 @@ namespace fire_ash_server.Enums
         Goldfield,
         [Description("Kettle Keepers")]
         KettleKeepers,
-        Wolves
+        Wolves,
+        Rats
     }
 }

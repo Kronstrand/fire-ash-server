@@ -20,6 +20,9 @@ namespace fire_ash_server.Enums
         ReceivedGuardSword,
         DonatedGuardSwords,
         GuardSwordReward,
-        GuardSwordApproval
+        GuardSwordApproval,
+        GoldberriesSold,
+        CountedForSale,
+        LearnedAboutGraveRatPie
     }
 }

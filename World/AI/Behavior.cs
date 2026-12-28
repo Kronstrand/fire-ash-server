@@ -14,8 +14,10 @@ namespace fire_ash_server.World
 
         static public void InitBehavior()
         {
+            behaviors.TryAdd(BehaviorKey.GraveRat, UpdateGraveRat);
             behaviors.TryAdd(BehaviorKey.CaveWolf, UpdateCaveWolf);
             behaviors.TryAdd(BehaviorKey.InnBard, UpdateInnBard);
+            behaviors.TryAdd(BehaviorKey.Innkeeper, UpdateInnkeeper);
             behaviors.TryAdd(BehaviorKey.KettleRunner, UpdateKettleRunner);
             behaviors.TryAdd(BehaviorKey.KettleGuard, UpdateKettleGuard);
             goalActionsByBehaviorKey.TryAdd(BehaviorKey.KettleRunner, new Dictionary<Goal, GoalAction>
@@ -179,6 +181,44 @@ namespace fire_ash_server.World
                 goalActionsByBehaviorKey.Add(BehaviorKey.CaveWolf, goalActions);
             }
         }
+        private static void UpdateGraveRat(Character rat)
+        {
+            if (rat.Dead || rat.InCombat || rat.HasCondition(Condition.Stunned) ||
+                rat.HasCondition(Condition.Rooted) || DateTime.UtcNow < rat.NextAmbientAction)
+                return;
+
+            rat.NextAmbientAction = DateTime.UtcNow.AddSeconds(3);
+            var world = Program.WorldSoul;
+            Room destination = world.GetRoom(RoomKey.GoldfieldGraveyard);
+            var bush = destination.GetItemById(Ids.GraveyardGoldberryBush);
+            if (bush == null || !bush.Items.Any(i => i.Name == Names.Goldberry))
+            {
+                destination = world.GetRoom(RoomKey.GoldfieldFarmland);
+                bush = destination.GetItemById(Ids.GoldberryBush);
+            }
+
+            var berry = bush?.Items.FirstOrDefault(i => i.Name == Names.Goldberry);
+            if (rat.LastAte.AddMinutes(5) > DateTime.UtcNow || bush == null || berry == null)
+            {
+                if (rat.AI_MoveToDarkSpot(preferAwayFromExits: true) == BehaviorResult.CantComplete)
+                    rat.AI_TravelTo(world.GetRoom(RoomKey.GoldfieldMausoleum));
+            }
+            else if (rat.CurrentRoom != destination)
+                rat.AI_TravelTo(destination);
+            else if (rat.IsInGroupWith(bush) != true)
+            {
+                _ = new MoveTo(rat.Soul, bush).Execute(rat.Soul);
+                rat.NextAmbientAction = DateTime.UtcNow.AddSeconds(8);
+            }
+            else if (bush.Items.Remove(berry))
+            {
+                berry.HeldBy = null;
+                rat.LastAte = DateTime.UtcNow;
+                rat.BroadcastToSoulsInRoom($"{rat.Name} nips a goldberry off the bush and gobbles it up.");
+            }
+            rat.TryEnableCombat();
+        }
+
         static private void UpdateCaveWolf(Character character)
         {
             if (character.LastAte.AddMinutes(1) <= DateTime.UtcNow)
@@ -189,6 +229,60 @@ namespace fire_ash_server.World
             }
 
             character.ExecuteAIGoalAndTryEnambleCombat();
+        }
+
+        public static bool CanBakePie(Character mira)
+        {
+            return mira.Inventory.Items.Count(i => i.Name == Description(ItemFactoryKey.GoldBerryPie)) < 2 &&
+                   mira.Inventory.Items.Count(i => i.Name == Names.Goldberry) >= 3;
+        }
+
+        private static void UpdateInnkeeper(Character mira)
+        {
+            if (mira.Dead || mira.InCombat || mira.NextAmbientAction > DateTime.UtcNow ||
+                mira.SpeakingTo != null || mira.TradingWith != null ||
+                mira.CurrentRoom.Characters.Any(c => c.TradingWith == mira))
+                return;
+
+            lock (Character.TradeLock)
+            {
+                mira.NextAmbientAction = DateTime.UtcNow.AddMinutes(Random.Shared.Next(1, 3));
+                if (!CanBakePie(mira))
+                    return;
+
+                foreach (var berry in mira.Inventory.Items.Where(i => i.Name == Names.Goldberry).Take(3).ToList())
+                {
+                    mira.DestroyHeldItem(berry);
+                    berry.HeldBy = null;
+                }
+                mira.AddToInventory(ItemFactory.Registry[ItemFactoryKey.GoldBerryPie]());
+            }
+
+            mira.BroadcastToSoulsInRoom($"{mira.Name} draws a goldberry pie from the oven. " +
+                "A bead of golden juice bubbles through a crack in the crust.");
+            FelendrikSmellsPie(mira);
+        }
+
+        private static void FelendrikSmellsPie(Character mira)
+        {
+            Room room = mira.CurrentRoom;
+            Character? bard = room.Characters.FirstOrDefault(c => c.BehaviorKey == BehaviorKey.InnBard && c.Soul.IsDaemon);
+            if (bard == null || bard.Dead || bard.IsHidden() || bard.InCombat || bard.HasCondition(Condition.Stunned) ||
+                bard.SpeakingTo != null || bard.TradingWith != null || room.Characters.Any(c => c.TradingWith == bard))
+                return;
+
+            string moment = $"{bard.Name} lifts his head and sniffs the air as the smell of baking goldberries fills the room.";
+            if (Random.Shared.Next(100) < 15)
+            {
+                moment += "\nHe sings, \"A slice for the weary, a slice for the thin,\n" +
+                    "A slice for the bard with a tune for the inn.\n" +
+                    $"Now, {mira.Name}, before you divide it in three,\n" +
+                    "The weary, the thin and the bard are all me.\"";
+                bard.LastAmbientAction = DateTime.UtcNow;
+                if (bard.LeaderId == null)
+                    bard.NextAmbientAction = DateTime.UtcNow.AddMinutes(Random.Shared.Next(3, 9));
+            }
+            room.BroadcastToSoulsInRoom(moment);
         }
 
         static private void UpdateInnBard(Character character)

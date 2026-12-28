@@ -71,12 +71,8 @@ namespace fire_ash_server
                                 Behavior.behaviors.TryGetValue(character.BehaviorKey, out behavior);
                                 behavior?.Invoke(character);
 
-                                if (!character.Dead)
-                                {
-                                    character.RespawnItems();
-                                    if (DateTime.UtcNow > LastLifeGain.AddMinutes(1))
-                                        character.GainLife(1);
-                                }
+                                if (!character.Dead && DateTime.UtcNow > LastLifeGain.AddMinutes(1))
+                                    character.GainLife(1);
                             }
                         }
                     }

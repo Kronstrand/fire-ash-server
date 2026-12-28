@@ -11,6 +11,7 @@ namespace fire_ash_server
     internal class Effect
     {
         [JsonInclude] public string Name = "";
+        [JsonInclude] public DamageType? DamageImmunity;
         [JsonInclude] public List<RollModifier> rollModifiers = new List<RollModifier>();
         [JsonInclude] public Light LightRadiusModifer = Light.None;
         [JsonInclude] public Light LightPointerModifer = Light.None;

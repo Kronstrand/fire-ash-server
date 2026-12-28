@@ -14,6 +14,7 @@ namespace fire_ash_server.Enums
         ResurrectSoul,
         RechargeResurrectionStone,
         BookOfTwoWeapons,
-        ThrowBoneDust
+        ThrowBoneDust,
+        EatRatPie
     }
 }

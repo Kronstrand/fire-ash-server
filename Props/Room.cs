@@ -792,12 +792,13 @@ namespace fire_ash_server.Props
             return Characters.Count(c => c.Name == name);
         }
 
-        public void CreateRespawningMonster(Func<Character> monsterFactory, int minMinutes, int maxMinutes, int maxSpawns, Prop? moveToProp)
+        public void CreateRespawningMonster(Func<Character> monsterFactory, int minMinutes, int maxMinutes,
+            int maxSpawns, Prop? moveToProp, BehaviorKey? roamingBehavior = null)
         {
             DateTime nextSpawn = DateTime.UtcNow;
             string rootName = monsterFactory.Method.Name;
 
-            Update = () =>
+            Update += () =>
             {
                 void ScheduleNextSpawn()
                 {
@@ -809,7 +810,12 @@ namespace fire_ash_server.Props
                 if (DateTime.UtcNow < nextSpawn)
                     return;
 
-                int count = Characters.Count(c => c.Name.Contains(rootName) && !c.Dead && c.Soul.IsDaemon);
+                // Roaming monsters still count towards the cap when away from their spawn room.
+                IEnumerable<Character> population = roamingBehavior != null
+                    ? Program.WorldSoul.Rooms.Values.SelectMany(room => room.Characters)
+                    : Characters;
+                int count = population.Count(c => !c.Dead && c.Soul.IsDaemon &&
+                    (roamingBehavior != null ? c.BehaviorKey == roamingBehavior : c.Name.Contains(rootName)));
                 if (count >= maxSpawns)
                 {
                     ScheduleNextSpawn();

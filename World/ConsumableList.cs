@@ -34,7 +34,26 @@ namespace fire_ash_server.World
             ConsumableEffects.TryAdd(ConsumableKey.ResurrectSoul, ResurrectSoul());
             ConsumableEffects.TryAdd(ConsumableKey.RechargeResurrectionStone, RechargeResurrectionStone());
             ConsumableEffects.TryAdd(ConsumableKey.ThrowBoneDust, ThrowBoneDust);
+            ConsumableEffects.TryAdd(ConsumableKey.EatRatPie, (soul, item) =>
+            {
+                Character eater = soul.Character;
+                Effect ward = new Effect(item.Name) { DamageImmunity = DamageType.Psychic };
+                int turns = 3600 / Program.SecondsPerTurn;
+                eater.AddBuffDebuff(new BuffDebuff("immune to psychic damage", turns, ward));
+                eater.BroadcastToSoulsInRoom($"{eater.Name} eats a small pie with a knotted crust.");
+                return soul.SendAsync("Your thoughts fall quiet. You are immune to psychic damage for one hour.");
+            });
         }
+
+        public static Consumable GraveRatPie() => new Consumable(
+            "Grave Rat Pie",
+            "A small pie sealed with a knot of pastry. The scent of rosemary barely conceals something earthy beneath the crust. " +
+            "Eating it grants immunity to psychic damage for one hour.",
+            ConsumableKey.EatRatPie, 1)
+        {
+            UsableInCombat = false,
+            Sellable = false
+        };
 
         public static Consumable BoneDust() => new Consumable(
             Names.BoneDust,

@@ -18,6 +18,8 @@ namespace fire_ash_server.Enums
         LilyBlocksPassage,
         PuristGate,
         TriggerIntroduction,
-        FelendrikAfterCombat
+        FelendrikAfterCombat,
+        SellGoldberryToMira,
+        GraveRatDeath
     }
 }

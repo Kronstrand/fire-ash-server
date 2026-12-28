@@ -47,6 +47,8 @@ namespace fire_ash_server.World.Goldfield
 
             mausoleum.CreateRespawningMonster(MonsterCreator.Skeleton, 5, 30, 1, null);
 
+            mausoleum.CreateRespawningMonster(MonsterCreator.Rat, 5, 10, 1, sarcophagus, BehaviorKey.GraveRat);
+
             if (!initProps)
                 return mausoleum;
 
