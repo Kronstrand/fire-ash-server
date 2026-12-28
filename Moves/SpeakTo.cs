@@ -18,7 +18,10 @@ namespace fire_ash_server.Moves
 
             Action = async () =>
             {
-                if (Dialogues.Registry.TryGetValue((DialogueKey)targetCharacter.GetDialogueKey(),out Func<DialogueNode>? factory))
+                if (targetCharacter.SpeakingTo != null || soul.Character.SpeakingTo != null)
+                    return;
+
+                if (targetCharacter.GetDialogueKey() is DialogueKey key && Dialogues.Registry.TryGetValue(key, out var factory))
                 {
                     targetCharacter.DialogueManager.StartingNode = factory();
                 }
@@ -30,6 +33,10 @@ namespace fire_ash_server.Moves
                     return;
 
                 targetCharacter.DialogueManager.InitSpeakWith(soul.Character);
+                if (targetCharacter.LeaderId == null &&
+                    targetCharacter.HasOnAfterMoveToEvent(EventKey.TriggerIntroduction) &&
+                    !soul.Character.HasFlag(FlagKey.CompletedIntroduction, targetCharacter.Id))
+                    soul.Character.AddFlag(new Flag(FlagKey.CompletedIntroduction, targetCharacter.Id));
             };
         }
     }

@@ -9,6 +9,13 @@ namespace fire_ash_server.Enums
     internal enum FlagKey
     {
         Stole,
-        Stolen
+        Stolen,
+        CompletedIntroduction,
+        Recruited,
+        BalladRing,
+        BalladMercy,
+        BalladMurder,
+        BalladDelay,
+        FirstCombatTogether
     }
 }

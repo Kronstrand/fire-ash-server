@@ -581,6 +581,8 @@ namespace fire_ash_server.Props
                 OnAfterPickUpEventsToBeRemoved.Add(key);
         }
 
+        public bool HasOnAfterMoveToEvent(EventKey key) => OnAfterMoveToEvents.Contains(key);
+
         public void AddOnAfterMoveToEvent(EventKey key, bool runOnce)
         {
             OnAfterMoveToEvents.Add(key);
@@ -827,12 +829,18 @@ namespace fire_ash_server.Props
 
         }
 
+        public bool HasFlag(FlagKey type, string propId)
+        {
+            return Flags.Any(f => f.Type == type && f.PropId == propId);
+        }
+
         public void AddFlag(Flag flag)
         {
-            Flags.RemoveAll(f => 
-                f.Type == flag.Type && 
-                f.FactionKey == flag.FactionKey && 
-                f.RoomKey == flag.RoomKey);                
+            Flags.RemoveAll(f =>
+                f.Type == flag.Type &&
+                f.PropId == flag.PropId &&
+                f.FactionKey == flag.FactionKey &&
+                f.RoomKey == flag.RoomKey);
             Flags.Add(flag);
         }
 

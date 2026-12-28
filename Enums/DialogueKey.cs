@@ -12,6 +12,7 @@ namespace fire_ash_server.Enums
         RotMinder,
         Shaman,
         MarrowMiller,
-        KettleRunner
+        KettleRunner,
+        InnBard
     }
 }

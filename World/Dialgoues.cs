@@ -22,6 +22,160 @@ namespace fire_ash_server.World
             Registry.Add(DialogueKey.Shaman, Shaman);
             Registry.Add(DialogueKey.MarrowMiller, MarrowMiller);
             Registry.Add(DialogueKey.KettleRunner, KettleRunner);
+            Registry.Add(DialogueKey.InnBard, InnBard);
+        }
+
+        internal const string BalladOpening =
+            "I found my brother by the ford,\nHis back was turned to me.\n" +
+            "I drew the knife our father wore\nAnd counted up to three.";
+
+        internal static readonly Dictionary<FlagKey, string> BalladEndings = new()
+        {
+            [FlagKey.BalladRing] = "He'd sold our mother's wedding ring.\nI asked him for my share.\n" +
+                "He pointed to her new headstone.\n'Your half is over there.'",
+            [FlagKey.BalladMercy] = "I counted four, I counted five,\nThen called him by his name.\n" +
+                "He turned and showed me his own knife,\nAnd wept for very shame.",
+            [FlagKey.BalladMurder] = "I lied about the count of three.\nI struck him on the one.\n" +
+                "Our father buried both his boys\nBefore the week was done.",
+            [FlagKey.BalladDelay] = "I stood so long deciding there,\nMy knife began to rust.\n" +
+                "My brother died of sheer old age\nAnd saved me all the fuss."
+        };
+
+        private static DialogueNode InnBard()
+        {
+            DialogueNode greeting = new DialogueNode(dm =>
+                $"{dm.SpeakingCharacter.Name} sings in a low, steady voice.\n\"{BalladOpening}\"\n" +
+                $"He stills the strings with his palm and looks straight at {dm.Initiater!.Name}.\n" +
+                "\"Well? Would you have killed him?\"");
+
+            DialogueNode invitation = new DialogueNode(
+                "Four months I've spent on that verse. Then you come along. " +
+                "I'm Felendrik, by the way. I could use a few miles on the road with someone who surprises me. " +
+                "How about it?");
+            DialogueNode past = new DialogueNode(
+                "I used to have someone to try a verse out on. We could finish a song between breakfast and the next village.");
+            DialogueNode deflection = new DialogueNode(dm =>
+                $"{dm.SpeakingCharacter.Name} says: \"Oh, you know. People change. Roads fork. All that.\"\n" +
+                "He gives the strings a lazy strum.\n" +
+                "\"Anyway. How do you feel about travelling with a bard?\"");
+            past.AddChoice("What happened?", deflection);
+            past.AddChoice("Maybe you need to get back on the road.", invitation);
+
+            DialogueNode dramaticPause = new DialogueNode(
+                "It's called a dramatic pause. I was rather enjoying it. Now, would you have killed him?");
+
+            DialogueNode Ending(FlagKey ending, string reply, int approval)
+            {
+                DialogueNode verse = new DialogueNode(dm =>
+                    $"{dm.SpeakingCharacter.Name} says: \"{reply}\"\nHe picks up the tune again.\n\"{BalladEndings[ending]}\"");
+                verse.OnAfterEvent = dm =>
+                {
+                    dm.Initiater!.AddFlag(new Flag(ending, dm.SpeakingCharacter.Id));
+                    Character? mira = dm.SpeakingCharacter.CurrentRoom.Characters.FirstOrDefault(c =>
+                        c.Name == Names.Mira && !c.Dead && c.Soul.IsDaemon);
+                    mira?.ModifyPersonalRelationshipAndBroadcast(dm.Initiater, approval);
+                };
+                verse.AddChoice("Do you always ask strangers to finish your songs?", past);
+                verse.AddChoice("How long have you been working on that?", invitation);
+                return verse;
+            }
+
+            greeting.AddChoice("Depends. What did his brother do?", Ending(FlagKey.BalladRing, "You'd have asked him. That changes things.", 1));
+            greeting.AddChoice("No. Blood is blood.", Ending(FlagKey.BalladMercy, "A long count, then.", 1));
+            greeting.AddChoice("I'd have killed him sooner.", Ending(FlagKey.BalladMurder, "Well, that saves me a line.", -1));
+            foreach (var choice in greeting.Choices)
+                dramaticPause.AddChoice(choice);
+            DialogueNode caught = Ending(FlagKey.BalladDelay, "I was hoping you'd be too caught up in the murder to notice.", 1);
+            bool InsightCheck(DialogueManager dm)
+            {
+                Character player = dm.Initiater!;
+                Roll roll = new Roll(player.GetModifer(Skill.Insight), RollType.SkillCheck, player);
+                bool success = roll.GetSum() >= dm.SpeakingCharacter.GetPassiveDC(Skill.Deception);
+                _ = player.Soul.SendAsync($"You rolled {roll} on your Insight check and {(success ? "succeeded" : "failed")}.");
+                return success;
+            }
+
+            DialogueNode insight = new DialogueNode("");
+            insight.OnBeforeEvent = dm => dm.CurrentNode = InsightCheck(dm) ? caught : dramaticPause;
+            greeting.AddChoice("You haven't finished writing it, have you? (Insight)", insight);
+            greeting.AddChoice("Ignore him.", new DialogueNode(dm =>
+                $"{dm.SpeakingCharacter.Name} lets the silence stretch a moment, then quietly counts to four."));
+
+            DialogueNode returning = new DialogueNode("Good to see you again. Care to come looking for a new song with me?");
+            DialogueNode reunion = new DialogueNode("I missed the quiet when we parted. Then I missed the company. Shall we go again?");
+            DialogueNode join = new DialogueNode(
+                "All right. If I start humming the same four notes over and over, say something. I can lose a day that way.");
+            join.OnAfterEvent = dm =>
+            {
+                dm.SpeakingCharacter.LeaderId = dm.Initiater!.Id;
+                dm.Initiater.AddFlag(new Flag(FlagKey.Recruited, dm.SpeakingCharacter.Id));
+                dm.SpeakingCharacter.NextAmbientAction = DateTime.UtcNow;
+            };
+            DialogueNode reflection = new DialogueNode("");
+            DialogueNode admission = new DialogueNode(dm =>
+                $"{dm.SpeakingCharacter.Name}'s fingers come to rest on the strings.\n" +
+                "For a moment, he seems to consider the question.\n\"Me, I suppose.\"\n" +
+                "He looks down at his instrument.\n\"Now, about that journey...\"");
+            DialogueNode shrug = new DialogueNode(dm =>
+                $"{dm.SpeakingCharacter.Name} says: \"Both, I imagine. That's usually how it goes.\"\n" +
+                "He gives a small shrug.\n\"Now, about that journey...\"");
+            reflection.OnBeforeEvent = dm => dm.CurrentNode = InsightCheck(dm) ? admission : shrug;
+            deflection.AddChoice("Was it them or you who changed? (Insight)", reflection);
+            foreach (var offer in new[] { invitation, deflection, admission, shrug, returning, reunion })
+            {
+                offer.AddChoice("Come with me. You might find a song along the way.", join);
+                offer.AddChoice("I'll be travelling alone for now.", new DialogueNode("Safe travels, then. Mind you remember the good bits."));
+            }
+
+            DialogueNode travelling = new DialogueNode("I was enjoying the quiet. What is it?");
+            travelling.AddChoice("How's the song coming along?", new DialogueNode(
+                "I've got the last line. I always get the last line."));
+            travelling.AddChoice("I'll let you think.", new DialogueNode("Much obliged."));
+            DialogueNode part = new DialogueNode("I'll head back to the inn. Come by sometime. You might hear yourself in a verse.");
+            part.OnAfterEvent = dm =>
+            {
+                dm.SpeakingCharacter.LeaderId = null;
+                dm.SpeakingCharacter.NextAmbientAction = DateTime.UtcNow;
+            };
+            travelling.AddChoice("We should part ways here.", part);
+            greeting.OnBeforeEvent = dm =>
+            {
+                if (dm.SpeakingCharacter.LeaderId != null)
+                    dm.CurrentNode = dm.SpeakingCharacter.LeaderId == dm.Initiater!.Id
+                        ? travelling : new DialogueNode("I've promised someone my company. Poor soul.");
+                else if (dm.Initiater!.HasFlag(FlagKey.Recruited, dm.SpeakingCharacter.Id))
+                    dm.CurrentNode = reunion;
+                else if (dm.Initiater.HasFlag(FlagKey.CompletedIntroduction, dm.SpeakingCharacter.Id))
+                    dm.CurrentNode = returning;
+            };
+            return greeting;
+        }
+
+        public static DialogueNode FelendrikAfterCombat()
+        {
+            DialogueNode whistle = new DialogueNode(dm =>
+                $"{dm.SpeakingCharacter.Name} whistles two low notes. He waits, listening.\n" +
+                "A moment passes.\n\"Old habit. Sorry.\"");
+            DialogueNode memory = new DialogueNode(dm =>
+                $"{dm.SpeakingCharacter.Name} says: \"A bard I used to travel with. Whenever we lost sight of each other " +
+                "in a fight, we'd do that. Two notes, and the other would whistle a third.\"\n" +
+                "He smiles faintly.\n\"She could make even that sound like music.\"");
+            DialogueNode answer = new DialogueNode(dm =>
+                $"{dm.Initiater!.Name} whistles a third note.\n" +
+                $"{dm.SpeakingCharacter.Name} goes very still. For a moment, he seems unable to look at {dm.Initiater.Name}.\n" +
+                "\"Thank you.\"");
+            answer.OnAfterEvent = dm => dm.SpeakingCharacter.ModifyPersonalRelationshipAndBroadcast(dm.Initiater!, 1);
+
+            whistle.AddChoice("Who were you expecting to answer?", memory);
+            memory.AddChoice("You miss her.", new DialogueNode(
+                "Terribly. Though I doubt she'd be particularly pleased to hear me say it."));
+            memory.AddChoice("Was she a good bard?", new DialogueNode(dm =>
+                $"{dm.SpeakingCharacter.Name} says: \"Better than me.\"\n" +
+                "He looks down at his instrument.\n\"You've probably heard more of her songs than you realise.\""));
+            memory.AddChoice("Whistle a third note.", answer);
+            memory.AddChoice("What happened to her?", new DialogueNode(
+                "I've spent a good many years trying not to think about that."));
+            return whistle;
         }
 
         private static DialogueNode KettleRunner()

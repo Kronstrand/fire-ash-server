@@ -10,6 +10,7 @@ using fire_ash_server.Moves;
 using fire_ash_server.Moves.Attacks;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
+using fire_ash_server.World;
 using fire_ash_server.World.BioMechWorld.Temple;
 using fire_ash_server.World.Goldfield;
 using static fire_ash_server.Helpers;
@@ -27,6 +28,8 @@ namespace fire_ash_server
             events.Add(Description(EventKey.PickUpBookOfLorath), TriggerPickedUpFromAlterOfLorath());
             events.Add(Description(EventKey.TriggerStealFlag), TriggerStealFlag());
             events.Add(Description(EventKey.GuardEntrance), GuardEntrance);
+            events.Add(Description(EventKey.TriggerIntroduction), TriggerIntroduction);
+            events.Add(Description(EventKey.FelendrikAfterCombat), FelendrikAfterCombat);
             events.Add(Description(EventKey.SealedSteelDoor), async (soul, _) =>
             {
                 await soul.SendAsync("The steel door is sealed shut.");
@@ -67,6 +70,42 @@ namespace fire_ash_server
                 }
             }
             return successfulEvents.Count > 0;
+        }
+
+        private static Task<bool> FelendrikAfterCombat(Soul soul, Prop prop)
+        {
+            Character player = soul.Character;
+            if (prop is not Character bard || bard.LeaderId != player.Id || bard.DialogueManager == null ||
+                bard.SpeakingTo != null || player.SpeakingTo != null || player.TradingWith != null ||
+                bard.TradingWith != null || bard.CurrentRoom.Characters.Any(c => c.TradingWith == bard) ||
+                bard.IsInHostileCombatWith(player) || player.HasFlag(FlagKey.FirstCombatTogether, bard.Id))
+                return Task.FromResult(false);
+
+            player.AddFlag(new Flag(FlagKey.FirstCombatTogether, bard.Id));
+            bard.DialogueManager.InitSpeakWith(player, Dialogues.FelendrikAfterCombat());
+            return Task.FromResult(true);
+        }
+
+        private static async Task<bool> TriggerIntroduction(Soul soul, Prop prop)
+        {
+            Character player = soul.Character;
+            if (soul.IsDaemon || player.Dead || player.IsHidden() || player.InCombat ||
+                player.EnableCombatWith != null || player.SpeakingTo != null || player.TradingWith != null)
+                return false;
+
+            if (prop is not Character npc || !npc.NPC || !npc.Soul.IsDaemon || npc.Dead ||
+                npc.IsHidden() || npc.InCombat || npc.SpeakingTo != null || npc.LeaderId != null ||
+                npc.DialogueManager == null || player.HasFlag(FlagKey.CompletedIntroduction, npc.Id))
+                return false;
+
+            if (npc.IntroductionRoomKey != null && npc.IntroductionRoomKey != player.CurrentRoom.RoomKey)
+                return false;
+
+            if (npc.TradingWith != null || player.CurrentRoom.Characters.Any(c => c.TradingWith == npc))
+                return false;
+
+            await new SpeakTo(soul, npc).Execute(soul);
+            return player.HasFlag(FlagKey.CompletedIntroduction, npc.Id);
         }
 
         private static async Task<bool> GuardEntrance(Soul soul, Prop entrance)

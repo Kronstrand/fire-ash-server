@@ -63,6 +63,8 @@ namespace fire_ash_server.Props
         [JsonInclude]   public bool IsInfluencer = true; //consider change to enum: 1) None (can't infuence), 2) Normal, 3) High (2x)
         [JsonInclude]   public Dictionary<Skill, int> Skills = new Dictionary<Skill, int>();
         [JsonInclude]   public ConcurrentDictionary<InventorySlot, Item> EquippedItems = new ConcurrentDictionary<InventorySlot, Item>();
+        // This character's opinion of each other character, keyed by their ID.
+        [JsonInclude]   public ConcurrentDictionary<string, int> PersonalRelationships = new();
         [JsonInclude]   public Inventory Inventory = new Inventory();
         [JsonInclude]   public Journal Journal;
         [JsonIgnore]    public DialogueManager? DialogueManager;
@@ -75,6 +77,22 @@ namespace fire_ash_server.Props
         [JsonIgnore]    public bool InitAttack = true;
         [JsonIgnore]    public ToxicRelationship? EnableCombatWith = null;
         [JsonInclude]   public bool InCombat;
+        private ThreadSafeList<EventKey> onAfterCombatEvents = new();
+        private ThreadSafeList<EventKey> onAfterCombatEventsToBeRemoved = new();
+
+        [JsonInclude, JsonPropertyName("OnAfterCombatEvents")]
+        public List<EventKey> OnAfterCombatEventsSerializable
+        {
+            get => onAfterCombatEvents.ToList();
+            set => onAfterCombatEvents = new(value);
+        }
+
+        [JsonInclude, JsonPropertyName("OnAfterCombatEventsToBeRemoved")]
+        public List<EventKey> OnAfterCombatEventsToBeRemovedSerializable
+        {
+            get => onAfterCombatEventsToBeRemoved.ToList();
+            set => onAfterCombatEventsToBeRemoved = new(value);
+        }
         [JsonInclude]   public bool Dead;
         [JsonInclude]   private string deathDescription;
         [JsonInclude]   public DateTime TimeOfDeath;
@@ -85,6 +103,7 @@ namespace fire_ash_server.Props
 
         [JsonInclude]   public BehaviorKey BehaviorKey = BehaviorKey.None;
         [JsonInclude]   public string? LeaderId;
+        [JsonInclude]   public string? IntroductionRoomKey;
         [JsonInclude]   public Stack<Goal> Goals = new Stack<Goal>();
         [JsonInclude]   public DateTime LastAte { get; set; } = DateTime.UtcNow;
         [JsonInclude]   public DateTime LastAmbientAction { get; set; } = DateTime.UtcNow;
@@ -267,6 +286,23 @@ namespace fire_ash_server.Props
             return EquippedItems.Values.FirstOrDefault(i => i.Name == itemName);
         }
 
+        public void AddOnAfterCombatEvent(EventKey key, bool runOnce)
+        {
+            onAfterCombatEvents.Add(key);
+            if (runOnce)
+                onAfterCombatEventsToBeRemoved.Add(key);
+        }
+
+        public async Task RunOnAfterCombatEvents(List<Character> survivors)
+        {
+            if (onAfterCombatEvents.Count == 0)
+                return;
+
+            foreach (Character player in survivors)
+                if (!player.Soul.IsDaemon && player.CurrentRoom == CurrentRoom)
+                    await Events.RunEvents(player.Soul, this, onAfterCombatEvents, onAfterCombatEventsToBeRemoved);
+        }
+
         public void SetDialogue(DialogueKey dialogueKey)
         {
             this.dialogueKey = dialogueKey;
@@ -279,6 +315,17 @@ namespace fire_ash_server.Props
 
         public void SetDialogueManager()
         {
+            // Restore missing events for bards from older saves.
+            if (BehaviorKey == BehaviorKey.InnBard && !onAfterCombatEvents.Contains(EventKey.FelendrikAfterCombat))
+                AddOnAfterCombatEvent(EventKey.FelendrikAfterCombat, false);
+
+            if (BehaviorKey == BehaviorKey.InnBard && !HasOnAfterMoveToEvent(EventKey.TriggerIntroduction))
+            {
+                dialogueKey ??= DialogueKey.InnBard;
+                IntroductionRoomKey = Description(RoomKey.GoldfieldInn);
+                AddOnAfterMoveToEvent(EventKey.TriggerIntroduction, false);
+            }
+
             if (dialogueKey == null)
                 return;
             
@@ -413,47 +460,29 @@ namespace fire_ash_server.Props
                 return 0.0;
             return coins.Gold + (coins.Silver * 0.1);
         }
-        public Tuple<int, int> TransferCoinTo(Character toCharacter, int gp, int silver)
+        public bool TransferCoinTo(Character toCharacter, int gp, int silver)
         {
+            if (gp < 0 || silver < 0)
+                return false;
+            if (gp == 0 && silver == 0)
+                return true;
+
             Coins? coins = GetCoins();
             if (coins == null)
-                return Tuple.Create(0, 0);
+                return false;
 
-            //antagelse: der er nok total
-            if (coins.Gold >= gp && coins.Silver >= silver) //giver has enough gold and silver
-            {
-                TransferExactCoinTo(toCharacter, gp, silver);
-                return Tuple.Create(gp, silver);
-            }
-            else if(coins.Gold < gp) //giver has too little gold so gives the rest in silver
-            {
-                int gpTransfered = coins.Gold;
-                int silverTransfered = silver + ((gp - gpTransfered) * 10);
+            // Make change in whole silver, even if the payer only carries gold.
+            long remaining = (coins.Gold - gp) * 10L + coins.Silver - silver;
+            if (remaining < 0)
+                return false;
 
-                TransferExactCoinTo(toCharacter, gpTransfered, silverTransfered);
-                return Tuple.Create(gpTransfered, silverTransfered);
-            }
-            else if (coins.Silver < silver) //giver has too little silver so gives it in gold (round up)
-            {
-                int silverTransfered = coins.Silver;
-                double result = gp + ((silver - silverTransfered) * 0.1);                
-                int gpTransfered = (int)Math.Ceiling(result);
-
-                TransferExactCoinTo(toCharacter, gpTransfered, silverTransfered);
-                return Tuple.Create(gpTransfered, silverTransfered);
-            }
-
-            return Tuple.Create(0, 0);
-
-        }
-
-        private void TransferExactCoinTo(Character toCharacter, int gp, int silver)
-        {
-            if (gp == 0 && silver == 0)
-                return;
+            if (remaining == 0)
+                Inventory.Items.Remove(coins);
+            else
+                coins.SetValues((int)(remaining / 10), (int)(remaining % 10));
 
             toCharacter.AddCoins(new Coins(gp, silver));
-            RemoveCoins(new Coins(gp, silver));
+            return true;
         }
 
         private Coins? GetCoins()
@@ -480,22 +509,18 @@ namespace fire_ash_server.Props
             }
         }
 
-        private void RemoveCoins(Coins coins)
+        private static readonly object tradeLock = new();
+
+        public bool TryBuyItem(Character seller, Item item, (int Gold, int Silver) price)
         {
-            Coins? charCoins = GetCoins();
-            if (charCoins == null)
-                throw new Exception("no coin to remove");
-            else
+            lock (tradeLock)
             {
-                charCoins.SetValues(
-                    charCoins.Gold - coins.Gold,
-                    charCoins.Silver - coins.Silver);
-                if (charCoins.Gold == 0 && charCoins.Silver == 0)
-                {
-                    Inventory.Items.Remove(charCoins);
-                }
+                if (!item.Sellable || item.HeldByCharacter() != seller ||
+                    !TransferCoinTo(seller, price.Gold, price.Silver))
+                    return false;
 
-
+                AddToInventory(item);
+                return true;
             }
         }
 
@@ -517,6 +542,53 @@ namespace fire_ash_server.Props
         public bool IsOfCreatureType(CreatureType creatureType)
         {
             return Types.Contains(creatureType);
+        }
+
+        public int GetPersonalRelationship(Character other)
+        {
+            return PersonalRelationships.GetValueOrDefault(other.Id, 0);
+        }
+
+        public (string Description, decimal TradeAdjustment) GetPersonalOpinion(Character other)
+        {
+            return GetPersonalRelationship(other) switch
+            {
+                <= -5 => ("very unfavorable", 0.15m),
+                <= -3 => ("unfavorable", 0.10m),
+                < 0 => ("slightly unfavorable", 0.05m),
+                0 => ("neutral", 0m),
+                < 3 => ("slightly favorable", -0.05m),
+                < 5 => ("favorable", -0.10m),
+                _ => ("very favorable", -0.15m)
+            };
+        }
+
+        public decimal GetTradeModifier(Character customer)
+        {
+            decimal factionAdjustment = GetRelationshipStatus(customer) switch
+            {
+                RelationshipStatus.bad => 0.10m,
+                RelationshipStatus.good => -0.10m,
+                _ => 0m
+            };
+            // Even the best price must stay on the vendor's side of the item's base value.
+            return Math.Clamp((decimal)TradeModifier + factionAdjustment +
+                GetPersonalOpinion(customer).TradeAdjustment, 0m, 1m);
+        }
+
+        public void ModifyPersonalRelationship(Character other, int modifier)
+        {
+            PersonalRelationships.AddOrUpdate(other.Id, modifier, (_, score) => score + modifier);
+        }
+
+        public void ModifyPersonalRelationshipAndBroadcast(Character other, int modifier)
+        {
+            if (modifier == 0)
+                return;
+
+            ModifyPersonalRelationship(other, modifier);
+            string reaction = modifier > 0 ? "seems pleased with" : "disapproves of";
+            CurrentRoom.BroadcastToSoulsInRoom($"{Name} {reaction} {other.Name}.");
         }
 
         public void ModifyRelationshipTo(Character? character, int modifier)
@@ -1275,7 +1347,8 @@ namespace fire_ash_server.Props
         {
             Relationship relationship = GetRelationShipTo(character);
 
-            return relationship.IsHostile() || character.Flags.Any(f => f.Type == FlagKey.Stole && Faction.KeyIs(f.FactionKey));
+            return relationship.IsHostile() || character.Flags.Any(f =>
+                f.Type == FlagKey.Stole && f.FactionKey is FactionKey faction && Faction.KeyIs(faction));
         }
 
         public Relationship GetRelationShipTo(Character character)
@@ -1542,7 +1615,9 @@ namespace fire_ash_server.Props
             // If there are forward exits, pick one; otherwise, fall back to any open exit
             List<Exit> candidateExits = forwardExits.Any() ? forwardExits : relevantExits;
 
-            return AI_ExitRoom(candidateExits[GetRandomInt(candidateExits.Count)]);
+            // Approaching an exit and crossing it take separate updates.
+            Exit? nearbyExit = candidateExits.FirstOrDefault(exit => IsInGroupWith(exit) == true);
+            return AI_ExitRoom(nearbyExit ?? candidateExits[GetRandomInt(candidateExits.Count)]);
         }
 
         private BehaviorResult AI_ExitRoom(Exit exit)
@@ -1555,6 +1630,16 @@ namespace fire_ash_server.Props
 
             _ = new RoomChange(Soul, exit).Execute(Soul);
             return BehaviorResult.Completed;
+        }
+
+        public Character? FindLeader()
+        {
+            if (LeaderId == null)
+                return null;
+
+            return CurrentRoom.Characters.FirstOrDefault(c => c.Id == LeaderId)
+                ?? Program.WorldSoul.Rooms.Values.SelectMany(room => room.Characters)
+                    .FirstOrDefault(c => c.Id == LeaderId);
         }
 
         public BehaviorResult AI_Follow(Character leader)

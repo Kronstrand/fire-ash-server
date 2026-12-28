@@ -38,12 +38,8 @@ namespace fire_ash_server.World
             Room steading = Program.WorldSoul.GetRoom(RoomKey.RotBlightSteading);
             Exit entrance = shallows.Exits.First(e => e.GoToRoom == steading);
 
-            Character? leader = null;
-            if (guard.LeaderId != null)
-                leader = guard.CurrentRoom.Characters.FirstOrDefault(c => c.Id == guard.LeaderId)
-                    ?? Program.WorldSoul.Rooms.Values.SelectMany(room => room.Characters)
-                        .FirstOrDefault(c => c.Id == guard.LeaderId);
-            else if (guard.CurrentRoom == shallows)
+            Character? leader = guard.FindLeader();
+            if (guard.LeaderId == null && guard.CurrentRoom == shallows)
                 leader = shallows.Characters.FirstOrDefault(c =>
                     c.BehaviorKey == BehaviorKey.KettleRunner && !c.Dead &&
                     c.Goals.TryPeek(out var goal) && goal == Goal.GatherGoldberries);
@@ -197,11 +193,38 @@ namespace fire_ash_server.World
 
         static private void UpdateInnBard(Character character)
         {
-            if (character.Dead || character.CurrentRoom.RoomKey != Description(RoomKey.GoldfieldInn))
+            if (character.Dead || character.InCombat || character.SpeakingTo != null ||
+                character.TradingWith != null || character.HasCondition(Condition.Stunned) ||
+                character.HasCondition(Condition.Rooted) || character.NextAmbientAction > DateTime.UtcNow)
                 return;
 
-            if (character.NextAmbientAction > DateTime.UtcNow)
+            if (character.CurrentRoom.Characters.Any(c => c.TradingWith == character))
                 return;
+
+            Room inn = Program.WorldSoul.GetRoom(RoomKey.GoldfieldInn);
+            if (character.LeaderId != null || character.CurrentRoom != inn)
+            {
+                character.NextAmbientAction = DateTime.UtcNow.AddSeconds(2);
+                Character? leader = character.FindLeader();
+                if (leader != null && !leader.Dead)
+                    character.AI_Follow(leader);
+                else
+                {
+                    character.LeaderId = null;
+                    character.AI_TravelTo(inn);
+                }
+                character.TryEnableCombat();
+                return;
+            }
+
+            var counter = inn.GetItemById(Ids.InnCounter);
+            if (counter != null && character.IsInGroupWith(counter) != true)
+            {
+                character.NextAmbientAction = DateTime.UtcNow.AddSeconds(2);
+                _ = new MoveTo(character.Soul, counter).Execute(character.Soul);
+                character.TryEnableCombat();
+                return;
+            }
 
             const string berrySong = "Felendrik sings with a perfectly straight face,\n" +
                 "\"Grib picked the berries, Nob stood guard,\n" +
@@ -209,7 +232,7 @@ namespace fire_ash_server.World
                 "So if they took the whole supply,\n" +
                 $"What did {Names.Mira} put in the pie?\"";
 
-            string[] moments =
+            List<string> moments = new()
             {
                 berrySong,
                 "Felendrik taps a slow rhythm against his mug and sings a few lines about a field that remembers every hand that worked it.",
@@ -218,7 +241,16 @@ namespace fire_ash_server.World
                 "Felendrik listens to the inn for a while, then quietly plucks a wandering melody on his instrument."
             };
 
-            string moment = moments[Random.Shared.Next(moments.Length)];
+            var endings = Dialogues.BalladEndings.Where(ending => inn.Characters.Any(listener =>
+                !listener.Dead && listener.HasFlag(ending.Key, character.Id))).ToList();
+            if (endings.Count > 0)
+            {
+                string verse = endings[Random.Shared.Next(endings.Count)].Value;
+                moments.Add($"{character.Name} sings the ballad of the brothers at the ford.\n" +
+                    $"\"{Dialogues.BalladOpening}\n\n{verse}\"");
+            }
+
+            string moment = moments[Random.Shared.Next(moments.Count)];
             character.CurrentRoom.BroadcastToSoulsInRoom(moment);
             if (moment == berrySong)
             {

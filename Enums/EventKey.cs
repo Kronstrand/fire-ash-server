@@ -16,6 +16,8 @@ namespace fire_ash_server.Enums
         SealedSteelDoor,
         VexisBlocksPassage,
         LilyBlocksPassage,
-        PuristGate
+        PuristGate,
+        TriggerIntroduction,
+        FelendrikAfterCombat
     }
 }

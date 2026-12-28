@@ -2,6 +2,8 @@ using fire_ash_server.Abstract_Entities;
 using fire_ash_server.Enums;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
+using fire_ash_server.Props.Items.Armoring;
+using fire_ash_server.Props.Items.Weapons;
 using static fire_ash_server.Helpers;
 
 namespace fire_ash_server.World.Goldfield
@@ -23,7 +25,7 @@ namespace fire_ash_server.World.Goldfield
                 "At the back of the common room",
                 "A long, scarred wooden counter stretches across the room. Plates and mugs sit unevenly, some chipped or broken, " +
                 "while sagging shelves behind hold dusty cups and folded linens, darkened with stains.",
-                "goldfieldInn.counter"
+                Ids.InnCounter
             );
             goldfieldInn.AddItem(innCounter);
 
@@ -84,8 +86,23 @@ namespace fire_ash_server.World.Goldfield
             bardEldrin.UniqueName = true;
             bardEldrin.Title = "Bard";
             bardEldrin.BehaviorKey = BehaviorKey.InnBard;
+            bardEldrin.IntroductionRoomKey = goldfieldInn.RoomKey;
+            bardEldrin.AddOnAfterMoveToEvent(EventKey.TriggerIntroduction, false);
+            bardEldrin.AddOnAfterCombatEvent(EventKey.FelendrikAfterCombat, false);
+            bardEldrin.SetDialogue(DialogueKey.InnBard);
             bardEldrin.HP = 10;
             bardEldrin.AddFeat(FeatKey.MeleeAttack);
+            bardEldrin.AddFeat(FeatKey.RangedAttack);
+            bardEldrin.AddEquippedItem(InventorySlot.MainHand, new Sword(
+                "Short Sword",
+                "The narrow blade has been sharpened often enough to leave a shallow hollow near the guard."));
+            bardEldrin.AddEquippedItem(InventorySlot.Ranged, new ShortBow(
+                "Short Bow",
+                "A strip of soft leather wraps the grip of this ash bow. Two fine lines mark the arrow rest."));
+            bardEldrin.AddEquippedItem(InventorySlot.Body, new Armor(
+                "Leather Vest",
+                "The brown leather is worn smooth across the ribs. A row of small brass buckles fastens one side.",
+                ac: 12, value: 10));
             bardEldrin.Faction = Program.WorldSoul.GetFaction(FactionKey.Goldfield);
             bardEldrin.AddToInventory(new Coins(9, 2));
             bardEldrin.GoToRoom(goldfieldInn);

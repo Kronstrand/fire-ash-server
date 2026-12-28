@@ -26,7 +26,7 @@ namespace fire_ash_server.Dialogue
             StartingNode = startingNode;
         }
 
-        public void InitSpeakWith(Character SpeakToCharacter)
+        public void InitSpeakWith(Character SpeakToCharacter, DialogueNode? opening = null)
         {
             
 
@@ -35,7 +35,7 @@ namespace fire_ash_server.Dialogue
             SpeakingCharacter.SpeakingTo = SpeakToCharacter;        
             SpeakToCharacter.SpeakingTo = SpeakingCharacter;
 
-            CurrentNode = StartingNode;
+            CurrentNode = opening ?? StartingNode;
             SpeakCurrentNode();
         }
 

@@ -79,8 +79,6 @@ namespace fire_ash_server.Props
                         }
 
         [JsonIgnore]    public Action<Soul>? OnEnterEvent;
-        [JsonIgnore]    private List<Action> onCombatEndEvents = new List<Action>();
-        [JsonIgnore]    private List<Action> onCombatEndEventsToBeRemoved = new List<Action>();
         [JsonIgnore]    public bool InCombat;
         [JsonIgnore]    private bool TestCombatResolved;
         [JsonIgnore]    public bool AddCombatantsInCombatLoop;
@@ -441,7 +439,7 @@ namespace fire_ash_server.Props
                 return;
             else if (!InCombat && !addedLivingCharacter) //targets are dead and combat is resolved (before it started)
             {
-                DisableCombat(false);
+                _ = DisableCombat(false);
                 return;
             }
 
@@ -485,24 +483,28 @@ namespace fire_ash_server.Props
             }
         }
 
-        public void DisableCombat(bool broadcast)
+        public async Task DisableCombat(bool broadcast)
         {
+            bool combatStarted = InCombat;
+            var participants = Characters.Where(c => c.InCombat).ToList();
             InCombat = false;
 
             if (broadcast)
             {
                 BroadcastToSoulsInRoom($"Combat is resolved.");
             }
-            foreach (Character character in Characters.Where(c => c.InCombat))
+            foreach (Character character in participants)
             {
                 character.InCombat = false;
             }
             
             Console.WriteLine("Combat has ended.");
+            if (!combatStarted)
+                return;
 
-
-            
-            RunOnAfterCombatEvents();
+            var survivors = participants.Where(c => !c.Dead).ToList();
+            foreach (Character character in survivors)
+                await character.RunOnAfterCombatEvents(survivors);
         }
 
         private bool CombatIsResolved()
@@ -586,7 +588,7 @@ namespace fire_ash_server.Props
                         if (CombatIsResolved())
                         {
                             bool shouldBroadcast = round > 1;
-                            DisableCombat(shouldBroadcast);
+                            await DisableCombat(shouldBroadcast);
                             return;
                         }
 
@@ -701,7 +703,7 @@ namespace fire_ash_server.Props
                     {
                         if (CombatIsResolved())
                         {
-                            DisableCombat(true);
+                            await DisableCombat(true);
                             return;
                         }
                         else
@@ -715,21 +717,6 @@ namespace fire_ash_server.Props
                 round++;
                 Thread.Sleep(10);
             }
-        }
-
-        private void RunOnAfterCombatEvents()
-        {
-            foreach (Action afterCombatEvent in onCombatEndEvents)
-                afterCombatEvent();
-
-            onCombatEndEvents.RemoveAll(e => onCombatEndEventsToBeRemoved.Contains(e));
-            onCombatEndEventsToBeRemoved.Clear();
-        }
-
-        public void AddOnAfterCombatEvent(Action action)
-        {
-            onCombatEndEvents.Add(action);
-            onCombatEndEventsToBeRemoved.Add(action);
         }
 
         private async Task<bool> ExecuteCombatAction(Character character, Move? move)

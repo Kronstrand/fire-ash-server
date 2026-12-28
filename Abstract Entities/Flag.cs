@@ -1,22 +1,23 @@
-using
-    System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Text.Json.Serialization;
 using fire_ash_server.Enums;
-using fire_ash_server.Moves;
-using fire_ash_server.Props;
 
 namespace fire_ash_server
 {
     internal class Flag
     {
-        public FlagKey Type;
-        public FactionKey FactionKey;
-        public string RoomKey;
-        public DateTime Time;
+        [JsonInclude] public FlagKey Type;
+        [JsonInclude] public FactionKey? FactionKey;
+        [JsonInclude] public string? RoomKey;
+        [JsonInclude] public string? PropId;
+        [JsonInclude] public DateTime Time;
         public Flag() { }
+
+        public Flag(FlagKey type, string propId)
+        {
+            Type = type;
+            PropId = propId;
+            Time = DateTime.UtcNow;
+        }
 
         public Flag(FlagKey type, FactionKey faction, string roomKey)
         {

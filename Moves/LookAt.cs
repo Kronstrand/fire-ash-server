@@ -86,7 +86,10 @@ namespace fire_ash_server.Moves
             else if (prop is Character)
             {
                 Character character = (Character)prop;
-                await soul.SendAsync(prop.GetDescription(soul.Character) + "\n\n" + $"The relationship to {character.Name} is {Description(soul.Character.GetRelationshipStatus(character))}.");
+                string opinion = character.GetPersonalOpinion(soul.Character).Description;
+                await soul.SendAsync(character.GetDescription(soul.Character) +
+                    $"\n\n{FormatPossessive(character.Name)} opinion of {soul.Character.Name}: {opinion}" +
+                    $"\nFaction: {character.Faction.Name} ({Description(soul.Character.GetRelationshipStatus(character))})");
                 return;
             }
             else if (prop is Armor)

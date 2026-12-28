@@ -1,54 +1,31 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 using fire_ash_server.Enums;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
-using fire_ash_server.World.BioMechWorld;
 using static fire_ash_server.Helpers;
 
 namespace fire_ash_server.Moves
 {
     internal class SellItem : Move
     {
-        public SellItem(Soul soul, Item prop, Character sellFrom) : base(MoveKey.bi.ToString(), CreateDescription(prop, sellFrom), prop, async () => { })
+        public SellItem(Soul soul, Item item, Character vendor) : base(MoveKey.bi.ToString(), "", item)
         {
             AllowedInTrade = true;
-            Action = CreateAction(soul, prop, sellFrom);
-        }
+            PropPosition = item.GetPropPosition();
+            Character player = soul.Character;
+            var price = item.GetTradePrice(vendor, player, buying: false);
+            Description = $"Sell {item.Name} ({PriceToString(price)}).";
 
-        private static string CreateDescription(Item item, Character sellFrom)
-        {
-            double vendorValue = item.GetSellPriceFromVendor(sellFrom);
-            Tuple<int, int> price = ConvertToGoldAndSilver(vendorValue);
-            return $"Sell {item.Name} ({PriceToString(price)}).";
-        }
-
-        private Func<Task> CreateAction(Soul soul, Item item, Character sellTo)
-        {
-            return async () =>
+            Action = () =>
             {
-                double vendorValue = item.GetSellPriceFromVendor(sellTo);
+                if (player.TradingWith != vendor || item.HeldByCharacter() != player)
+                    return soul.SendAsync("That trade is no longer available.");
 
-                Tuple<int, int> price = ConvertToGoldAndSilver(vendorValue);
+                if (!vendor.TryBuyItem(player, item, price))
+                    return soul.SendAsync($"{vendor.Name} can't afford {item.Name}.");
 
-                if (sellTo.GetTotalCoinValue() >= vendorValue)
-                {
-                    Tuple<int, int> soldPrice = sellTo.TransferCoinTo(soul.Character, price.Item1, price.Item2);
-                    sellTo.AddToInventory(item);
-                    soul.Character.LookBackFromItem(item);
-                    _ = soul.SendAsync($"You sell {item.Name} to {sellTo.Name} for {soldPrice.Item1} gold and {soldPrice.Item2} silver.");
-                }
-                else
-                {
-                    _ = soul.SendAsync($"{sellTo.Name} can't afford {item.Name}.");
-                }
-
-                await Task.CompletedTask;
-
+                player.LookBackFromItem(item);
+                return soul.SendAsync($"You sell {item.Name} to {vendor.Name} for {price.Gold} gold and {price.Silver} silver.");
             };
         }
     }

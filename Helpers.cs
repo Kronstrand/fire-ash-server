@@ -255,12 +255,10 @@ namespace fire_ash_server
             return input;
         }
 
-        public static Tuple<int, int> ConvertToGoldAndSilver(double value)
+        public static (int Gold, int Silver) ConvertToGoldAndSilver(decimal value)
         {
-            int integerPart = (int)Math.Floor(value);
-            int fractionalPart = (int)((value - integerPart) * 10);
-
-            return Tuple.Create(integerPart, fractionalPart);
+            int silver = (int)Math.Round(value * 10, MidpointRounding.AwayFromZero);
+            return (silver / 10, silver % 10);
         }
 
         public static Coins  GenerateCoins(int maxGold)
@@ -290,19 +288,13 @@ namespace fire_ash_server
             return silver;
         }
 
-        public static string PriceToString(Tuple<int, int> price)
+        public static string PriceToString((int Gold, int Silver) price)
         {
-            //item1 = gold
-            //item2 = silver
-            string priceString;
-            if (price.Item2 == 0)
-                priceString = $"{price.Item1} gp";
-            else if (price.Item1 == 0)
-                priceString = $"{price.Item2} sp";
-            else
-                priceString = $"{price.Item1} gp, {price.Item2} sp";
-            
-            return priceString;
+            if (price.Silver == 0)
+                return $"{price.Gold} gp";
+            if (price.Gold == 0)
+                return $"{price.Silver} sp";
+            return $"{price.Gold} gp, {price.Silver} sp";
         }
 
         public static int GetRandomInt(int value)

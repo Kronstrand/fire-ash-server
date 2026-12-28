@@ -202,14 +202,11 @@ namespace fire_ash_server.Props.Items
             }
         }
 
-        public double GetBuyPriceFromVendor(Character buyFrom)
+        public (int Gold, int Silver) GetTradePrice(Character vendor, Character customer, bool buying)
         {
-            return Math.Round(VendorValue * (1 + buyFrom.TradeModifier), 2);
-        }
-
-        public double GetSellPriceFromVendor(Character buyFrom)
-        {
-            return Math.Round(VendorValue * (1 - buyFrom.TradeModifier), 2); //maybe just 1, not 2
+            decimal margin = vendor.GetTradeModifier(customer);
+            decimal price = (decimal)VendorValue * (buying ? 1 + margin : 1 - margin);
+            return ConvertToGoldAndSilver(price);
         }
 
         public void AddPersistetItemsRecursive(Item addToItem)

@@ -211,10 +211,8 @@ namespace fire_ash_server.World.BioMechWorld.Complex
                 ocularSentinel.GoToRoom(incubator);
                 ocularSentinel.MoveToGroup(s.Character);
 
-                incubator.AddOnAfterCombatEvent(() =>
-                {
-                    incubatorRelease(s);
-                });
+                // Legacy incubator callback, retired with the room's Action events.
+                // incubator.AddOnAfterCombatEvent(() => incubatorRelease(s));
             };
 
             int tubeMoveUsed = 0;
