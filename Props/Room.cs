@@ -196,12 +196,16 @@ namespace fire_ash_server.Props
 
                 if (!characterFound && itemsToPick.Any())
                 {
-                    if (!unpickupable.Any())
+                    if (itemsToPick.Count >= ItemPile.Minimum)
+                        outputStrings.Add(unpickupable.Any()
+                            ? $"A pile of items lies beside {unpickupable.First().Name}"
+                            : "A pile of items lies on the ground");
+                    else if (!unpickupable.Any())
                     {
                         if (itemsToPick.Count == 1)
                             outputStrings.Add($"{itemsToPick.First().Name} lies by itself on {stringContext}");
                         else
-                            outputStrings.Add($"In a pile on ${stringContext} lies " + ListToString(itemsToPick));
+                            outputStrings.Add($"{ListToString(itemsToPick)} lie on the ground");
                     }
                     else
                     {
@@ -215,7 +219,9 @@ namespace fire_ash_server.Props
             {
                 List<Item> ungroupedItems = lookingCharacter.CurrentRoom.Items.Where(i => i.IsPickupable() && i.GetGrouping(lookingCharacter.CurrentRoom) == null && !i.IsHidden()).ToList();
 
-                if (ungroupedItems.Count == 1)
+                if (ungroupedItems.Count >= ItemPile.Minimum)
+                    outputStrings.Add("A pile of items lies on the ground");
+                else if (ungroupedItems.Count == 1)
                     outputStrings.Add($"{ungroupedItems.First().Name} lies by itself on {stringContext}");
                 else if (ungroupedItems.Count > 1)
                     outputStrings.Add($"{ListToString(ungroupedItems)} lies scattered on {stringContext}");
@@ -234,15 +240,22 @@ namespace fire_ash_server.Props
         }
         
 
-            private string ListItemsAsString(Character lookingCharacter, Prop? groupProp, out bool IsSingular)
+        private string ListItemsAsString(Character lookingCharacter, Grouping? grouping, out bool IsSingular)
         {
-            Grouping? grouping = null;
-            if (groupProp != null)
-                grouping = groupProp.GetGrouping(lookingCharacter.CurrentRoom);
+            if (grouping == null)
+            {
+                IsSingular = false;
+                return "";
+            }
 
             List<Item> items = lookingCharacter.CurrentRoom.Items.Where(e => !e.IsHidden() && e.IsPickupable() && e.GetGrouping(lookingCharacter.CurrentRoom) == grouping).ToList();
 
-            IsSingular = (items.Count == 1 && !items[0].IsPlural) ? true : false;
+            if (items.Count >= ItemPile.Minimum)
+            {
+                IsSingular = true;
+                return "a pile of items";
+            }
+            IsSingular = items.Count == 1 && !items[0].IsPlural;
 
             return ListToString(items);
         }
@@ -294,6 +307,7 @@ namespace fire_ash_server.Props
             {
 
                 GroupedCountedProp groupedCountedProp = new GroupedCountedProp(propCharacters.Item1);
+                groupedCountedProp.Group = propCharacters.Item2[0].GetGrouping(this);
                 groupedCountedProps.Add(groupedCountedProp);
 
                 foreach(Character groupedCharacter in propCharacters.Item2)
@@ -370,7 +384,7 @@ namespace fire_ash_server.Props
                             output += $" unaccompanied";
 
                         bool isSingular;
-                        string itemsAsString = ListItemsAsString(lookingCharacter, groupedCountedProp.Prop, out isSingular);
+                        string itemsAsString = ListItemsAsString(lookingCharacter, groupedCountedProp.Group, out isSingular);
                         if (itemsAsString != "")
                         {
                             string lies = isSingular ? "lies" : "lie";

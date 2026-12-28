@@ -304,6 +304,10 @@ namespace fire_ash_server
             AddPossibleHiddenSayMove(Character);
             AddPossibleHiddenEmoteMove(Character);
 
+            if (Character.LookAt is ItemPile openPile && (openPile.Group != Character.GetGrouping() ||
+                openPile.Contents(Character).Count == 0))
+                Character.LookBack();
+
             if (Character.LookAt != null)
             {
                 AddPossibleMove(new LookAt(this));
@@ -356,7 +360,7 @@ namespace fire_ash_server
                         AddPossibleMove(new LookAt(this, item));
                     }
                 }
-                else if (Character.LookAt is Item)
+                else if (Character.LookAt is Item && Character.LookAt is not ItemPile)
                 {
                     Item item = (Item)Character.LookAt;
 
@@ -421,19 +425,27 @@ namespace fire_ash_server
                 }
                 if (lookAtWithLight && Character.LookAt is not Inventory)
                 {
-                    foreach (Item item in Character.LookAt.Items.Where(item => !item.IsHidden()))
+                    IEnumerable<Item> items = Character.LookAt switch
+                    {
+                        Room room => ItemPile.ForRoom(room, Character),
+                        ItemPile pile => pile.Contents(Character),
+                        _ => Character.LookAt.Items.Where(item => !item.IsHidden())
+                    };
+                    foreach (Item item in items)
                     {
                         bool isClose = true;
                         if (item.HeldBy == Character.CurrentRoom)
                         {
-                            isClose = Character.IsInGroupWith(item) != false;
+                            isClose = item is ItemPile pile
+                                ? pile.Group != null && pile.Group == Character.GetGrouping()
+                                : Character.IsInGroupWith(item) != false;
                         }
 
                         if (isClose)
                         {
                             AddPossibleInvestigationOrLookMove(item);
 
-                            if (item.HeldByCharacter() == null)
+                            if (item is not ItemPile && item.HeldByCharacter() == null)
                             {
                                 Grab grabMove = new Grab(this, item);
                                 grabMove.Hidden = true;

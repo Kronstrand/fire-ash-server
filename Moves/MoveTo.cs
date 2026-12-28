@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using fire_ash_server.Abstract_Entities;
 using fire_ash_server.Enums;
 using fire_ash_server.Props;
+using fire_ash_server.Props.Items;
 using static fire_ash_server.Helpers;
 
 namespace fire_ash_server.Moves
@@ -33,7 +34,24 @@ namespace fire_ash_server.Moves
                 else
                     soul.Character.BroadcastToSoulsInRoom($"{soul.Character.Name} moves into the darkness, {targetProp.ContextDescription}");
 
-                soul.Character.MoveToGroup(targetProp);
+                if (targetProp is ItemPile pile)
+                {
+                    var contents = pile.Contents(soul.Character);
+                    if (contents.Count == 0)
+                    {
+                        await soul.SendAsync("The pile is gone.");
+                        return;
+                    }
+                    soul.Character.MoveToGroup(contents[0]);
+                    if (pile.Group == null)
+                    {
+                        foreach (var item in contents.Skip(1))
+                            item.MoveToGroup(contents[0]);
+                        pile.Group = contents[0].GetGrouping();
+                    }
+                }
+                else
+                    soul.Character.MoveToGroup(targetProp);
                 if (soul.Character.LookAt != targetProp)
                 {
                     soul.Character.SetLookAt(targetProp);

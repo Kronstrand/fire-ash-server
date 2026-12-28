@@ -76,6 +76,12 @@ namespace fire_ash_server.Moves
                 await soul.SendAsync($"{soul.Character.Name} are staring absentmindedly into the air...");
                 return;
             }
+            else if (prop is ItemPile pile)
+            {
+                var contents = pile.Contents(soul.Character);
+                await soul.SendAsync(contents.Count == 0 ? "The pile is gone." : $"On the ground you see {ListToString(contents)}.");
+                return;
+            }
             else if (prop is Room)
             {
                 Room room = (Room)prop;

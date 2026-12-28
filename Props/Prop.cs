@@ -613,6 +613,9 @@ namespace fire_ash_server.Props
         }
         public Grouping? GetGrouping(Room? currentRoom)
         {
+            if (this is ItemPile pile)
+                return pile.Group;
+
             if (currentRoom == null)
             {
                 currentRoom = GetRoomLocation();
