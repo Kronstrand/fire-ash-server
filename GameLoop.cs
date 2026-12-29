@@ -264,7 +264,13 @@ namespace fire_ash_server
                     }
 
                     await soul.SendAsync($"Ah, a {Description(soul.Character.Gender).ToLower()}. What would you like to name your character? (Enter a name and press Enter)");
-                    soul.Character.Name = await soul.AwaitInput(true);
+                    string name = await soul.AwaitInput(true);
+                    while (name.Contains("$["))
+                    {
+                        await soul.SendAsync("That name contains a reserved command prefix. Please choose another name.");
+                        name = await soul.AwaitInput(true);
+                    }
+                    soul.Character.Name = name;
 
                     await soul.SendAsync("A name remembered.");
 
@@ -287,6 +293,7 @@ namespace fire_ash_server
                 //await soul.MoveCharToRoomAndSendDescriptionAsync(Program.WorldSoul.World.startingRoom.CreateIncubator());
                 //await soul.MoveCharToRoomAndSendDescriptionAsync(RoomKey.ThresholdOfTheNameless);
 
+                await soul.SendAsync($"$[setPlayerName]{soul.Character.NameWithTitle()}$[setPlayerNameEnd]");
                 soul.InitToolTipCounters();
 
                 while (true)//(!soul.Character.Dead)

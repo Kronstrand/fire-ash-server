@@ -45,7 +45,18 @@ namespace fire_ash_server.Props
         [JsonInclude]   public int Intelligence { get; set; }
         [JsonInclude]   public int Charisma { get; set; }
         [JsonInclude]   private int hp { get; set; }
-        [JsonInclude]   public int CurrentHP { get; set; }
+        private int currentHP;
+        [JsonInclude]   public int CurrentHP
+        {
+            get => currentHP;
+            set
+            {
+                if (currentHP == value)
+                    return;
+                currentHP = value;
+                UpdateTargetHp();
+            }
+        }
         [JsonInclude]   public Weapon DefaultHand = new Fist();
 
         [JsonInclude]   public bool UniqueName;
@@ -262,9 +273,11 @@ namespace fire_ash_server.Props
 
         public void SetMaxHpOnly(int newMaxHp)
         {
+            if (hp == newMaxHp)
+                return;
             hp = newMaxHp;
-            if (CurrentHP > hp)
-                CurrentHP = hp;
+            currentHP = Math.Min(currentHP, hp);
+            UpdateTargetHp();
         }
 
         [JsonIgnore]
@@ -276,18 +289,12 @@ namespace fire_ash_server.Props
                 if (value < 0)
                     throw new ArgumentException("HP cannot be negative.");
 
-                int diff = value - hp; // Calculate the difference between the new HP and the current HP
-
-                if (diff > 0) // If HP is being increased
-                {
-                    CurrentHP = Math.Min(CurrentHP + diff, value); // Add the difference to CurrentHP, but not exceeding new HP
-                }
-                else if (diff < 0) // If HP is being decreased
-                {
-                    CurrentHP = Math.Max(0, CurrentHP + diff); // Subtract the difference from CurrentHP, but not below zero
-                }
-
-                hp = value; // Finally, set the new HP value
+                int diff = value - hp;
+                if (diff == 0)
+                    return;
+                currentHP = diff > 0 ? Math.Min(currentHP + diff, value) : Math.Max(0, currentHP + diff);
+                hp = value;
+                UpdateTargetHp();
             }
         }
 
@@ -697,6 +704,18 @@ namespace fire_ash_server.Props
                 return;
 
             _ = Soul.SendAsync($"$[hp]{CurrentHP}/{HP}$[hpend]");
+        }
+
+        private string TargetHpMessage => $"$[targethp]{Math.Max(0, CurrentHP)}/{HP}$[targethpend]";
+
+        private void UpdateTargetHp()
+        {
+            if (Soul == null || CurrentRoom == null)
+                return;
+
+            foreach (Character viewer in GetCharactersLookingAt())
+                if (viewer != this && viewer.Soul?.IsDaemon == false)
+                    _ = viewer.Soul.SendAsync(TargetHpMessage);
         }
 
         private bool ApplyDamage(Damage damage, string? preDmgMessage = null)
@@ -1199,17 +1218,28 @@ namespace fire_ash_server.Props
 
         public void LookBack()
         {
-            lookAt = LookedAt.RemoveLastItemAndGetNextItem();
-
-            if (lookAt == null || lookAt.IsInRoomOrIsRoom(CurrentRoom) == false)
+            Prop? previous = LookedAt.RemoveLastItemAndGetNextItem();
+            if (previous == null || !previous.IsInRoomOrIsRoom(CurrentRoom) ||
+                (previous is Character target && !CurrentRoom.Characters.Contains(target)))
                 ResetLookAt();
+            else
+                SetLookAt(previous);
         }
 
         public void SetLookAt(Prop prop)
         {
+            var oldTarget = lookAt as Character;
             lookAt = prop;
             if (LookedAt.Count == 0 || LookedAt.GetAt(LookedAt.Count - 1) != prop)
                 LookedAt.Add(prop);
+
+            if (Soul?.IsDaemon != false)
+                return;
+
+            if (prop is Character target && target != this)
+                _ = Soul.SendAsync($"$[targetpanelenable]$[setTargetName]{target.NameWithTitle()}$[setTargetNameEnd]{target.TargetHpMessage}");
+            else if (oldTarget != null && oldTarget != this)
+                _ = Soul.SendAsync("$[targetpaneldisable]");
         }
 
         [JsonIgnore]
@@ -1276,6 +1306,9 @@ namespace fire_ash_server.Props
         {
             if (CurrentRoom != null)
             {
+                foreach (Character viewer in GetCharactersLookingAt())
+                    if (viewer != this && viewer.Soul?.IsDaemon == false)
+                        viewer.ResetLookAt();
                 RemoveFromCurrentGrouping();
                 CurrentRoom.Characters.Remove(this);
             }
