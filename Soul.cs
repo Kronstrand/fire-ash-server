@@ -8,6 +8,7 @@ using System.Linq.Expressions;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -166,9 +167,31 @@ namespace fire_ash_server
             await Socket.SendAsync(new ArraySegment<byte>(buffer, 0, buffer.Length), SocketFlags.None);
         }*/
 
+        // Combat transitions and menus can originate from different game loops.
+        private readonly SemaphoreSlim sendLock = new(1, 1);
+        private readonly object combatStateLock = new();
+        private bool combatActive;
+
+        public void UpdateCombatState()
+        {
+            if (IsDaemon || character == null)
+                return;
+
+            lock (combatStateLock)
+            {
+                bool active = character.InCombat && !character.Dead && character.CurrentRoom.InCombat;
+                if (active == combatActive)
+                    return;
+
+                combatActive = active;
+                _ = SendAsync(active ? "$[combatstart]" : "$[combatend]");
+            }
+        }
+
         public async Task SendAsync(string messageToSend)
         {
-            if (Socket == null || Socket.State != WebSocketState.Open)
+            var socket = Socket;
+            if (socket == null || socket.State != WebSocketState.Open)
                 return;
 
             messageToSend += "$[end]";  // If you still want this custom protocol
@@ -177,11 +200,21 @@ namespace fire_ash_server
 
             var segment = new ArraySegment<byte>(buffer);
 
-            await Socket.SendAsync(segment, WebSocketMessageType.Text, endOfMessage: true, CancellationToken.None);
+            await sendLock.WaitAsync();
+            try
+            {
+                if (socket.State == WebSocketState.Open)
+                    await socket.SendAsync(segment, WebSocketMessageType.Text, endOfMessage: true, CancellationToken.None);
+            }
+            finally
+            {
+                sendLock.Release();
+            }
         }
 
         public async Task SendPossibleMovesAsync()
         {
+            UpdateCombatState();
             string possibleMoves = GetPossibleMovesAsString();
             await SendPossibleMovesAsync(possibleMoves);
         }
@@ -622,7 +655,7 @@ namespace fire_ash_server
         private void AddPossibleBackMove()
         {
 
-            if (AllPossibleMoves.ContainsKey(MoveKey.bg.ToString())) //use stop trading instead of back
+            if (AllPossibleMoves.ContainsKey(MoveKey.q.ToString())) //avoid mulitiple back-like moves
                 return;
 
             int lookedAtIndex = Character.LookedAt.Count - 1;
@@ -632,20 +665,7 @@ namespace fire_ash_server
             if (Character.TradingWith != null && Character.LookAt == Character.TradingWith.Inventory)
                 return;
 
-            Move backMove = new Move(
-                MoveKey.b.ToString(),
-                "Back..",
-                async () =>
-                {
-                    Prop xLookedAt = Character.LookAt;
-                    Character.LookBack();
-                    await SendAsync(Character.Name + " stops looking " + xLookedAt.GetLightEffectedName("at ", "into the ", true, Character) + ".");
-                });
-            backMove.Type = MoveType.MinorAction;
-            backMove.AllowedInTrade = true;
-
-            AddPossibleMove(backMove);
-            
+            AddPossibleMove(new Back(this));
         }
 
         private void AddPossibleInvestigationOrLookMove(Prop prop)
@@ -672,15 +692,12 @@ namespace fire_ash_server
 
         public string GetPossibleMovesAsString()
         {
-            string actionsAsStr = "";
-            foreach (KeyValuePair<string, Move> kvp in ShownPossibleMoves.Where(kvp => !kvp.Value.Hidden).OrderBy(kvp => int.Parse(kvp.Key)))
-            {
-                if (actionsAsStr != "")
-                    actionsAsStr += "\n";
-
-                actionsAsStr += kvp.Key.ToUpper() + ") " + kvp.Value.Description;
-            }
-            return actionsAsStr;
+            return string.Join("\n", ShownPossibleMoves
+                .Where(kvp => !kvp.Value.Hidden)
+                .OrderBy(kvp => int.Parse(kvp.Key))
+                .Select(kvp => kvp.Value is Back or StopBrowseGoods
+                    ? $"{MoveKey.q}) {kvp.Value.Description}"
+                    : $"{kvp.Key.ToUpper()}) {kvp.Value.Description}"));
         }
 
         public bool IsValidCloseSingleTargetMove(Move move)
@@ -981,7 +998,7 @@ namespace fire_ash_server
             //try return back as last option
             foreach (KeyValuePair<string, Move> kvp in AllPossibleMoves)
             {
-                if (kvp.Key == MoveKey.b.ToString())
+                if (kvp.Key == MoveKey.q.ToString())
                     return kvp.Value;
             }
             return null;

@@ -822,6 +822,7 @@ namespace fire_ash_server.Props
                     CurrentHP = 0;
 
                 Dead = true;
+                Soul.UpdateCombatState();
                 TimeOfDeath = DateTime.UtcNow;
                 BuffDebuffs.Clear();
                 if (deathMessage != "")
@@ -1166,6 +1167,7 @@ namespace fire_ash_server.Props
             RemoveFromCurrentRoom();
             CurrentRoom = room;
             CurrentRoom.Characters.Add(this);
+            Soul.UpdateCombatState();
 
             Exit? exitInNewRoom = CurrentRoom.Exits.Where(exit => exit.GoToRoom == LastRoom).FirstOrDefault();
             if (exitInNewRoom != null)

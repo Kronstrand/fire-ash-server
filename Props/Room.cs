@@ -439,6 +439,8 @@ namespace fire_ash_server.Props
                     continue;
 
                 character.InCombat = true;
+                if (InCombat)
+                    character.Soul.UpdateCombatState();
 
                 if (character != enabledBy && !character.Dead)
                     addedLivingCharacter = true;            
@@ -510,6 +512,7 @@ namespace fire_ash_server.Props
             foreach (Character character in participants)
             {
                 character.InCombat = false;
+                character.Soul.UpdateCombatState();
             }
             
             Console.WriteLine("Combat has ended.");
@@ -587,6 +590,8 @@ namespace fire_ash_server.Props
         {
             Character? initiater = enabledBy;
             InCombat = true;
+            foreach (Character participant in Characters.Where(c => c.InCombat))
+                participant.Soul.UpdateCombatState();
 
             Dictionary<Character, int> initiativeRolls = new Dictionary<Character, int>();
             List<Character> orderedCombatChars = new List<Character>();

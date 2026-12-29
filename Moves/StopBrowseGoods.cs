@@ -8,9 +8,12 @@ using fire_ash_server.Props;
 
 namespace fire_ash_server.Moves
 {
+    
     internal class StopBrowseGoods : Move
     {
-        public StopBrowseGoods(Soul soul) : base(MoveKey.bg.ToString(), $"Stop Trading..")
+        public static string DefaultDescription = "Stop Trading..";
+
+        public StopBrowseGoods(Soul soul) : base(MoveKey.q.ToString(), DefaultDescription)
         {
             Type = MoveType.MinorAction;
             AllowedInTrade = true;

@@ -26,7 +26,7 @@ namespace fire_ash_server.Enums
         lg, //load game
         sp, //speak to
         f,  //flee
-        b,  //back
+        q,  //back
         bi, //buy item
         d,  //drop
         le, //look effect
