@@ -33,6 +33,7 @@ namespace fire_ash_server.World
             ConsumableEffects.TryAdd(ConsumableKey.EatFood, EatFood());
             ConsumableEffects.TryAdd(ConsumableKey.ResurrectSoul, ResurrectSoul());
             ConsumableEffects.TryAdd(ConsumableKey.RechargeResurrectionStone, RechargeResurrectionStone());
+            ConsumableEffects.TryAdd(ConsumableKey.BookOfTwoWeapons, ReadBookOfTwoWeapons());
             ConsumableEffects.TryAdd(ConsumableKey.ThrowBoneDust, ThrowAtGroup);
             ConsumableEffects.TryAdd(ConsumableKey.ThrowStiffGraveRat, ThrowAtGroup);
             ConsumableEffects.TryAdd(ConsumableKey.EatRatPie, (soul, item) =>
