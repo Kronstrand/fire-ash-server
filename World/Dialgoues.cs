@@ -185,6 +185,9 @@ namespace fire_ash_server.World
                 "My brother died of sheer old age\nAnd saved me all the fuss."
         };
 
+        private const int FelendrikConfrontationThreshold = -2;
+        private const int FelendrikDepartureThreshold = -5;
+
         private static DialogueNode InnBard()
         {
             DialogueNode greeting = new DialogueNode(dm =>
@@ -255,6 +258,8 @@ namespace fire_ash_server.World
 
             DialogueNode returning = new DialogueNode("Good to see you again. Care to come looking for a new song with me?");
             DialogueNode reunion = new DialogueNode("I missed the quiet when we parted. Then I missed the company. Shall we go again?");
+            DialogueNode refusal = new DialogueNode(
+                "I think we've established that we have rather different ideas of what constitutes an adventure.");
             DialogueNode join = new DialogueNode(
                 "All right. If I start humming the same four notes over and over, say something. I can lose a day that way.");
             join.OnAfterEvent = dm =>
@@ -276,7 +281,8 @@ namespace fire_ash_server.World
             deflection.AddChoice("Was it them or you who changed? (Insight)", reflection);
             foreach (var offer in new[] { invitation, deflection, admission, shrug, returning, reunion })
             {
-                offer.AddChoice("Come with me. You might find a song along the way.", join);
+                offer.AddChoice("Come with me. You might find a song along the way.",
+                    dm => dm.SpeakingCharacter.GetPersonalRelationship(dm.Initiater!) <= FelendrikConfrontationThreshold ? refusal : join);
                 offer.AddChoice("I'll be travelling alone for now.", new DialogueNode("Safe travels, then. Mind you remember the good bits."));
             }
 
@@ -284,19 +290,16 @@ namespace fire_ash_server.World
             travelling.AddChoice("How's the song coming along?", new DialogueNode(
                 "I've got the last line. I always get the last line."));
             travelling.AddChoice("I'll let you think.", new DialogueNode("Much obliged."));
-            DialogueNode part = new DialogueNode("I'll head back to the inn. Come by sometime. You might hear yourself in a verse.");
-            part.OnAfterEvent = dm =>
-            {
-                dm.SpeakingCharacter.LeaveParty();
-                dm.SpeakingCharacter.NextAmbientAction = DateTime.UtcNow;
-            };
-            travelling.AddChoice("We should part ways here.", part);
+            travelling.AddChoice("We should part ways here.", FelendrikLeaves(
+                "I'll head back to the Golden Hearth Inn. Come by sometime. You might hear yourself in a verse."));
             DialogueNode entry = new DialogueNode("");
             entry.OnBeforeEvent = dm =>
             {
                 if (dm.SpeakingCharacter.LeaderId != null)
                     dm.CurrentNode = dm.SpeakingCharacter.LeaderId == dm.Initiater!.Id
                         ? travelling : new DialogueNode("I've promised someone my company. Poor soul.");
+                else if (dm.SpeakingCharacter.GetPersonalRelationship(dm.Initiater!) <= FelendrikConfrontationThreshold)
+                    dm.CurrentNode = refusal;
                 else if (dm.Initiater!.HasFlag(FlagKey.Recruited, dm.SpeakingCharacter.Id))
                     dm.CurrentNode = reunion;
                 else if (dm.Initiater.HasFlag(FlagKey.CompletedIntroduction, dm.SpeakingCharacter.Id))
@@ -314,7 +317,82 @@ namespace fire_ash_server.World
             return entry;
         }
 
-        public static DialogueNode FelendrikAfterCombat()
+        public static DialogueNode? FelendrikAfterCombat(Character bard, Character player)
+        {
+            int approval = bard.GetPersonalRelationship(player);
+            int departureThreshold = FelendrikDepartureThreshold;
+            if (player.HasFlag(FlagKey.IntimidatedCompanion, bard.Id))
+                departureThreshold--;
+
+            if (approval <= departureThreshold)
+                return FelendrikLeaves("I told myself I'd speak up the next time I knew something was wrong. " +
+                    "Took me long enough. I'm going back to the Golden Hearth Inn.");
+
+            if (approval <= FelendrikConfrontationThreshold && !player.HasFlag(FlagKey.CompanionConfrontation, bard.Id))
+            {
+                player.AddFlag(new Flag(FlagKey.CompanionConfrontation, bard.Id));
+                return FelendrikConfrontation(bard);
+            }
+
+            if (player.HasFlag(FlagKey.FirstCombatTogether, bard.Id))
+                return null;
+
+            player.AddFlag(new Flag(FlagKey.FirstCombatTogether, bard.Id));
+            return FelendrikMemory();
+        }
+
+        private static DialogueNode FelendrikLeaves(string reply)
+        {
+            return new DialogueNode(reply)
+            {
+                OnAfterEvent = dm =>
+                {
+                    dm.SpeakingCharacter.LeaveParty();
+                    dm.SpeakingCharacter.NextAmbientAction = DateTime.UtcNow;
+                }
+            };
+        }
+
+        private static DialogueNode FelendrikConfrontation(Character bard)
+        {
+            string pause = bard.EquippedItems.TryGetValue(InventorySlot.MainHand, out Item? weapon)
+                ? $"{bard.Name} takes a moment to wipe his {weapon.Name.ToLowerInvariant()} clean."
+                : $"{bard.Name} rubs his hands on his trousers, then looks up.";
+            DialogueNode confrontation = new DialogueNode(dm =>
+                $"{pause}\n\"When I asked to come along, I had something rather different in mind.\"\n" +
+                "\"I'm beginning to wonder what sort of song you expect me to write about you.\"");
+
+            DialogueNode Resolve(DialogueManager dm, Skill skill, int dc)
+            {
+                Character player = dm.Initiater!;
+                Roll roll = new Roll(player.GetModifer(skill), RollType.SkillCheck, player);
+                bool success = roll.GetSum() >= dc;
+                _ = player.Soul.SendAsync($"You rolled {roll} ({skill} vs DC {dc}) and {(success ? "succeeded" : "failed")}.");
+                if (skill == Skill.Intimidation)
+                {
+                    bard.ModifyPersonalRelationshipAndBroadcast(player, -1);
+                    if (!success)
+                        return FelendrikLeaves("Yes. That's rather my point.");
+
+                    player.AddFlag(new Flag(FlagKey.IntimidatedCompanion, bard.Id));
+                    return new DialogueNode(d => $"{bard.Name} swallows.\n\"Of course. Where to next?\"");
+                }
+                if (!success)
+                    return FelendrikLeaves("I'm afraid I've heard that one before.");
+
+                return new DialogueNode("One more verse, then. Let's see how it goes.");
+            }
+
+            confrontation.AddChoice("[Persuasion] You've seen the worst of me. Give me a chance to show you the rest.",
+                dm => Resolve(dm, Skill.Persuasion, dc: 8));
+            confrontation.AddChoice("[Intimidation] You've seen what happens to people who cross me.",
+                dm => Resolve(dm, Skill.Intimidation, dc: 6));
+            confrontation.AddChoice("Perhaps we'd be better off going our separate ways.",
+                dm => FelendrikLeaves("Perhaps we would."));
+            return confrontation;
+        }
+
+        private static DialogueNode FelendrikMemory()
         {
             DialogueNode whistle = new DialogueNode(dm =>
                 $"{dm.SpeakingCharacter.Name} whistles two low notes. He waits, listening.\n" +

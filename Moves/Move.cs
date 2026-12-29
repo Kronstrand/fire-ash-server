@@ -216,7 +216,7 @@ namespace fire_ash_server.Moves
 
                     if (targetCharacer != null && EnablesCombat)
                         if (targetCharacer != activeCharacter)
-                            activeCharacter.EnableCombatWith = new ToxicRelationship(targetCharacer, false);
+                            activeCharacter.EnableCombatWith = new ToxicRelationship(targetCharacer, false, isAttack: this is Attack);
                         else
                             activeCharacter.EnableCombatWith = new ToxicRelationship(soul.Character, true);
                 }

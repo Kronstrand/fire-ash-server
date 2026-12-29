@@ -917,25 +917,21 @@ namespace fire_ash_server
         {
             Random rnd = new Random();
 
-            //make it choose stealth.....
-            if (Character.LookAt is Character && !((Character)Character.LookAt).Dead && Character.IsInHostileCombatWith((Character)Character.LookAt))
+            var enemies = Character.CurrentRoom.Characters.Where(c => c != Character && c.InCombat &&
+                !c.Dead && Character.IsInHostileCombatWith(c)).ToList();
+            var targets = enemies.Where(Character.WillFight).ToList();
+            if (enemies.Count > 0 && targets.Count == 0)
             {
-                Dictionary<string, Move> relevantAttackMoves = AllPossibleMoves.Where(x =>
-                                                                x.Value is Attack ||
-                                                                (x.Value is MoveTo && x.Value.Prop is Character && Character.IsInHostileCombatWith((Character)x.Value.Prop) ||
-                                                                x.Value is Consume)).ToDictionary();
+                string who = enemies.Count == 1 ? enemies[0].Name : "any of them";
+                Character.BroadcastToSoulsInRoom($"{Character.Name} hesitates, unwilling to strike {who}.");
+                return null;
+            }
 
-                //add all feat moves from character
-                foreach (KeyValuePair<string, Move> kvp in AllPossibleMoves)
-                {
-                    /*bool isCharacterFeat = Character.Feats.SelectMany(f => f.Moves).Any(m => m.Key == kvp.Value.Key);
-                    if (isCharacterFeat)
-                    {
-                        relevantAttackMoves.Add(kvp.Key, kvp.Value);
-                    }*/
-                }
-
-
+            if (Character.LookAt is Character target && targets.Contains(target))
+            {
+                var relevantAttackMoves = AllPossibleMoves.Where(x =>
+                    ((x.Value is Attack || x.Value is MoveTo) && x.Value.Prop is Character enemy && targets.Contains(enemy))
+                    || x.Value is Consume).ToDictionary();
                 if (relevantAttackMoves.Count > 0)
                 {
                     while (true)
@@ -977,24 +973,10 @@ namespace fire_ash_server
                 }
             }
 
-            Dictionary<string, Move> relevantLookMoves = new Dictionary<string, Move>();
-
-            foreach (KeyValuePair<string, Move> kvp in AllPossibleMoves)
-            {
-                if (kvp.Value is LookAt && kvp.Value.Prop is Character)
-                {
-                    Character caracterToLookAt = (Character)kvp.Value.Prop;
-
-                    if (caracterToLookAt.IsInHostileCombatWith(Character))
-                    {
-                        relevantLookMoves.Add(kvp.Key, kvp.Value);
-                        continue;
-                    }
-                }
-            }
-            if (relevantLookMoves.Count > 0)
-                return relevantLookMoves.ElementAt(rnd.Next(relevantLookMoves.Count)).Value;
-
+            var lookMoves = AllPossibleMoves.Values.Where(move =>
+                move is LookAt && move.Prop is Character enemy && targets.Contains(enemy)).ToList();
+            if (lookMoves.Count > 0)
+                return lookMoves[rnd.Next(lookMoves.Count)];
             //try return back as last option
             foreach (KeyValuePair<string, Move> kvp in AllPossibleMoves)
             {

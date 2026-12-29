@@ -91,7 +91,7 @@ namespace fire_ash_server.World
             if (user.IsHidden())
                 user.Unhide();
             if (target != user)
-                user.EnableCombatWith = new ToxicRelationship(target, false);
+                user.EnableCombatWith = new ToxicRelationship(target, false, isAttack: true);
 
             Room room = user.CurrentRoom;
             if (((Consumable)item).ConsumeKey == ConsumableKey.ThrowStiffGraveRat)

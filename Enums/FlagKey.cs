@@ -23,6 +23,8 @@ namespace fire_ash_server.Enums
         GuardSwordApproval,
         GoldberriesSold,
         CountedForSale,
-        LearnedAboutGraveRatPie
+        LearnedAboutGraveRatPie,
+        CompanionConfrontation,
+        IntimidatedCompanion
     }
 }

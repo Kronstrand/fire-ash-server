@@ -1411,6 +1411,16 @@ namespace fire_ash_server.Props
             }
 
             RelationshipStatus relStatus = aggressor.GetRelationshipStatus(victim);
+            // Judge the opening attack before it changes the factions' standing.
+            if (toxicRel.IsAttack && !aggressor.Soul.IsDaemon && !aggressor.InCombat)
+            {
+                foreach (Character bard in CurrentRoom.Characters.Where(c => !c.Dead &&
+                    c.BehaviorKey == BehaviorKey.InnBard && c.LeaderId == aggressor.Id))
+                {
+                    int penalty = bard.AttackDisapproval(victim, relStatus);
+                    bard.ModifyPersonalRelationshipAndBroadcast(aggressor, -penalty);
+                }
+            }
 
             if (relStatus == RelationshipStatus.good)
                 aggressor.ModifyRelationshipTo(victim, -10);
@@ -1418,6 +1428,31 @@ namespace fire_ash_server.Props
                 aggressor.ModifyRelationshipTo(victim, -5);
 
             CurrentRoom.EnableOrUpdateCombat(this, toxicRel.ToxicCharacter);
+        }
+
+        private int AttackDisapproval(Character victim, RelationshipStatus standing)
+        {
+            int aggression = standing switch
+            {
+                RelationshipStatus.good => 2,
+                RelationshipStatus.bad => 0,
+                _ => 1
+            };
+            Faction home = OriginalFaction ?? Faction;
+            int loyalty = home == victim.Faction ? 2 : Relationship.Get(home, victim.Faction)?.GetStatus() switch
+            {
+                RelationshipStatus.good => 1,
+                RelationshipStatus.bad => -1,
+                _ => 0
+            };
+            int personal = GetPersonalRelationship(victim) switch
+            {
+                >= 5 => 2,
+                >= 1 => 1,
+                < 0 => -1,
+                _ => 0
+            };
+            return Math.Max(0, aggression + loyalty + personal);
         }
 
         public bool IsHostileTowards(Character character)
@@ -1445,6 +1480,12 @@ namespace fire_ash_server.Props
 
             if (!CurrentRoom.RelationshipsInHostileCombat.Contains(relationship))
                 CurrentRoom.RelationshipsInHostileCombat.Add(relationship);
+        }
+
+        public bool WillFight(Character enemy)
+        {
+            return enemy != this && (!Soul.IsDaemon || GetPersonalRelationship(enemy) < 3)
+                && IsInHostileCombatWith(enemy);
         }
 
         public bool IsInHostileCombatWith(Character enemy)

@@ -446,7 +446,7 @@ namespace fire_ash_server.Props
                     addedLivingCharacter = true;            
 
                 if (character.Soul.IsDaemon)
-                    if (character.IsInHostileCombatWith(enabledBy))
+                    if (character.WillFight(enabledBy))
                         character.SetLookAt(enabledBy);
             }
             AddCombatantsInCombatLoop = true;
@@ -527,29 +527,7 @@ namespace fire_ash_server.Props
         private bool CombatIsResolved()
         {
             var charactersInCombat = Characters.Where(c => c.InCombat && !c.Dead).ToList();
-            var factionsInCombat = charactersInCombat.Select(c => c.Faction).Distinct().ToList();
-
-            // Collect all relevant relationships once
-            var relevantRelationships = RelationshipsInHostileCombat
-                .Where(r => factionsInCombat.Contains(r.Faction1) || factionsInCombat.Contains(r.Faction2))
-                .ToList();
-
-            // Check each character and their opposing factions
-            foreach (var character in charactersInCombat)
-            {
-                foreach(Relationship rel in relevantRelationships.Where(r =>
-                        (r.Faction1 == character.Faction && factionsInCombat.Contains(r.Faction2)) ||
-                        (r.Faction2 == character.Faction && factionsInCombat.Contains(r.Faction1))))
-                {
-                    if (rel.Faction1 != rel.Faction2)
-                        return false;
-                    else
-                        if (charactersInCombat.Any(c => c != character && c.Faction == rel.Faction1)) //makes sure he is not just fighting himself
-                            return false;
-                }
-            }
-
-            return true;
+            return !charactersInCombat.Any(c => charactersInCombat.Any(c.WillFight));
         }
 
         private List<Character> GetOrderedCombatants(Dictionary<Character, int> initiativeRolls)

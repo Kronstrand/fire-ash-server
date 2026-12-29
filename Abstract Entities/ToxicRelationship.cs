@@ -11,11 +11,13 @@ namespace fire_ash_server.Abstract_Entities
     {
         public Character ToxicCharacter;
         public bool ToxicCharacterIsInitiator;
+        public bool IsAttack;
         
-        public ToxicRelationship(Character toxicCharacter, bool toxicCharacterIsInitiator)
+        public ToxicRelationship(Character toxicCharacter, bool toxicCharacterIsInitiator, bool isAttack = false)
         {
             ToxicCharacter = toxicCharacter;
             ToxicCharacterIsInitiator = toxicCharacterIsInitiator;
+            IsAttack = isAttack;
         }
     }
 }

@@ -103,6 +103,9 @@ namespace fire_ash_server.World.Goldfield
             bardFelendrik.AddToInventory(new Coins(9, 2));
             bardFelendrik.GoToRoom(goldfieldInn);
 
+            bardFelendrik.ModifyPersonalRelationship(innkeeperMira, 3);
+            innkeeperMira.ModifyPersonalRelationship(bardFelendrik, 3);
+
             return goldfieldInn;
         }
     }

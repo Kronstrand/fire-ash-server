@@ -137,11 +137,14 @@ namespace fire_ash_server
             if (prop is not Character bard || bard.LeaderId != player.Id || bard.DialogueManager == null ||
                 bard.SpeakingTo != null || player.SpeakingTo != null || player.TradingWith != null ||
                 bard.TradingWith != null || bard.CurrentRoom.Characters.Any(c => c.TradingWith == bard) ||
-                bard.IsInHostileCombatWith(player) || player.HasFlag(FlagKey.FirstCombatTogether, bard.Id))
+                bard.IsInHostileCombatWith(player))
                 return Task.FromResult(false);
 
-            player.AddFlag(new Flag(FlagKey.FirstCombatTogether, bard.Id));
-            bard.DialogueManager.InitSpeakWith(player, Dialogues.FelendrikAfterCombat());
+            // Select a single scene. Only consume the flag for the scene that actually plays.
+            var scene = Dialogues.FelendrikAfterCombat(bard, player);
+            if (scene == null)
+                return Task.FromResult(false);
+            bard.DialogueManager.InitSpeakWith(player, scene);
             return Task.FromResult(true);
         }
 
