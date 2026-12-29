@@ -141,7 +141,7 @@ namespace fire_ash_server
                 return Task.FromResult(false);
 
             // Select a single scene. Only consume the flag for the scene that actually plays.
-            var scene = Dialogues.FelendrikAfterCombat(bard, player);
+            var scene = FelendrikDialogue.AfterCombat(bard, player);
             if (scene == null)
                 return Task.FromResult(false);
             bard.DialogueManager.InitSpeakWith(player, scene);

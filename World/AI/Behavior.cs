@@ -358,13 +358,13 @@ namespace fire_ash_server.World
                 "Felendrik listens to the inn for a while, then quietly plucks a wandering melody on his instrument."
             };
 
-            var endings = Dialogues.BalladEndings.Where(ending => inn.Characters.Any(listener =>
+            var endings = FelendrikDialogue.BalladEndings.Where(ending => inn.Characters.Any(listener =>
                 !listener.Dead && listener.HasFlag(ending.Key, character.Id))).ToList();
             if (endings.Count > 0)
             {
                 string verse = endings[Random.Shared.Next(endings.Count)].Value;
                 moments.Add($"{character.Name} sings the ballad of the brothers at the ford.\n" +
-                    $"\"{Dialogues.BalladOpening}\n\n{verse}\"");
+                    $"\"{FelendrikDialogue.BalladOpening}\n\n{verse}\"");
             }
 
             string moment = moments[Random.Shared.Next(moments.Count)];
