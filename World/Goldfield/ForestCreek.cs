@@ -127,7 +127,8 @@ internal class ForestCreekCrossing
                 "Select the Stiff Grave Rat from your inventory and throw it.\n\n" +
 
                 "Upon impact, the specimen will release a most extraordinary shriek, " +
-                "inflicting 5 psychic damage upon everyone in the recipient's group.\n\n" +
+                "inflicting 1d8 psychic damage upon everyone in the recipient's group. " +
+                "A successful DC 12 Wisdom save halves the damage, rounded down.\n\n" +
 
                 "The shriek makes no distinction between friend and foe, " +
                 "nor does it appear to respect family ties.\n\n" +

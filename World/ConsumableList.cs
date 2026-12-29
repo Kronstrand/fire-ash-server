@@ -70,7 +70,8 @@ namespace fire_ash_server.World
         public static Consumable StiffGraveRat() => new Consumable(
             "Stiff Grave Rat",
             "The rat is rigid, its mouth frozen open. A faint whisper prickles at the back of your mind. " +
-            "Throw it at a character to deal 5 psychic damage to everyone in their group, including allies.",
+            "Throw it at a character. Everyone in their group, including allies, takes 1d8 psychic damage " +
+            "or half on a successful DC 12 Wisdom save.",
             ConsumableKey.ThrowStiffGraveRat, 1)
         {
             HasTarget = true,

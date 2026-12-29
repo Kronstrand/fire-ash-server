@@ -11,20 +11,27 @@ namespace fire_ash_server
 {
     internal class Damage
     {
-        public Roll DmgRoll;
+        private readonly string amountText;
+        public int Amount { get; }
         public DamageType DamageType;
 
-        public Damage(Roll dmgRoll, DamageType damageType)
+        public Damage(Roll dmgRoll, DamageType damageType) : this(dmgRoll.GetSum(), damageType)
         {
-            DmgRoll = dmgRoll;
+            amountText = dmgRoll.ToString();
+        }
+
+        public Damage(int amount, DamageType damageType, double multiplier = 1)
+        {
+            Amount = (int)Math.Floor(amount * multiplier);
+            amountText = Amount.ToString();
             DamageType = damageType;
         }
         public override string ToString() 
         {
             if (DamageType == DamageType.None)
-                return $"{DmgRoll} damage";
+                return $"{amountText} damage";
 
-            return $"{DmgRoll} {Description(DamageType).ToLower()} damage";
+            return $"{amountText} {Description(DamageType).ToLower()} damage";
         }
     }
 }

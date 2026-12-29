@@ -707,7 +707,12 @@ namespace fire_ash_server.Props
                 BroadcastToSoulsInRoom($"{intro}{Name} is immune to {Description(damage.DamageType).ToLower()} damage.");
                 return false;
             }
-            CurrentHP -= damage.DmgRoll.GetSum();
+            if (damage.Amount == 0)
+            {
+                BroadcastToSoulsInRoom($"{Name} takes {damage}.");
+                return false;
+            }
+            CurrentHP -= damage.Amount;
             return true;
         }
 

@@ -128,7 +128,7 @@ namespace fire_ash_server
 
             for (int i = 0; i < numberOfDies; i++)
             {
-                dieRolls[i] = rnd.Next(1, die);
+                dieRolls[i] = rnd.Next(1, die + 1);
             }
             return dieRolls;
         }

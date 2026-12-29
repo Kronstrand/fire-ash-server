@@ -85,9 +85,22 @@ namespace fire_ash_server
 
         public static void GraveRatScream(Character center)
         {
-            Damage scream = new Damage(new Roll(new Die(1, 1), 4, RollType.None, null), DamageType.Psychic);
-            foreach (Character victim in center.LivingGroupMembers())
+            const int dc = 12;
+            var victims = center.LivingGroupMembers();
+            if (victims.Count == 0)
+                return;
+
+            int damage = new Roll(new Die(1, 8), 0, RollType.Damage, null).GetSum();
+            center.CurrentRoom.BroadcastToSoulsInRoom($"The grave rat's scream rolls {damage} psychic damage (1d8).");
+            foreach (Character victim in victims)
+            {
+                Roll save = new Roll(victim.GetModifer(Ability.Wisdom), RollType.SavingThrow, victim);
+                bool saved = save.BeatsDC(dc);
+                victim.BroadcastToSoulsInRoom(
+                    $"{victim.Name} rolls {save} (Wisdom vs DC {dc}) and {(saved ? "succeeds" : "fails")}.");
+                Damage scream = new Damage(damage, DamageType.Psychic, saved ? 0.5 : 1);
                 victim.TakeDamage(scream, "the grave rat's dying scream");
+            }
         }
 
         private static Task<bool> SellGoldberryToMira(Soul soul, Prop item)
