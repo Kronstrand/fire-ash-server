@@ -11,7 +11,7 @@ namespace fire_ash_server.Props.Items
         public static Dictionary<string, (int Current, int Maximum)> Limits = new()
         {
             [Names.WolfSkull] = (0, 5),
-            [Names.CursedWater] = (0, 3),
+            [Names.CursedWater] = (0, 4),
         };
 
         public static bool TrySpawn(string itemName)

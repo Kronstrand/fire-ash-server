@@ -96,14 +96,16 @@ namespace fire_ash_server.World.Goldfield.Cave
                 player.AddFlag(new Flag(outcome, court.Id));
             }
 
+            // Wick forgets granting passage, but the ink stays on the petition.
             player.Flags.RemoveAll(f => f.PropId == court.Id &&
-                f.Type is FlagKey.SignedFloodPetition or FlagKey.PaidWicksToll or FlagKey.HeardAboutAda);
+                f.Type is FlagKey.PaidWicksToll or FlagKey.HeardAboutAda);
             foreach (Character npc in Program.WorldSoul.Rooms.Values.SelectMany(room => room.Characters))
             {
                 if (npc.GetDialogueKey() is not (DialogueKey.Wick or DialogueKey.Vey or DialogueKey.Orren))
                     continue;
                 player.Flags.RemoveAll(f => f.PropId == npc.Id &&
                     f.Type is FlagKey.CompletedIntroduction or FlagKey.QuestionedVeysOffer
+                        or FlagKey.GrantedPassage
                         or FlagKey.SeenFloodPetition or FlagKey.WickRefusedToShowPetition or FlagKey.ToldWickAboutAda);
             }
             return true;

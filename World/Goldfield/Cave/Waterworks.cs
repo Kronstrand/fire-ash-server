@@ -6,7 +6,7 @@ namespace fire_ash_server.World.Goldfield.Cave
 {
     internal static class Waterworks
     {
-        public static Room Create()
+        public static Room Create(Room river, Room row, Room stairs, Room accounts)
         {
             Room sluice = new Room(RoomKey.NinthSluice, "Old Waterworks",
                 "Rust streaks the massive stone blocks that form the walls of this long hall. " +
@@ -25,20 +25,16 @@ namespace fire_ash_server.World.Goldfield.Cave
                 "sluiceChamber.gate");
             sluice.AddItem(gate);
 
-            return sluice;
-        }
-
-        public static void AddExits(Room sluice, Room river, Room row, Room stairs, Room accounts)
-        {
             sluice.AddExit(new Exit(
                 "In the front wall",
                 "An open doorway leads to stone steps that descend to the pebble bank beside the river.",
                 river, $"{sluice.RoomKey}To{river.RoomKey}"));
 
-            sluice.AddExit(new Exit(
+            Exit exitToFloodedCavern = new Exit(
                 "In the rear wall",
                 "A wide doorway opens onto a narrow stone walkway overlooking a flooded cavern. The faint tapping of wood against stone echoes across the water.",
-                row, $"{sluice.RoomKey}To{row.RoomKey}"));
+                row, $"{sluice.RoomKey}To{row.RoomKey}");
+            sluice.AddExit(exitToFloodedCavern);
 
             sluice.AddExit(new Exit(
                 "In the side wall",
@@ -49,6 +45,10 @@ namespace fire_ash_server.World.Goldfield.Cave
                 "Beside the rear doorway",
                 "A wooden door marked 'Overseer' stands open. An oak desk fills most of the little office beyond.",
                 accounts, $"{sluice.RoomKey}To{accounts.RoomKey}"));
+
+            sluice.CreateRespawningMonster(MonsterCreator.DrownedWheelman, 10, 20, 3, exitToFloodedCavern);
+
+            return sluice;
         }
     }
 }

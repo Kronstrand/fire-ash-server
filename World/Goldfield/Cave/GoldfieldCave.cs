@@ -47,16 +47,16 @@ namespace fire_ash_server.World.Goldfield.Cave
             Room toll = TollBridge.Create(initDen, gullet, den, river);
             Room loft = BellLoft.Create(initDen);
             Room row = FloodedCavern.Create(initDen);
-            Room sluice = Waterworks.Create();
-            Room stairs = WindingStaircase.Create();
-            Room accounts = OverseersOffice.Create(initDen);
+            
+            Room accounts = OverseersOffice.Create(initDen);        
+            Room stairs = WindingStaircase.Create(loft);
+            Room sluice = Waterworks.Create(river, row, stairs, accounts);
 
+            WindingStaircase.AddRemainingExits(stairs, sluice);
             WhistlingPassage.AddExits(gullet, goldfieldCave, toll);
             ThievesDen.AddExits(den, toll, loft);
             BellLoft.AddExits(loft, den, stairs);
             UndergroundRiver.AddExits(river, toll, sluice);
-            Waterworks.AddExits(sluice, river, row, stairs, accounts);
-            WindingStaircase.AddExits(stairs, sluice, loft);
             FloodedCavern.AddExits(row, sluice);
             OverseersOffice.AddExits(accounts, sluice);
 

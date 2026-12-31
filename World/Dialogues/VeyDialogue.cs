@@ -164,8 +164,8 @@ namespace fire_ash_server.World
             handwriting.AddChoice("Take the book back.", new DialogueNode("Keep it dry."));
             binding.AddChoice("Put the book away. \"Perhaps another time.\"", new DialogueNode("Then keep it dry."));
             var showBook = new DialogueChoice("Show Vey the red ledger.", _ => binding,
-                dm => dm.Initiater!.Inventory.Items.Any(i => i.Name == Names.FloodLedger));
-            greeting.AddChoice(showBook);
+                dm => !ThievesDen.KnowsFate(dm.Initiater!) &&
+                    dm.Initiater!.Inventory.Items.Any(i => i.Name == Names.FloodLedger));
             var choice = new DialogueNode(_ =>
                 "Vey pushes the coins a little closer.\n\"He'll read it out at supper. He'll get as far as his own name " +
                 "and look up at me.\"\nShe draws her hand back.\n\"I've spent twenty years wondering what I'll say when he does.\"");
@@ -178,9 +178,8 @@ namespace fire_ash_server.World
             choice.AddChoice(burn);
             confession.AddChoice(burn);
             confession.AddChoice("I'm keeping it for now.", new DialogueNode("Then keep it dry."));
-            bargain.AddChoice(showBook);
-            lamp.AddChoice(showBook);
-            ten.AddChoice(showBook);
+            foreach (var node in new[] { offer, families, flood, petition, ada, admission, protect, truth, bargain, lamp, ten, debt })
+                node.AddChoice(showBook);
             var insight = new DialogueChoice("Why are you telling me where to find your brother? (Insight)", dm =>
             {
                 Character player = dm.Initiater!;

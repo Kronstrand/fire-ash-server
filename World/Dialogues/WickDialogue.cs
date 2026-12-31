@@ -195,6 +195,19 @@ namespace fire_ash_server.World
             {
                 OnAfterEvent = SignPetition
             };
+            var oldMark = new DialogueNode(_ =>
+                "Wick stops the quill with a finger.\n\"Wait. You're already on the list.\"\n" +
+                "He looks up at you, then back at the page.\n\"That's odd. Well, through you go, then.\"")
+            {
+                OnAfterEvent = dm => dm.Initiater!.AddFlag(new Flag(FlagKey.GrantedPassage, dm.SpeakingCharacter.Id))
+            };
+            foreach (var node in new[] { tricked, sign })
+                node.OnBeforeEvent = dm =>
+                {
+                    if (ThievesDen.KnowsFate(dm.Initiater!) &&
+                        dm.Initiater!.HasFlag(FlagKey.SignedFloodPetition, Program.WorldSoul.GetRoom(RoomKey.ThievesDen).Id))
+                        dm.CurrentNode = oldMark;
+                };
             appeal.AddChoice("I'll put my name to it.", sign);
             var keepMark = new DialogueNode(_ =>
                 "Wick dips his quill and draws a little star beside the mark.\n" +

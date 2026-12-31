@@ -793,6 +793,7 @@ namespace fire_ash_server.Props
         public void CreateRespawningMonster(Func<Character> monsterFactory, int minMinutes, int maxMinutes,
             int maxSpawns, Prop? moveToProp, BehaviorKey? roamingBehavior = null)
         {
+            //return;
             DateTime nextSpawn = DateTime.UtcNow;
             string rootName = monsterFactory.Method.Name;
 

@@ -7,7 +7,7 @@ namespace fire_ash_server.World.Goldfield.Cave
 {
     internal static class WindingStaircase
     {
-        public static Room Create()
+        public static Room Create(Room loft)
         {
             Room stairs = new Room(RoomKey.WindingStaircase, "Winding Staircase",
                 "A winding stone staircase follows the curved inner wall of a round tower. " +
@@ -55,20 +55,23 @@ namespace fire_ash_server.World.Goldfield.Cave
                 "windingStaircase.window");
             stairs.AddItem(window);
 
+            Exit exitToLoft = new Exit(
+                "Above the landing",
+                "The staircase winds up towards a wooden loft. The rim of a bronze bell catches the light high overhead.",
+                loft, $"{stairs.RoomKey}To{loft.RoomKey}");
+            stairs.AddExit(exitToLoft);
+
+            loft.CreateRespawningMonster(MonsterCreator.DrownedWheelman, 7, 16, 3, exitToLoft);
+
             return stairs;
         }
 
-        public static void AddExits(Room stairs, Room sluice, Room loft)
+        public static void AddRemainingExits(Room stairs, Room sluice)
         {
             stairs.AddExit(new Exit(
                 "Below the landing",
                 "Stone steps spiral down the tower wall. Far below, the bell rope ends beside a doorway in the waterworks.",
                 sluice, $"{stairs.RoomKey}To{sluice.RoomKey}"));
-
-            stairs.AddExit(new Exit(
-                "Above the landing",
-                "The staircase winds up towards a wooden loft. The rim of a bronze bell catches the light high overhead.",
-                loft, $"{stairs.RoomKey}To{loft.RoomKey}"));
         }
     }
 }

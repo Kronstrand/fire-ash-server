@@ -26,7 +26,7 @@ namespace fire_ash_server.World.Goldfield.Cave
                 "The channel runs beneath an old waterworks, a long building of massive stone blocks streaked with rust. " +
                 "A round stone tower rises from one side of the building, well above the bridge.");
 
-            Item shrine = new Item("Riverside Shrine", "In the shrine beside the river",
+            Item shrine = new Item("Riverside Shrine", "Beside the river",
                 "The hooded man covers his eyes with one hand. Between two fingers, a single eye peeks out. " +
                 "A shallow hollow has been worn into the palm of his outstretched hand. " +
                 "Someone has scratched a prayer into the rock at his knees. 'Nim, god of thieves, look the other way.'",
