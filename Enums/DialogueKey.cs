@@ -19,6 +19,7 @@ namespace fire_ash_server.Enums
         BridgeTrader,
         Vey,
         Orren,
-        Wick
+        Wick,
+        Fen
     }
 }

@@ -73,6 +73,18 @@ Ask what changes for the next person who walks in. Wick tells you the god of thi
 
 ## Writing for play
 
+### Reference room — [The Bell Loft](World/Goldfield/Cave/BellLoft.cs)
+
+> A wooden loft crowns a round stone tower. A great bronze bell hangs from a beam above the stairwell, its rope dropping straight down the centre. A length of driftwood is wedged between two rafters above the bell.
+
+The first two sentences give the player enough to sketch the room. The last gives them something to wonder about. How did driftwood get that high?
+
+One or two distinctive details can give a room its character. Let the driftwood sit there without explaining it or calling it strange. When the player later sees the flood carry a log into the rafters, trust them to make the connection.
+
+**Leave navigation to the exits.** The bell anchors the way down. The exit below it describes the winding stone stairs. The other exit gives the view of the houses, lamps and supper table. Each detail appears where the player needs it, once.
+
+### Room checklist
+
 - **Establish the place first.** Give the player enough to picture where they're standing. Mention the slate and the desk. Save the writing and the drawer labels for a closer look.
 - **Write from every entrance.** Room descriptions, item text and exit context should read naturally whichever way the player arrived. Anchor directions to fixed landmarks and avoid assuming which way the player is facing or travelling. “Midway between floors” works whether the player climbed or descended. “Above the landing” works because the landing stays put.
 - **Make choices easy to find.** If the menu offers a move to the Scorched Counter, describe the scorch marks. Let the player wonder what happened there.

@@ -16,6 +16,8 @@ namespace fire_ash_server.Enums
         BookOfTwoWeapons,
         ThrowBoneDust,
         EatRatPie,
-        ThrowStiffGraveRat
+        ThrowStiffGraveRat,
+        BookOfStealth,
+        BookOfPickpocketing
     }
 }

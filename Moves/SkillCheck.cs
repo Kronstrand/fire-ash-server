@@ -15,11 +15,13 @@ namespace fire_ash_server.Moves
         private Func<Soul, Task<string>?> successFunc;
         private Func<Soul, Task<string>?>? failFunc;
         public bool IsPersonal = true;
+        public string? BeforeRollMessage { get; init; }
 
         public SkillCheck(string? key, string description, SkillNumber skillNumber, bool isPersonal, Func<Soul, Task<string>?> successFunc, Func<Soul, Task<string>?>? failFunc) : base(GetKey(key, skillNumber.Skill), description)
         {
             Range = RangeType.RangeSingleTarget;
             SkillNumber = skillNumber;
+            IsPersonal = isPersonal;
             Repeatable = false;
             this.successFunc = successFunc;
             this.failFunc = failFunc;
@@ -68,6 +70,9 @@ namespace fire_ash_server.Moves
 
             return async () =>
             {
+                if (BeforeRollMessage != null)
+                    await soul.SendAsync($"{soul.Character.Name} {BeforeRollMessage}", IsPersonal);
+
                 Roll roll = new Roll(soul.Character.GetModifer(SkillNumber.Skill), RollType.SkillCheck, soul.Character);
 
                 bool sucess = roll.GetSum() >= SkillNumber.number;
@@ -77,9 +82,9 @@ namespace fire_ash_server.Moves
 
         private async Task MessageHandler(bool success, Soul soul, Roll roll)
         {
-            string check = Key == MoveKey.f.ToString()
-                ? $" to flee ({SkillNumber.Skill} vs DC {SkillNumber.number})"
-                : "";
+            string check = Key == MoveKey.f.ToString() ? " to flee" : "";
+            if (IsMovement)
+                check += $" ({SkillNumber.Skill} vs DC {SkillNumber.number})";
             string rollMessage = $"{soul.Character.Name} rolls {roll}{check} and {(success ? "succeeds" : "fails")}.";
 
             await soul.SendAsync(rollMessage, IsPersonal);

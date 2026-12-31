@@ -21,6 +21,7 @@ namespace fire_ash_server.World
             Registry.Add(DialogueKey.Vey, VeyDialogue.Greeting);
             Registry.Add(DialogueKey.Orren, OrrenDialogue.Greeting);
             Registry.Add(DialogueKey.Wick, WickDialogue.Greeting);
+            Registry.Add(DialogueKey.Fen, FenDialogue.Greeting);
         }
     }
 }

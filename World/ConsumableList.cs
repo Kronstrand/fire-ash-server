@@ -33,7 +33,10 @@ namespace fire_ash_server.World
             ConsumableEffects.TryAdd(ConsumableKey.EatFood, EatFood());
             ConsumableEffects.TryAdd(ConsumableKey.ResurrectSoul, ResurrectSoul());
             ConsumableEffects.TryAdd(ConsumableKey.RechargeResurrectionStone, RechargeResurrectionStone());
-            ConsumableEffects.TryAdd(ConsumableKey.BookOfTwoWeapons, ReadBookOfTwoWeapons());
+            ConsumableEffects.TryAdd(ConsumableKey.BookOfTwoWeapons, ReadFeatBook(FeatKey.DualWield, "dual-wielding"));
+            ConsumableEffects.TryAdd(ConsumableKey.BookOfStealth, ReadFeatBook(FeatKey.Stealth, "stealth"));
+            ConsumableEffects.TryAdd(ConsumableKey.BookOfPickpocketing,
+                ReadFeatBook(FeatKey.PickPocket, "pickpocketing", FeatKey.Stealth));
             ConsumableEffects.TryAdd(ConsumableKey.ThrowBoneDust, ThrowAtGroup);
             ConsumableEffects.TryAdd(ConsumableKey.ThrowStiffGraveRat, ThrowAtGroup);
             ConsumableEffects.TryAdd(ConsumableKey.EatRatPie, (soul, item) =>
@@ -343,23 +346,25 @@ namespace fire_ash_server.World
 
             return unloadedTrap;
         }
-        public static Func<Soul, Item, Task> ReadBookOfTwoWeapons()
+
+        private static Func<Soul, Item, Task> ReadFeatBook(FeatKey feat, string skill, FeatKey? prerequisite = null)
         {
             return (soul, consumedItem) =>
             {
                 ((Consumable)consumedItem).WasNotConsumed = true;
 
-                if (soul.Character.HasFeat(FeatKey.DualWield))
+                if (soul.Character.HasFeat(feat))
                 {
-                    _ = soul.SendAsync(
-                    "This book has nothing to teach you.");
+                    _ = soul.SendAsync("This book has nothing to teach you.");
+                }
+                else if (prerequisite is FeatKey required && !soul.Character.HasFeat(required))
+                {
+                    _ = soul.SendAsync($"You need to learn {Description(required)} before you can follow the lessons in this book.");
                 }
                 else
                 {
-                    _ = soul.SendAsync(
-                        "* As you read through the book, you acquire the feat of dual-wielding. *");
-
-                    soul.Character.AddFeat(FeatKey.DualWield);
+                    soul.Character.AddFeat(feat);
+                    _ = soul.SendAsync($"* As you read through the book, you acquire the feat of {skill}. *");
                 }
 
                 return Task.CompletedTask;
@@ -523,6 +528,21 @@ namespace fire_ash_server.World
 
             return resurrectionStone;
         }
+
+        public static Consumable BookOfStealth() => new Consumable(
+            "Book of Stealth",
+            "A slim manual on the art of moving unseen. The inside cover is stamped 'PROPERTY OF THE PENNY COURT'. " +
+            "Someone has written beneath it, 'If you got this far without waking the librarian, skip the first chapter.'",
+            ConsumableKey.BookOfStealth, 130)
+        { UsableInCombat = false };
+
+        public static Consumable BookOfPickpocketing() => new Consumable(
+            "Book of Pickpocketing",
+            "A Penny Court training manual with a little leather purse sewn into the back cover. " +
+            "The first exercise is to slip a coin into the purse without ringing the tiny brass bell inside. " +
+            "Someone has stolen the bell.\nRequires Stealth.",
+            ConsumableKey.BookOfPickpocketing, 130)
+        { UsableInCombat = false };
 
         public static Item BookOfTwoWeapons()
         {

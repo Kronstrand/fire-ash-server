@@ -1,4 +1,5 @@
 using fire_ash_server.Enums;
+using fire_ash_server.Moves;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
 
@@ -18,6 +19,34 @@ namespace fire_ash_server.World.Goldfield.Cave
                 "A shallow groove runs along the inner edge where the bell rope has rubbed against the stone.",
                 "windingStaircase.landing");
             stairs.AddItem(landing);
+
+            Item rope = new Item("Bell Rope", "Within reach of the landing",
+                "The hemp is worn smooth where it rubs against the stone. The rope runs straight up to the bell in the loft.",
+                "windingStaircase.rope");
+            rope.AddMove(new SkillCheck(MoveKey.climb.ToString(), "Climb the bell rope to the Bell Loft.",
+                new SkillNumber(Skill.Athletics, 7), false,
+                soul =>
+                {
+                    Room loft = Program.WorldSoul.GetRoom(RoomKey.BellLoft);
+                    soul.Character.GoToRoom(loft, broadcast: true, onArrival: () =>
+                        loft.BroadcastToSoulsInRoom($"{soul.Character.Name} pulls up over the edge of the stairwell."));
+                    return Task.FromResult("");
+                },
+                soul =>
+                {
+                    Character player = soul.Character;
+                    player.BroadcastToSoulsInRoom($"{player.Name} slips off the rope and falls back onto the landing.");
+                    player.TakeDamage(new Damage(new Roll(new Die(1, 4), 0, RollType.Damage, null), DamageType.Bludgeoning), "the fall");
+                    return Task.FromResult("");
+                })
+            {
+                BeforeRollMessage = "starts climbing the bell rope.",
+                Range = RangeType.CloseSingleTarget,
+                IsMovement = true,
+                AllowedInCombat = false,
+                Repeatable = true
+            });
+            stairs.AddItem(rope);
 
             Item window = new Item("Narrow Window", "In the wall beside the landing",
                 "Far below, the river runs past the roof of the waterworks. " +

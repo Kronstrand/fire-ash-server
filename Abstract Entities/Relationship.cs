@@ -11,6 +11,7 @@ namespace fire_ash_server
 {
     internal class Relationship
     {
+        public const int GoodStanding = 11;
         public Faction Faction1;
         public Faction Faction2;
         public int Value;
@@ -33,13 +34,9 @@ namespace fire_ash_server
         public RelationshipStatus GetStatus()
         {
 
-            // under 0 = bad
-            // fra 0 til 10 = neutral
-            // over 10 = good
-
             if (Value < 0)
                 return RelationshipStatus.bad;
-            if (Value >= 0 && Value <= 10)
+            if (Value < GoodStanding)
                 return RelationshipStatus.neutral;
 
             return RelationshipStatus.good;

@@ -51,29 +51,6 @@ namespace fire_ash_server.World.Goldfield.Cave
                 vey.AddToInventory(new Coins(12, 0));
                 vey.GoToRoom(den);
                 vey.SetPost(chair);
-
-                var fen = new Character(Names.Fen,
-                    "A woman in a sealskin apron has a dozen little pockets sewn into each sleeve. " +
-                    "A brass badge on her apron reads 'Trade by favour of the Penny Court'.",
-                    Kindred.Human, CreatureType.Humanoid, 10, 14, 12, 12, 13, 12,
-                    "Fen lies in a scatter of brass buttons.")
-                {
-                    UniqueName = true, Gender = Gender.Female, Title = "Court Fence", HP = 15,
-                    IsTrader = true, MinimumTradeReputation = 4, TradeModifier = 0.15
-                };
-                fen.SetFaction(FactionKey.PennyCourt);
-                fen.AddFeat(FeatKey.MeleeAttack);
-                fen.AddEquippedItem(InventorySlot.MainHand, WeaponList.StoneKnife());
-                fen.AddToInventory(new Coins(15, 0));
-                fen.AddToInventory(WeaponList.TribalShortBow());
-                fen.AddToInventory(new Armor("Penny Court Doublet",
-                    "Overlapping strips of boiled leather line a dark wool doublet. A little pocket inside the collar " +
-                    "is just big enough for a coin. Someone has already checked.", ac: 13, value: 25));
-                fen.AddToInventory(ConsumableList.BearTrap());
-                fen.AddToInventory(ConsumableList.BoneDust());
-                fen.AddToInventory(ConsumableList.HealthPotion());
-                fen.GoToRoom(den);
-                fen.MoveToGroup(bowls);
             }
 
             return den;
@@ -156,7 +133,9 @@ namespace fire_ash_server.World.Goldfield.Cave
                 : "Sometimes, just before danger strikes, you hear a distant bell.") +
                 "\nPermanent feat gained: " + Feats.DescribeSkills(feat));
             recipient.ModifyPersonalRelationshipAndBroadcast(player, 3);
-            player.ModifyRelationshipTo(recipient, 1);
+            Relationship court = player.GetRelationShipTo(recipient);
+            player.ModifyRelationshipTo(recipient, court.GetStatus() == RelationshipStatus.neutral
+                ? Relationship.GoodStanding - court.Value : 1);
 
             Faction drowned = Faction.Get(FactionKey.Drowned);
             Relationship? standing = Relationship.Get(player.Faction, drowned);

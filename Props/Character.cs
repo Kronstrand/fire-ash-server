@@ -1185,12 +1185,13 @@ namespace fire_ash_server.Props
             ItemPopulation.Destroy(item);
         }
 
-        public void GoToRoom(Room room, bool broadcast)
+        public void GoToRoom(Room room, bool broadcast, Action? onArrival = null, Room? via = null)
         {
             Console.WriteLine($"{Name} changes room: {CurrentRoom.Name} -> {room.Name}");
             InCombat = room.InCombat;
 
-            LastRoom = CurrentRoom;
+            Room departure = CurrentRoom;
+            LastRoom = via ?? departure;
             RemoveFromCurrentRoom();
             CurrentRoom = room;
             CurrentRoom.Characters.Add(this);
@@ -1204,15 +1205,17 @@ namespace fire_ash_server.Props
 
             if (broadcast)
             {
-                LastRoom.BroadcastToSoulsInRoom($"{Name} left, heading in the direction of {room.Name}.", this);
+                departure.BroadcastToSoulsInRoom($"{Name} left, heading in the direction of {room.Name}.", this);
                 if (LastRoom.RoomKey == Description(RoomKey.Void))
                     room.BroadcastToSoulsInRoom($"{Name} enters The {room.Name}.", this);
                 else
                     room.BroadcastToSoulsInRoom($"{Name} enters The {room.Name} from The {LastRoom.Name}.", this);
             }
 
-            if (LastRoom != null && LastRoom.InCombat)
-                LastRoom.FlagCombatMightBeResolved();
+            if (departure.InCombat)
+                departure.FlagCombatMightBeResolved();
+
+            onArrival?.Invoke();
 
             if (broadcast)
                 _ = Soul.SendAsync(room.GetDescription(this, true));

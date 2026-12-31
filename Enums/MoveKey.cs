@@ -39,5 +39,7 @@ namespace fire_ash_server.Enums
         rd, //read
         uq, //unequip
         offer,
+        slide,
+        climb,
     }
 }
