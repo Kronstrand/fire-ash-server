@@ -34,7 +34,7 @@ namespace fire_ash_server.World.Goldfield.Cave
                 orren.AddEquippedItem(InventorySlot.MainHand, WeaponList.RustedSword());
                 orren.AddToInventory(NellsKnife());
                 orren.GoToRoom(loft);
-                orren.MoveToGroup(bell);
+                orren.SetPost(bell);
             }
 
             return loft;

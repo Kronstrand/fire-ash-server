@@ -14,6 +14,7 @@ namespace fire_ash_server.Enums
         KettleRunner,
         KettleGuard,
         Innkeeper,
-        GraveRat
+        GraveRat,
+        ReturnToPost
     }
 }

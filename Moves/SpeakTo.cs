@@ -18,7 +18,7 @@ namespace fire_ash_server.Moves
 
             Action = async () =>
             {
-                if (targetCharacter.SpeakingTo != null || soul.Character.SpeakingTo != null)
+                if (!targetCharacter.CanSpeakHere() || targetCharacter.SpeakingTo != null || soul.Character.SpeakingTo != null)
                     return;
 
                 if (targetCharacter.GetDialogueKey() is DialogueKey key && Dialogues.Registry.TryGetValue(key, out var factory))

@@ -135,6 +135,8 @@ namespace fire_ash_server.Props
         [JsonIgnore]    public Action<Soul, Character>? OnAfterSpeakTo;
 
         [JsonInclude]   public BehaviorKey BehaviorKey = BehaviorKey.None;
+        [JsonInclude]   public string? PostRoomKey;
+        [JsonInclude]   public string? PostPropId;
         [JsonInclude]   public string? LeaderId;
         [JsonInclude]   private Faction? OriginalFaction;
         [JsonInclude]   public Stack<Goal> Goals = new Stack<Goal>();
@@ -345,6 +347,21 @@ namespace fire_ash_server.Props
                 if (!player.Soul.IsDaemon && player.CurrentRoom == CurrentRoom)
                     await Events.RunEvents(player.Soul, this, onAfterCombatEvents, onAfterCombatEventsToBeRemoved);
         }
+
+        public void SetPost(Prop post)
+        {
+            if (!MoveToGroup(post))
+                throw new InvalidOperationException("The post must be in the character's room.");
+
+            PostRoomKey = CurrentRoom.RoomKey;
+            PostPropId = post.Id;
+            BehaviorKey = BehaviorKey.ReturnToPost;
+            NextAmbientAction = DateTime.UtcNow;
+        }
+
+        public bool CanSpeakHere() =>
+            PostRoomKey == null || (CurrentRoom.RoomKey == PostRoomKey &&
+                GetGrouping()?.Props.Any(p => p.Id == PostPropId) == true);
 
         public void SetDialogue(DialogueKey dialogueKey)
         {

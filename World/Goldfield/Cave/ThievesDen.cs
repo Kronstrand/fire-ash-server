@@ -50,7 +50,7 @@ namespace fire_ash_server.World.Goldfield.Cave
                 vey.AddEquippedItem(InventorySlot.Body, ArmorList.GuardLeather());
                 vey.AddToInventory(new Coins(12, 0));
                 vey.GoToRoom(den);
-                vey.MoveToGroup(chair);
+                vey.SetPost(chair);
 
                 var fen = new Character(Names.Fen,
                     "A woman in a sealskin apron has a dozen little pockets sewn into each sleeve. " +

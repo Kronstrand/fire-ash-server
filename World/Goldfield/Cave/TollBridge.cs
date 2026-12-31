@@ -58,7 +58,7 @@ namespace fire_ash_server.World.Goldfield.Cave
                 wick.AddToInventory(ConsumableList.HealthPotion());
                 wick.AddToInventory(ConsumableList.BearTrap());
                 wick.GoToRoom(toll);
-                wick.MoveToGroup(booth);
+                wick.SetPost(booth);
             }
 
             return toll;

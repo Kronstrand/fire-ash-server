@@ -367,7 +367,7 @@ namespace fire_ash_server
                         {
                             if (!lookAtCharacter.Dead)
                             {
-                                if (lookAtCharacter.DialogueManager != null)
+                                if (lookAtCharacter.DialogueManager != null && lookAtCharacter.CanSpeakHere())
                                     AddPossibleMove(new SpeakTo(this, lookAtCharacter));
                                 if (lookAtCharacter.CanTradeWith(Character))
                                 {
@@ -650,7 +650,14 @@ namespace fire_ash_server
                         choice.Text,
                         async () =>
                         {
-                            dialogueManager.SetCurrentNodeBasedOnChoice(choice);                        
+                            if (dialogueManager.Initiater != Character)
+                                return;
+                            if (!dialogueManager.SpeakingCharacter.CanSpeakHere())
+                            {
+                                dialogueManager.EndSpeakWith();
+                                return;
+                            }
+                            dialogueManager.SetCurrentNodeBasedOnChoice(choice);
                             dialogueManager.SpeakCurrentNode();
                         }
                         ));

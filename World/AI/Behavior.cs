@@ -20,12 +20,32 @@ namespace fire_ash_server.World
             behaviors.TryAdd(BehaviorKey.Innkeeper, UpdateInnkeeper);
             behaviors.TryAdd(BehaviorKey.KettleRunner, UpdateKettleRunner);
             behaviors.TryAdd(BehaviorKey.KettleGuard, UpdateKettleGuard);
+            behaviors.TryAdd(BehaviorKey.ReturnToPost, UpdateReturnToPost);
             goalActionsByBehaviorKey.TryAdd(BehaviorKey.KettleRunner, new Dictionary<Goal, GoalAction>
             {
                 [Goal.GatherGoldberries] = new GoalAction(GatherGoldberries, Goal.DeliverGoldberries, null, false),
                 [Goal.DeliverGoldberries] = new GoalAction(DeliverGoldberries, null, null, false)
             });
             InitWolfCafeGoalAction();
+        }
+
+        private static void UpdateReturnToPost(Character npc)
+        {
+            if (npc.Dead || npc.InCombat || npc.PostRoomKey == null ||
+                DateTime.UtcNow < npc.NextAmbientAction || npc.CanSpeakHere())
+                return;
+
+            if (npc.SpeakingTo != null)
+                npc.DialogueManager?.EndSpeakWith();
+            if (npc.TradingWith != null || npc.HasCondition(Condition.Stunned) || npc.HasCondition(Condition.Rooted))
+                return;
+
+            npc.NextAmbientAction = DateTime.UtcNow.AddSeconds(2);
+            Room home = Program.WorldSoul.GetRoom(npc.PostRoomKey);
+            if (npc.CurrentRoom != home)
+                npc.AI_TravelTo(home);
+            else if (home.GetPropsInRoom().FirstOrDefault(p => p.Id == npc.PostPropId) is Prop post)
+                _ = new MoveTo(npc.Soul, post).Execute(npc.Soul);
         }
 
         private static void UpdateKettleGuard(Character guard)
