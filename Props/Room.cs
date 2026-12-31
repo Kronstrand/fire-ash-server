@@ -503,6 +503,7 @@ namespace fire_ash_server.Props
         {
             bool combatStarted = InCombat;
             var participants = Characters.Where(c => c.InCombat).ToList();
+            RelationshipsInHostileCombat.Clear();
             InCombat = false;
 
             if (broadcast)

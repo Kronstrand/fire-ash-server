@@ -50,7 +50,7 @@ namespace fire_ash_server.World
 
         private static void UpdateKettleGuard(Character guard)
         {
-            if (guard.Dead || guard.InCombat || guard.SpeakingTo != null ||
+            if (!guard.Faction.KeyIs(FactionKey.KettleKeepers) || guard.Dead || guard.InCombat || guard.SpeakingTo != null ||
                 guard.HasCondition(Condition.Stunned) || guard.HasCondition(Condition.Rooted) ||
                 DateTime.UtcNow < guard.NextAmbientAction)
                 return;
@@ -63,7 +63,7 @@ namespace fire_ash_server.World
             Character? leader = guard.FindLeader();
             if (guard.LeaderId == null && guard.CurrentRoom == shallows)
                 leader = shallows.Characters.FirstOrDefault(c =>
-                    c.BehaviorKey == BehaviorKey.KettleRunner && !c.Dead &&
+                    c.BehaviorKey == BehaviorKey.KettleRunner && c.Faction == guard.Faction && !c.Dead &&
                     c.Goals.TryPeek(out var goal) && goal == Goal.GatherGoldberries);
 
             if (leader == null || leader.Dead || leader.CurrentRoom == steading ||
@@ -343,7 +343,7 @@ namespace fire_ash_server.World
             {
                 character.NextAmbientAction = DateTime.UtcNow.AddSeconds(2);
                 Character? leader = character.FindLeader();
-                if (leader != null && !leader.Dead)
+                if (leader != null && !leader.Dead && leader.Faction == character.Faction)
                     character.AI_Follow(leader, moveToLeader: false);
                 else
                 {

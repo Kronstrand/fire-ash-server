@@ -110,6 +110,23 @@ namespace fire_ash_server.Props
             set => onAfterSellEventsToBeRemoved = new(value);
         }
 
+        private ThreadSafeList<EventKey> onAfterAttackEvents = new();
+        private ThreadSafeList<EventKey> onAfterAttackEventsToBeRemoved = new();
+
+        [JsonInclude, JsonPropertyName("OnAfterAttackEvents")]
+        public List<EventKey> OnAfterAttackEventsSerializable
+        {
+            get => onAfterAttackEvents.ToList();
+            set => onAfterAttackEvents = new(value);
+        }
+
+        [JsonInclude, JsonPropertyName("OnAfterAttackEventsToBeRemoved")]
+        public List<EventKey> OnAfterAttackEventsToBeRemovedSerializable
+        {
+            get => onAfterAttackEventsToBeRemoved.ToList();
+            set => onAfterAttackEventsToBeRemoved = new(value);
+        }
+
         private ThreadSafeList<EventKey> onAfterCombatEvents = new();
         private ThreadSafeList<EventKey> onAfterCombatEventsToBeRemoved = new();
 
@@ -139,6 +156,7 @@ namespace fire_ash_server.Props
         [JsonInclude]   public string? PostPropId;
         [JsonInclude]   public string? LeaderId;
         [JsonInclude]   private Faction? OriginalFaction;
+        [JsonIgnore]    public Faction HomeFaction => OriginalFaction ?? Faction;
         [JsonInclude]   public Stack<Goal> Goals = new Stack<Goal>();
         [JsonInclude]   public DateTime LastAte { get; set; } = DateTime.UtcNow;
         [JsonInclude]   public DateTime LastAmbientAction { get; set; } = DateTime.UtcNow;
@@ -176,8 +194,6 @@ namespace fire_ash_server.Props
 
             HP = 8 + GetModifer(Ability.Constitution);
             UniqueName = true;
-
-            //Faction = NewPlayerFaction(name);
 
             DeathDescription = "";
 
@@ -244,24 +260,24 @@ namespace fire_ash_server.Props
             return $"{Name} the {Title}";
         }
 
-        public static Faction NewPlayerFaction(string name)
+        public static Faction NewPersonalFaction(string name)
         {
-            Faction newPlayerFaction = new Faction(name);
+            Faction personal = new Faction(name);
             Faction playerFactionTemplate = Program.WorldSoul.GetFaction(FactionKey.Players);
 
             var relationships1 = Program.WorldSoul.Relationships.Where(r => r.Faction1 == playerFactionTemplate).ToList();
             foreach (Relationship rel in relationships1)
             {
-                Relationship.CreateNew(newPlayerFaction, rel.Faction2, rel.Value);
+                Relationship.CreateNew(personal, rel.Faction2, rel.Value);
             }
 
             var relationships2 = Program.WorldSoul.Relationships.Where(r => r.Faction2 == playerFactionTemplate).ToList();
             foreach (Relationship rel in relationships2)
             {
-                Relationship.CreateNew(rel.Faction1, newPlayerFaction, rel.Value);
+                Relationship.CreateNew(rel.Faction1, personal, rel.Value);
             }
 
-            return newPlayerFaction;
+            return personal;
         }
 
         public void ChangeConstitutionAndUpdateHp(int addCon)
@@ -331,6 +347,29 @@ namespace fire_ash_server.Props
             return Events.RunEvents(seller, item, onAfterSellEvents, onAfterSellEventsToBeRemoved);
         }
 
+        public void AddOnAfterAttackEvent(EventKey key, bool runOnce)
+        {
+            onAfterAttackEvents.Add(key);
+            if (runOnce)
+                onAfterAttackEventsToBeRemoved.Add(key);
+        }
+
+        public void RunOnAfterAttackEvents(Character aggressor, Character victim)
+        {
+            if (onAfterAttackEvents.Count == 0)
+                return;
+
+            foreach (EventKey key in onAfterAttackEvents)
+            {
+                if (Events.afterAttackEvents.TryGetValue(key, out var react) && react(this, aggressor, victim)
+                    && onAfterAttackEventsToBeRemoved.Contains(key))
+                {
+                    onAfterAttackEvents.Remove(key);
+                    onAfterAttackEventsToBeRemoved.Remove(key);
+                }
+            }
+        }
+
         public void AddOnAfterCombatEvent(EventKey key, bool runOnce)
         {
             onAfterCombatEvents.Add(key);
@@ -375,16 +414,6 @@ namespace fire_ash_server.Props
 
         public void SetDialogueManager()
         {
-            // Restore missing events for bards from older saves.
-            if (BehaviorKey == BehaviorKey.InnBard && !onAfterCombatEvents.Contains(EventKey.FelendrikAfterCombat))
-                AddOnAfterCombatEvent(EventKey.FelendrikAfterCombat, false);
-
-            if (BehaviorKey == BehaviorKey.InnBard && !HasOnAfterMoveToEvent(EventKey.TriggerIntroduction))
-            {
-                dialogueKey ??= DialogueKey.InnBard;
-                AddOnAfterMoveToEvent(EventKey.TriggerIntroduction, false);
-            }
-
             if (dialogueKey == null)
                 return;
             
@@ -590,7 +619,10 @@ namespace fire_ash_server.Props
 
         public void SetFaction(FactionKey faction)
         {
-            Faction = Program.WorldSoul.GetFaction(faction);
+            Faction next = Faction.Get(faction);
+            if (!NPC && Faction != next)
+                OriginalFaction ??= Faction;
+            Faction = next;
         }
 
         public void AddCreatureType(CreatureType creatureType)
@@ -652,14 +684,11 @@ namespace fire_ash_server.Props
 
         public void ModifyRelationshipTo(Character? character, int modifier)
         {
-            if (character == null || modifier == 0 || !IsInfluencer || !character.IsInfluencer)
+            if (character == null || Faction == character.Faction || modifier == 0 || !IsInfluencer || !character.IsInfluencer)
                 return;
 
             Relationship rel = GetRelationShipTo(character);
             rel.Value += modifier;
-
-            if (Faction == character.Faction)
-                return;
 
             string change = modifier > 0 ? "improves" : "worsens";
             if (modifier is > 5 or < -5)
@@ -1434,9 +1463,6 @@ namespace fire_ash_server.Props
 
         public void EnableCombat(ToxicRelationship toxicRel)
         {
-            if (InCombat && toxicRel.ToxicCharacter.InCombat)
-                return;
-
             Character aggressor = this;
             Character victim = toxicRel.ToxicCharacter;
             if (toxicRel.ToxicCharacterIsInitiator)
@@ -1445,49 +1471,41 @@ namespace fire_ash_server.Props
                 victim = this;
             }
 
-            RelationshipStatus relStatus = aggressor.GetRelationshipStatus(victim);
-            // Judge the opening attack before it changes the factions' standing.
-            if (toxicRel.IsAttack && !aggressor.Soul.IsDaemon && !aggressor.InCombat)
+            bool betrayal = aggressor.Faction == victim.Faction;
+            if (betrayal && (!toxicRel.IsAttack || aggressor == victim))
+                return;
+
+            // The attack has resolved. Witnesses see the affiliations and standing before betrayal.
+            if (toxicRel.IsAttack)
+                foreach (Character witness in CurrentRoom.Characters)
+                    if (!witness.Dead)
+                        witness.RunOnAfterAttackEvents(aggressor, victim);
+
+            if (!betrayal && InCombat && toxicRel.ToxicCharacter.InCombat)
+                return;
+
+            if (betrayal)
             {
-                foreach (Character bard in CurrentRoom.Characters.Where(c => !c.Dead &&
-                    c.BehaviorKey == BehaviorKey.InnBard && c.LeaderId == aggressor.Id))
-                {
-                    int penalty = bard.AttackDisapproval(victim, relStatus);
-                    bard.ModifyPersonalRelationshipAndBroadcast(aggressor, -penalty);
-                }
+                Character expelled = victim.LeaderId == aggressor.Id ? victim : aggressor;
+                Faction former = expelled.Faction;
+                expelled.LeaveParty();
+                if (expelled.Faction == former)
+                    expelled.Faction = NewPersonalFaction(expelled.Name);
+
+                string fate = expelled.Faction.Name == expelled.Name
+                    ? $"is expelled from {former.Name}"
+                    : $"returns to {expelled.Faction.Name}";
+                CurrentRoom.BroadcastToSoulsInRoom(
+                    $"{aggressor.Name} betrays {victim.Name}! {expelled.Name} {fate}.");
             }
 
+            RelationshipStatus relStatus = aggressor.GetRelationshipStatus(victim);
             if (relStatus == RelationshipStatus.good)
                 aggressor.ModifyRelationshipTo(victim, -10);
             else if (relStatus == RelationshipStatus.neutral)
                 aggressor.ModifyRelationshipTo(victim, -5);
 
             CurrentRoom.EnableOrUpdateCombat(this, toxicRel.ToxicCharacter);
-        }
-
-        private int AttackDisapproval(Character victim, RelationshipStatus standing)
-        {
-            int aggression = standing switch
-            {
-                RelationshipStatus.good => 2,
-                RelationshipStatus.bad => 0,
-                _ => 1
-            };
-            Faction home = OriginalFaction ?? Faction;
-            int loyalty = home == victim.Faction ? 2 : Relationship.Get(home, victim.Faction)?.GetStatus() switch
-            {
-                RelationshipStatus.good => 1,
-                RelationshipStatus.bad => -1,
-                _ => 0
-            };
-            int personal = GetPersonalRelationship(victim) switch
-            {
-                >= 5 => 2,
-                >= 1 => 1,
-                < 0 => -1,
-                _ => 0
-            };
-            return Math.Max(0, aggression + loyalty + personal);
         }
 
         public bool IsHostileTowards(Character character)

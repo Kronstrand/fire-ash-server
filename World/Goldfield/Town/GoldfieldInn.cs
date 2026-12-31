@@ -89,6 +89,7 @@ namespace fire_ash_server.World.Goldfield.Town
             bardFelendrik.BehaviorKey = BehaviorKey.InnBard;
             bardFelendrik.AddOnAfterMoveToEvent(EventKey.TriggerIntroduction, false);
             bardFelendrik.AddOnAfterCombatEvent(EventKey.FelendrikAfterCombat, false);
+            bardFelendrik.AddOnAfterAttackEvent(EventKey.FelendrikAfterAttack, false);
             bardFelendrik.SetDialogue(DialogueKey.InnBard);
             bardFelendrik.HP = 10;
             bardFelendrik.AddFeat(FeatKey.MeleeAttack);

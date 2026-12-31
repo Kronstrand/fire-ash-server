@@ -23,6 +23,7 @@ namespace fire_ash_server.Enums
         GraveRatDeath,
         TakeNimsOffering,
         WickGuardsCourt,
-        ReturnFloodLedger
+        ReturnFloodLedger,
+        FelendrikAfterAttack
     }
 }

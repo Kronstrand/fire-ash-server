@@ -139,7 +139,7 @@ namespace fire_ash_server.World.Goldfield.Cave
 
             Faction drowned = Faction.Get(FactionKey.Drowned);
             Relationship? standing = Relationship.Get(player.Faction, drowned);
-            if (standing?.IsHostile() == true)
+            if (player.Faction != drowned && standing?.IsHostile() == true)
             {
                 standing.Value = 0;
                 player.CurrentRoom.BroadcastToSoulsInRoom(

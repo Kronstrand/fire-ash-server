@@ -80,6 +80,9 @@ namespace fire_ash_server
 
         public static void Set(FactionKey key1, FactionKey key2, int value)
         {
+            if (key1 == key2)
+                return;
+
             Relationship? rel = Get(key1, key2);
 
             if (rel == null)

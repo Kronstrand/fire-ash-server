@@ -276,7 +276,7 @@ namespace fire_ash_server
                     await soul.SendAsync("A name remembered.");
 
                     soul.Character.HP = 14 + soul.Character.GetModifer(Ability.Constitution);
-                    soul.Character.Faction = Character.NewPlayerFaction(soul.Character.Name);
+                    soul.Character.Faction = Character.NewPersonalFaction(soul.Character.Name);
 
                     string messageToSoul =
                         "This is your character\n" +

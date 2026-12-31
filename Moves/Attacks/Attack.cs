@@ -60,6 +60,8 @@ namespace fire_ash_server.Moves.Attacks
             if (target is Character)
             {
                 Character characterToAttack = (Character)target;
+                if (characterToAttack == soul.Character)
+                    return false;
                 if (characterToAttack.GetLightState(soul.Character) == Light.Darkness)
                     return false;
                 if (range == RangeType.CloseSingleTarget && soul.Character.IsInGroupWith(characterToAttack) != true)

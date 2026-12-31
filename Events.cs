@@ -23,6 +23,8 @@ namespace fire_ash_server
 
         public static Dictionary<string, Func<Soul, Prop, Task<bool>>> events = new Dictionary<string, Func<Soul, Prop, Task<bool>>>();
 
+        public static readonly Dictionary<EventKey, Func<Character, Character, Character, bool>> afterAttackEvents = new();
+
         public static void InitEvents()
         {
             events.Add(Description(EventKey.TriggerBearTrap), TriggerBearTrap());
@@ -40,6 +42,7 @@ namespace fire_ash_server
             });
             events.Add(Description(EventKey.TriggerIntroduction), TriggerIntroduction);
             events.Add(Description(EventKey.FelendrikAfterCombat), FelendrikAfterCombat);
+            afterAttackEvents.Add(EventKey.FelendrikAfterAttack, FelendrikAfterAttack);
             events.Add(Description(EventKey.SellGoldberryToMira), SellGoldberryToMira);
             events.Add(Description(EventKey.GraveRatDeath), GraveRatDeath);
             events.Add(Description(EventKey.TakeNimsOffering), (soul, _) =>
@@ -146,6 +149,36 @@ namespace fire_ash_server
             return Task.FromResult(true);
         }
 
+        private static bool FelendrikAfterAttack(Character bard, Character aggressor, Character victim)
+        {
+            if (bard.LeaderId != aggressor.Id || aggressor.Soul.IsDaemon || aggressor.InCombat)
+                return false;
+
+            int aggression = aggressor.GetRelationshipStatus(victim) switch
+            {
+                RelationshipStatus.good => 2,
+                RelationshipStatus.bad => 0,
+                _ => 1
+            };
+            Faction home = bard.HomeFaction;
+            int loyalty = home == victim.Faction ? 2 : Relationship.Get(home, victim.Faction)?.GetStatus() switch
+            {
+                RelationshipStatus.good => 1,
+                RelationshipStatus.bad => -1,
+                _ => 0
+            };
+            int personal = bard.GetPersonalRelationship(victim) switch
+            {
+                >= 5 => 2,
+                >= 1 => 1,
+                < 0 => -1,
+                _ => 0
+            };
+            int penalty = Math.Max(0, aggression + loyalty + personal);
+            bard.ModifyPersonalRelationshipAndBroadcast(aggressor, -penalty);
+            return true;
+        }
+
         private static Task<bool> FelendrikAfterCombat(Soul soul, Prop prop)
         {
             Character player = soul.Character;
@@ -207,7 +240,7 @@ namespace fire_ash_server
         {
             Character visitor = soul.Character;
             Character? guard = visitor.CurrentRoom.Characters.FirstOrDefault(c =>
-                c.NPC && c.BehaviorKey == BehaviorKey.KettleGuard && !c.Dead &&
+                c.NPC && c.BehaviorKey == BehaviorKey.KettleGuard && c.Faction.KeyIs(FactionKey.KettleKeepers) && !c.Dead &&
                 c.Soul.IsDaemon && c.IsInGroupWith(entrance) == true);
 
             if (guard == null || guard.Faction == visitor.Faction ||

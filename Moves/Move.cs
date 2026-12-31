@@ -184,6 +184,12 @@ namespace fire_ash_server.Moves
         }
         public async Task Execute(Soul soul, Character activeCharacter)
         {
+            if (this is Attack && Prop == soul.Character)
+            {
+                EnablesCombat = false;
+                Attack.InvalidAttack(soul);
+                return;
+            }
             if (!soul.Character.PropTargetIsValid(this))
                 return;
 

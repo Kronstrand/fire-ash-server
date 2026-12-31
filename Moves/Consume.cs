@@ -26,7 +26,7 @@ namespace fire_ash_server.Moves
             if (focus == user.Inventory || focus == item)
                 focus = user.lookAtBeforeInventory;
 
-            if (focus is not Character target || target.Dead || target.CurrentRoom != user.CurrentRoom)
+            if (focus is not Character target || target == user || target.Dead || target.CurrentRoom != user.CurrentRoom)
                 return null;
 
             return target.IsHidden() || target.GetLightState(user) == Light.Darkness ? null : target;
