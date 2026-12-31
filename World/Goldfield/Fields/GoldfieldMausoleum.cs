@@ -4,7 +4,7 @@ using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
 using Microsoft.AspNetCore.SignalR;
 
-namespace fire_ash_server.World.Goldfield
+namespace fire_ash_server.World.Goldfield.Fields
 {
     internal class GoldfieldMausoleum
     {

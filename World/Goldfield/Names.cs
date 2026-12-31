@@ -1,5 +1,11 @@
 public static class Names
 {
+    public const string Fen = "Fen";
+    public const string CopperPenny = "Copper Penny";
+    public const string WicksPenny = "Wick's Copper Penny";
+    public const string FloodLedger = "Red Flood Ledger";
+    public const string CursedWater = "Drop of Cursed Water";
+    public const string NellsKnife = "Nell's Knife";
     public const string Mira = "Mira";
     public const string Torch = "Torch";
     public const string TheTeachingsofLorath = "The Teachings of Lorath";

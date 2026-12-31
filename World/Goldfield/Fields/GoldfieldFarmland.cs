@@ -2,9 +2,11 @@ using fire_ash_server.Enums;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
 using fire_ash_server.Props.Items.Armoring;
+using fire_ash_server.World.Goldfield.Cave;
+using fire_ash_server.World.Goldfield.Forest;
 using static fire_ash_server.Helpers;
 
-namespace fire_ash_server.World.Goldfield
+namespace fire_ash_server.World.Goldfield.Fields
 {
     internal class GoldfieldFarmland
     {
@@ -75,8 +77,8 @@ namespace fire_ash_server.World.Goldfield
             Room cave = GoldfieldCave.Create(initProps, goldfieldFarmland);
 
             Exit toCave = new Exit(
-                "Near a low mound of earth, a dark opening gapes like a wound in the ground",
-                "The cave mouth is shadowed, smelling of damp stone and decay.",
+                "At the foot of a low mound",
+                "A cart track ends at the mouth of a small cave. The air smells of wet fur.",
                 cave,
                 "GoldfieldFarmlandToCave"
             );

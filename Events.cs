@@ -13,6 +13,7 @@ using fire_ash_server.Props.Items;
 using fire_ash_server.World;
 using fire_ash_server.World.BioMechWorld.Temple;
 using fire_ash_server.World.Goldfield;
+using fire_ash_server.World.Goldfield.Cave;
 using static fire_ash_server.Helpers;
 
 namespace fire_ash_server
@@ -28,10 +29,24 @@ namespace fire_ash_server
             events.Add(Description(EventKey.PickUpBookOfLorath), TriggerPickedUpFromAlterOfLorath());
             events.Add(Description(EventKey.TriggerStealFlag), TriggerStealFlag());
             events.Add(Description(EventKey.GuardEntrance), GuardEntrance);
+            events.Add(Description(EventKey.WickGuardsCourt), WickGuardsCourt);
+            events.Add(Description(EventKey.ReturnFloodLedger), async (soul, prop) =>
+            {
+                if (prop is not Item ledger || !ThievesDen.KnowsFate(soul.Character))
+                    return false;
+                ThievesDen.ReturnLedger(soul.Character, ledger);
+                await soul.SendAsync("Your fingers close on wet paper. When you open your hand, the ledger is back in the overseer's desk.");
+                return true;
+            });
             events.Add(Description(EventKey.TriggerIntroduction), TriggerIntroduction);
             events.Add(Description(EventKey.FelendrikAfterCombat), FelendrikAfterCombat);
             events.Add(Description(EventKey.SellGoldberryToMira), SellGoldberryToMira);
             events.Add(Description(EventKey.GraveRatDeath), GraveRatDeath);
+            events.Add(Description(EventKey.TakeNimsOffering), (soul, _) =>
+            {
+                UndergroundRiver.ResolveNimCheck(soul.Character, offering: false);
+                return Task.FromResult(true);
+            });
             events.Add(Description(EventKey.SealedSteelDoor), async (soul, _) =>
             {
                 await soul.SendAsync("The steel door is sealed shut.");
@@ -165,6 +180,27 @@ namespace fire_ash_server
 
             await new SpeakTo(soul, npc).Execute(soul);
             return player.HasFlag(FlagKey.CompletedIntroduction, npc.Id);
+        }
+
+        private static async Task<bool> WickGuardsCourt(Soul soul, Prop entrance)
+        {
+            Character visitor = soul.Character;
+            Character? wick = visitor.CurrentRoom.Characters.FirstOrDefault(c =>
+                c.GetDialogueKey() == DialogueKey.Wick && c.Soul.IsDaemon && !c.Dead && c.IsInGroupWith(entrance) == true);
+            if (wick == null || wick.Faction == visitor.Faction)
+                return false;
+
+            Character traveller = visitor.FindLeader() ?? visitor;
+            string? refusal = WickDialogue.Refusal(wick, traveller);
+            if (refusal == null && traveller.HasFlag(FlagKey.GrantedPassage, wick.Id))
+                return false;
+
+            if (!soul.IsDaemon)
+            {
+                await soul.SendAsync("Wick puts an arm across the passage.");
+                wick.Speak(refusal ?? "One moment. A word at the counter first, if you please.");
+            }
+            return true;
         }
 
         private static async Task<bool> GuardEntrance(Soul soul, Prop entrance)

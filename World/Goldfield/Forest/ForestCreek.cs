@@ -2,7 +2,7 @@ using fire_ash_server.Enums;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
 using fire_ash_server.World;
-using fire_ash_server.World.Goldfield;
+using fire_ash_server.World.Goldfield.Forest;
 
 internal class ForestCreekCrossing
 {

@@ -22,10 +22,24 @@ namespace fire_ash_server.Moves
             return $"Enter {room.Name}.";
         }
 
+        public static bool CanTraverseInCurrentLight(Character character, Exit exit)
+        {
+            return character.Soul.IsDaemon ||
+                exit.GetLightState(character) != Light.Darkness ||
+                (exit.GoToRoom == character.LastRoom &&
+                    character.CurrentRoom.GetLightState(character) == Light.Darkness);
+        }
+
         private Func<Task> CreateAction(Soul soul, Exit exit)
         {
             return async () =>
-            {                
+            {
+                if (!CanTraverseInCurrentLight(soul.Character, exit))
+                {
+                    await soul.SendAsync("It's too dark to see the way through.");
+                    return;
+                }
+
                 if (await exit.RunOnBeforeExitEvents(soul))
                     return;
 

@@ -12,6 +12,7 @@ namespace fire_ash_server
     {
         [JsonInclude] public string Name = "";
         [JsonInclude] public DamageType? DamageImmunity;
+        [JsonInclude] public int DexterityBonus;
         [JsonInclude] public List<RollModifier> rollModifiers = new List<RollModifier>();
         [JsonInclude] public Light LightRadiusModifer = Light.None;
         [JsonInclude] public Light LightPointerModifer = Light.None;

@@ -143,7 +143,7 @@ namespace fire_ash_server.Props.Items
                     foreach (KeyValuePair<InventorySlot, Item> kvp in character.EquippedItems)
                     {
                         if (kvp.Value == this)
-                            character.EquippedItems.TryRemove(kvp.Key, out Item? removedItem);
+                            character.RemoveEquippedItem(kvp.Key);
                     }
                 }
                 else if (HeldBy.GetType() == typeof(Room))

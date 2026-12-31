@@ -82,6 +82,10 @@ namespace fire_ash_server.Props
         [JsonInclude]   private DialogueKey? dialogueKey;
         [JsonIgnore]    public Character? TradingWith;
         [JsonInclude]   public bool IsTrader = false;
+        [JsonInclude]   public int? MinimumTradeReputation;
+
+        public bool CanTradeWith(Character customer) =>
+            IsTrader && (MinimumTradeReputation == null || GetRelationShipTo(customer).Value >= MinimumTradeReputation);
         [JsonInclude]   public double TradeModifier = 0.0;
         [JsonIgnore]    public Character? SpeakingTo;
         [JsonIgnore]    private Dictionary<Prop, ThreadSafeList<string>> UsedMovesOnProp = new Dictionary<Prop, ThreadSafeList<string>>();
@@ -523,7 +527,7 @@ namespace fire_ash_server.Props
             return true;
         }
 
-        private Coins? GetCoins()
+        internal Coins? GetCoins()
         {
             foreach(Item item in Inventory.Items)
             {
@@ -970,17 +974,23 @@ namespace fire_ash_server.Props
 
         public bool TryUnequipFromSlot(InventorySlot inventorySlot)
         {
-            EquippedItems.TryRemove(inventorySlot, out Item? removedItem);
-            if (removedItem != null)
-            {
-                Inventory.AddItem(removedItem);
+            Item? item = RemoveEquippedItem(inventorySlot);
+            if (item == null)
+                return false;
 
-                foreach (Effect effect in removedItem.EquipEffects)
-                    Effects.Remove(effect);
+            Inventory.AddItem(item);
+            return true;
+        }
 
-                return true;
-            }
-            return false;
+        public Item? RemoveEquippedItem(InventorySlot inventorySlot)
+        {
+            if (!EquippedItems.TryRemove(inventorySlot, out Item? item))
+                return null;
+
+            foreach (Effect effect in item.EquipEffects)
+                Effects.Remove(effect);
+
+            return item;
         }
 
         public void AttackWithRangedWeapon(Character characterToAttack, Weapon? weapon)
@@ -1153,7 +1163,7 @@ namespace fire_ash_server.Props
                 foreach (KeyValuePair<InventorySlot, Item> kvp in EquippedItems)
                 {
                     if (kvp.Value.Name == item.Name)
-                        EquippedItems.Remove(kvp.Key, out Item? removedItem);
+                        RemoveEquippedItem(kvp.Key);
                 }
             ItemPopulation.Destroy(item);
         }
@@ -1327,19 +1337,21 @@ namespace fire_ash_server.Props
                 "Health Points: " + HP + "\n\n" +
 
                 $"Strength: {Strength} ({GetModifer(Ability.Strength).ToString("+0;-#;+0")})" + "\n" +
-                $"Dexterity: {Dexterity} ({GetModifer(Ability.Dexterity).ToString("+0;-#;+0")})" + "\n" +
+                $"Dexterity: {EffectiveDexterity} ({GetModifer(Ability.Dexterity).ToString("+0;-#;+0")})" + "\n" +
                 $"Constitution: {Constition} ({GetModifer(Ability.Constitution).ToString("+0;-#;+0")})" + "\n" +
                 $"Intelligence: {Intelligence} ({GetModifer(Ability.Intelligence).ToString("+0;-#;+0")})" + "\n" +
                 $"Wisdom: {Wisdom} ({GetModifer(Ability.Wisdom).ToString("+0;-#;+0")})" + "\n" +
                 $"Charisma: {Charisma} ({GetModifer(Ability.Charisma).ToString("+0;-#;+0")})";
         }
 
+        private int EffectiveDexterity => Dexterity + GetAllEffectsIncludingFeatsAndBuffs().Sum(e => e.DexterityBonus);
+
         public int GetModifer(Ability ability)
         {
             switch (ability)
             {
                 case Ability.Strength: return CalculateModifer(Strength);
-                case Ability.Dexterity: return CalculateModifer(Dexterity);
+                case Ability.Dexterity: return CalculateModifer(EffectiveDexterity);
                 case Ability.Constitution: return CalculateModifer(Constition);
                 case Ability.Intelligence: return CalculateModifer(Intelligence);
                 case Ability.Wisdom: return CalculateModifer(Wisdom);
@@ -1355,6 +1367,9 @@ namespace fire_ash_server.Props
 
             Skills.TryGetValue(skill, out int modifier);
             modifier += GetModifer(ability);
+            foreach (string feat in Feats)
+                if (World.Feats.SkillModifiers.TryGetValue(feat, out var bonuses))
+                    modifier += bonuses.GetValueOrDefault(skill);
 
             return modifier;
         }

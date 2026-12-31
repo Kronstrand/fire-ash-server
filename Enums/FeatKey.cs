@@ -15,6 +15,10 @@ namespace fire_ash_server.Enums
         BiteAttack,
         PickPocket,
         DarkVision,
-        ViciousMockery
+        ViciousMockery,
+        [System.ComponentModel.Description("The Princess's Favour")]
+        PrincessesFavour,
+        [System.ComponentModel.Description("Echo of the Ninth Bell")]
+        EchoOfTheNinthBell
     }
 }

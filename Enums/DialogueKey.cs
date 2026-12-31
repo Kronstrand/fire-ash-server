@@ -16,6 +16,9 @@ namespace fire_ash_server.Enums
         InnBard,
         GoldfieldGuard,
         Innkeeper,
-        BridgeTrader
+        BridgeTrader,
+        Vey,
+        Orren,
+        Wick
     }
 }

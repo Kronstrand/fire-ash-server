@@ -57,7 +57,7 @@ namespace fire_ash_server.Moves
             {
                 if (pair.Value == item)
                 {
-                    character.EquippedItems.TryRemove(pair.Key, out _);
+                    character.RemoveEquippedItem(pair.Key);
                     return;
                 }
             }

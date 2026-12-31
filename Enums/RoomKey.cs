@@ -51,5 +51,14 @@ namespace fire_ash_server.Enums
         DeepwoodThistledown,
         GrateWall,
         MarrowMill,
+        ThievesGullet,
+        PennyToll,
+        ThievesDen,
+        BellLoft,
+        DrownedRow,
+        NinthSluice,
+        SunkenCountingHouse,
+        UndergroundRiver,
+        WindingStaircase,
     }
 }

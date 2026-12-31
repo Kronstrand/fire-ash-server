@@ -32,7 +32,12 @@ namespace fire_ash_server.Moves
                 if (targetProp.GetLightState(null) != Light.Darkness)
                     soul.Character.BroadcastToSoulsInRoom($"{soul.Character.Name} moves to {CreatePropName(targetProp)}.");
                 else
-                    soul.Character.BroadcastToSoulsInRoom($"{soul.Character.Name} moves into the darkness, {targetProp.ContextDescription}");
+                {
+                    string context = targetProp.ContextDescription is { Length: > 0 } description
+                        ? $", {ToLowerFirstChar(RemoveLastDot(description))}"
+                        : "";
+                    soul.Character.BroadcastToSoulsInRoom($"{soul.Character.Name} moves into the darkness{context}.");
+                }
 
                 if (targetProp is ItemPile pile)
                 {

@@ -50,12 +50,11 @@ namespace fire_ash_server.Moves
             PropPosition = prop.GetPropPosition();
         }
 
-        public SkillCheck CreatePossibleMove(Soul soul, Prop prop)
+        public override SkillCheck CreatePossibleMove(Soul soul, Prop prop)
         {
-            SkillCheck possibleMove = new SkillCheck(Key,CreateDescription(Description, SkillNumber.Skill), SkillNumber, IsPersonal, successFunc, failFunc);
-            possibleMove.Prop = prop;
-            PropPosition = prop.GetPropPosition();
-            possibleMove.Action = CreateAction(soul);
+            SkillCheck possibleMove = (SkillCheck)base.CreatePossibleMove(soul, prop);
+            possibleMove.Description = CreateDescription(Description, SkillNumber.Skill);
+            possibleMove.Action = possibleMove.CreateAction(soul);
             return possibleMove;
         }
 

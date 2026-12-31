@@ -23,6 +23,10 @@ namespace fire_ash_server.Enums
         [Description("Kettle Keepers")]
         KettleKeepers,
         Wolves,
-        Rats
+        Rats,
+        [Description("Penny Court")]
+        PennyCourt,
+        [Description("The Drowned")]
+        Drowned
     }
 }

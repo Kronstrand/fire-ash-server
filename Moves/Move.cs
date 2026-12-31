@@ -17,7 +17,8 @@ namespace fire_ash_server.Moves
     {
         public string Key;
         public string Description;
-        //public Action Action;
+        private readonly Func<Soul, bool>? available;
+        private readonly Func<Soul, Task>? playerAction;
         public Func<Task> Action;
         public bool Repeatable = true;
         public bool AllowedInTrade = false;
@@ -38,6 +39,24 @@ namespace fire_ash_server.Moves
             Description = description;
             Action = action;
 
+        }
+
+        public Move(string key, string description, Func<Soul, bool> available, Func<Soul, Task> action)
+            : this(key, description)
+        {
+            this.available = available;
+            playerAction = action;
+        }
+
+        public virtual Move CreatePossibleMove(Soul soul, Prop prop)
+        {
+            // The prop's move is shared. Only the player's copy should capture their soul.
+            Move move = (Move)MemberwiseClone();
+            move.Prop = prop;
+            move.PropPosition = prop.GetPropPosition();
+            if (playerAction != null)
+                move.Action = () => playerAction(soul);
+            return move;
         }
         public Move(string key, string description, Prop prop, Func<Task> action)
         {
@@ -156,7 +175,7 @@ namespace fire_ash_server.Moves
 
         public virtual bool IsValid(Soul soul)
         {
-            return true;
+            return available?.Invoke(soul) ?? true;
         }
 
         public async Task Execute(Soul soul)

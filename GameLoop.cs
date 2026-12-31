@@ -148,9 +148,10 @@ namespace fire_ash_server
                     soul.Character.AddFeat(FeatKey.MeleeAttack);
                     //soul.Character.AddFeat(FeatKey.DualWield);
                     soul.Character.AddFeat(FeatKey.RangedAttack);
-                    //soul.Character.AddToInventory(new Coins(10, 0)); // For playtesting
+                    soul.Character.AddToInventory(new Coins(10, 10)); // For playtesting
                     //soul.Character.AddToInventory(ConsumableList.BoneDust()); // For playtesting
-                    //soul.Character.AddToInventory(WeaponList.ShortSword()); // For playtesting
+                    soul.Character.AddEquippedItem(InventorySlot.MainHand, WeaponList.ShortSword()); // For playtesting
+                    soul.Character.AddEquippedItem(InventorySlot.OffHand, WeaponList.Torch()); // For playtesting
 
                     /*soul.Character.AddFeat(FeatKey.Stealth);
                     soul.Character.AddToInventory(ConsumableList.ARC2000());
@@ -196,7 +197,7 @@ namespace fire_ash_server
                     //string locations = $"1) Goldfield" + "\n2) The Rot-Blight Steading";
                     //await soul.SendPossibleMovesAsync(locations);
 
-                    RoomKey startingRoom = RoomKey.GoldfieldSquare;
+                    RoomKey startingRoom = RoomKey.BellLoft; // The Bell Loft, for playtesting
                     soul.Character.Kindred = Kindred.Human;
                     /*
                     while (true)
@@ -274,7 +275,7 @@ namespace fire_ash_server
 
                     await soul.SendAsync("A name remembered.");
 
-                    soul.Character.HP = 8 + soul.Character.GetModifer(Ability.Constitution);
+                    soul.Character.HP = 14 + soul.Character.GetModifer(Ability.Constitution);
                     soul.Character.Faction = Character.NewPlayerFaction(soul.Character.Name);
 
                     string messageToSoul =
@@ -341,10 +342,18 @@ namespace fire_ash_server
             string fileNameItemLimits = Path.Combine(Program.SaveFolder, "ItemLimits.json");
             if (File.Exists(fileNameItemLimits))
             {
-                string loadedExitsSatesJson = File.ReadAllText(fileNameItemLimits);
-                Dictionary<string, (int Current, int Maximum)>? itemLimits = JsonSerializer.Deserialize<Dictionary<string, (int Current, int Maximum)>>(loadedExitsSatesJson, options);
+                string json = File.ReadAllText(fileNameItemLimits);
+                var itemLimits = JsonSerializer.Deserialize<Dictionary<string, (int Current, int Maximum)>>(
+                    json, new JsonSerializerOptions(options) { IncludeFields = true });
                 if (itemLimits != null)
-                    ItemPopulation.Limits = itemLimits;
+                {
+                    foreach (var (name, saved) in itemLimits)
+                    {
+                        // Older saves can contain empty tuples or omit newly limited items.
+                        if (saved.Maximum > 0 && ItemPopulation.Limits.TryGetValue(name, out var limit))
+                            ItemPopulation.Limits[name] = (saved.Current, limit.Maximum);
+                    }
+                }
             }
 
             foreach (Room room in Program.WorldSoul.Rooms.Values)

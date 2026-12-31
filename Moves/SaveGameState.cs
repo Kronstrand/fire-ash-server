@@ -100,7 +100,8 @@ namespace fire_ash_server.Moves
                 );
             }
 
-            string json = JsonSerializer.Serialize(ItemPopulation.Limits, options);
+            // ValueTuple stores the population counts and limits in fields.
+            string json = JsonSerializer.Serialize(ItemPopulation.Limits, new JsonSerializerOptions(options) { IncludeFields = true });
             File.WriteAllText(
                     Path.Combine(Program.SaveFolder, $"ItemLimits.json"),
                     json

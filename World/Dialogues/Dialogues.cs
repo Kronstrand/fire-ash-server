@@ -18,6 +18,9 @@ namespace fire_ash_server.World
             Registry.Add(DialogueKey.GoldfieldGuard, GarrickDialogue.Greeting);
             Registry.Add(DialogueKey.Innkeeper, MiraDialogue.Greeting);
             Registry.Add(DialogueKey.BridgeTrader, PellDialogue.Greeting);
+            Registry.Add(DialogueKey.Vey, VeyDialogue.Greeting);
+            Registry.Add(DialogueKey.Orren, OrrenDialogue.Greeting);
+            Registry.Add(DialogueKey.Wick, WickDialogue.Greeting);
         }
     }
 }

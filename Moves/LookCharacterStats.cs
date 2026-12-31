@@ -24,16 +24,23 @@ namespace fire_ash_server.Moves
                 string output =
                         soul.Character.StatsToString() + "\n\n";
 
+                foreach (string feat in soul.Character.Feats.Where(World.Feats.SkillModifiers.ContainsKey))
+                    output += World.Feats.DescribeSkills(feat) + "\n\n";
+
                 if (soul.Character.BuffDebuffs.Any())
                 {
                     foreach (BuffDebuff buffDebuff in soul.Character.BuffDebuffs)
                     {
+                        string name = buffDebuff.Name;
+                        if (!string.IsNullOrEmpty(name))
+                            name = char.ToUpperInvariant(name[0]) + name[1..];
+
                         if (soul.Character.InCombat)
-                            output += $"{buffDebuff.Name} - turns left: {buffDebuff.Turns}.";
+                            output += $"{name} - turns left: {buffDebuff.Turns}.";
                         else
                         {
                             int elapsed = (int)(DateTime.UtcNow - Program.WorldTick.LastTurn).TotalSeconds;
-                            output += $"{buffDebuff.Name} - time left: {FormatTimeLeft(buffDebuff.Turns * Program.SecondsPerTurn - elapsed)}.";
+                            output += $"{name} - time left: {FormatTimeLeft(buffDebuff.Turns * Program.SecondsPerTurn - elapsed)}.";
                         }
 
 

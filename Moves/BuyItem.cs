@@ -18,7 +18,7 @@ namespace fire_ash_server.Moves
 
             Action = () =>
             {
-                if (player.TradingWith != vendor || item.HeldByCharacter() != vendor)
+                if (player.TradingWith != vendor || !vendor.CanTradeWith(player) || item.HeldByCharacter() != vendor)
                     return soul.SendAsync("That trade is no longer available.");
 
                 if (!player.TryBuyItem(vendor, item, price))

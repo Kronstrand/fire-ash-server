@@ -124,18 +124,18 @@ namespace fire_ash_server.World
                 offer.AddChoice("I'll be travelling alone for now.", new DialogueNode("Safe travels, then. Mind you remember the good bits."));
             }
 
-            DialogueNode travelling = new DialogueNode("I was enjoying the quiet. What is it?");
-            travelling.AddChoice("How's the song coming along?", new DialogueNode(
-                "I've got the last line. I always get the last line."));
-            travelling.AddChoice("I'll let you think.", new DialogueNode("Much obliged."));
-            travelling.AddChoice("We should part ways here.", Leaves(
-                "I'll head back to the Golden Hearth Inn. Come by sometime. You might hear yourself in a verse."));
+            var (travelling, laterTravelling) = Travelling();
             DialogueNode entry = new DialogueNode("");
             entry.OnBeforeEvent = dm =>
             {
                 if (dm.SpeakingCharacter.LeaderId != null)
-                    dm.CurrentNode = dm.SpeakingCharacter.LeaderId == dm.Initiater!.Id
-                        ? travelling : new DialogueNode("I've promised someone my company. Poor soul.");
+                {
+                    if (dm.SpeakingCharacter.LeaderId != dm.Initiater!.Id)
+                        dm.CurrentNode = new DialogueNode("I've promised someone my company. Poor soul.");
+                    else
+                        dm.CurrentNode = dm.Initiater.HasFlag(FlagKey.HelpedFelendrikWithSong, dm.SpeakingCharacter.Id)
+                            ? laterTravelling : travelling;
+                }
                 else if (dm.SpeakingCharacter.GetPersonalRelationship(dm.Initiater!) <= ConfrontationThreshold)
                     dm.CurrentNode = refusal;
                 else if (dm.Initiater!.HasFlag(FlagKey.Recruited, dm.SpeakingCharacter.Id))
@@ -153,6 +153,58 @@ namespace fire_ash_server.World
                 }
             };
             return entry;
+        }
+
+        private static (DialogueNode First, DialogueNode Later) Travelling()
+        {
+            DialogueNode greeting = new DialogueNode("Have you got a moment? I've written a perfectly good line and I can't stand it.");
+            DialogueNode laterGreeting = new DialogueNode("Oh, hello. I was trying to remember where I put that rhyme for 'debt'.");
+
+            var verse = new DialogueNode(
+                "A woman at the inn used to buy two drinks every evening. She'd sit with both until closing. " +
+                "I've written that she raised the second glass to a man lost at sea. It rhymes. The trouble is she never touched it.");
+            verse.AddChoice("Leave the glass on the table.", SongAdvice(
+                "Then I have to leave the last line empty. I suppose that's what she did, every night.", 1));
+            verse.AddChoice("Keep the toast. Give the room something to sing.", SongAdvice(
+                "That's what I thought. It's a good line. I wish I'd asked her who the drink was for.", 0));
+            verse.AddChoice("You don't have to turn her into a song.", SongAdvice(
+                "No. I could just buy her a drink next time. Though I've a terrible feeling she'd ask for two.", 0));
+            greeting.AddChoice("Let's hear the line.", verse);
+            laterGreeting.AddChoice("Found anything worth singing about?", new DialogueNode(
+                "Plenty. I used to finish a verse before I knew what it was about. " +
+                "Lately I've been trying to leave a little room at the end."));
+
+            var whistle = new DialogueNode(
+                "She used to answer it from the next room at an inn. I'd lose sight of her for ten seconds and there it was. " +
+                "Once the landlord heard and whistled back. She made him do it again until he got the note right.");
+            whistle.AddChoice("Would you like me to learn it?", new DialogueNode(
+                "Two notes means it's me. If you hear them, whistle once. Doesn't matter what note you use."));
+            whistle.AddChoice("Do you still listen for her?", new DialogueNode(
+                "Sometimes I think I hear her before I've even whistled. Usually it's a bird. Once it was a kettle."));
+
+            foreach (var opening in new[] { greeting, laterGreeting })
+            {
+                opening.AddChoice(new DialogueChoice("Did she ever answer your whistle outside of a fight?", _ => whistle,
+                    dm => dm.Initiater!.HasFlag(FlagKey.HeardFelendrikWhistleStory, dm.SpeakingCharacter.Id)));
+                opening.AddChoice("Let's keep moving.", new DialogueNode("Lead on. I'll try the line under my breath."));
+                opening.AddChoice("We should part ways here.", Leaves(
+                    "I'll head back to the Golden Hearth Inn. Come by sometime. You might hear yourself in a verse."));
+            }
+            return (greeting, laterGreeting);
+
+            static DialogueNode SongAdvice(string reply, int approval) => new DialogueNode(reply)
+            {
+                OnAfterEvent = dm =>
+                {
+                    Character player = dm.Initiater!;
+                    Character bard = dm.SpeakingCharacter;
+                    if (player.HasFlag(FlagKey.HelpedFelendrikWithSong, bard.Id))
+                        return;
+
+                    player.AddFlag(new Flag(FlagKey.HelpedFelendrikWithSong, bard.Id));
+                    bard.ModifyPersonalRelationshipAndBroadcast(player, approval);
+                }
+            };
         }
 
         public static DialogueNode? AfterCombat(Character bard, Character player)
@@ -221,9 +273,9 @@ namespace fire_ash_server.World
                 return new DialogueNode("One more verse, then. Let's see how it goes.");
             }
 
-            confrontation.AddChoice("[Persuasion] You've seen the worst of me. Give me a chance to show you the rest.",
+            confrontation.AddChoice("You've seen the worst of me. Give me a chance to show you the rest. (Persuasion)",
                 dm => Resolve(dm, Skill.Persuasion, dc: 8));
-            confrontation.AddChoice("[Intimidation] You've seen what happens to people who cross me.",
+            confrontation.AddChoice("You've seen what happens to people who cross me. (Intimidation)",
                 dm => Resolve(dm, Skill.Intimidation, dc: 6));
             confrontation.AddChoice("Perhaps we'd be better off going our separate ways.",
                 dm => Leaves("Perhaps we would."));
@@ -238,7 +290,10 @@ namespace fire_ash_server.World
             DialogueNode memory = new DialogueNode(dm =>
                 $"{dm.SpeakingCharacter.Name} says: \"A bard I used to travel with. Whenever we lost sight of each other " +
                 "in a fight, we'd do that. Two notes, and the other would whistle a third.\"\n" +
-                "He smiles faintly.\n\"She could make even that sound like music.\"");
+                "He smiles faintly.\n\"She could make even that sound like music.\"")
+            {
+                OnAfterEvent = dm => dm.Initiater!.AddFlag(new Flag(FlagKey.HeardFelendrikWhistleStory, dm.SpeakingCharacter.Id))
+            };
             DialogueNode answer = new DialogueNode(dm =>
                 $"{dm.Initiater!.Name} whistles a third note.\n" +
                 $"{dm.SpeakingCharacter.Name} goes very still. For a moment, he seems unable to look at {dm.Initiater.Name}.\n" +

@@ -369,7 +369,7 @@ namespace fire_ash_server
                             {
                                 if (lookAtCharacter.DialogueManager != null)
                                     AddPossibleMove(new SpeakTo(this, lookAtCharacter));
-                                if (lookAtCharacter.IsTrader)
+                                if (lookAtCharacter.CanTradeWith(Character))
                                 {
                                     AddPossibleMove(new BrowseGoods(this, lookAtCharacter));
                                     AddPossibleMove(new ShowItemsToSell(this, lookAtCharacter));
@@ -410,6 +410,9 @@ namespace fire_ash_server
                             AddPossibleMove(new SellItem(this, item, Character.TradingWith));
                     }
 
+                    if (Read.CanRead(Character, item))
+                        AddPossibleMove(new Read(this, item));
+
                     if (item.IsPickupable())
                     {
                         if (item.HeldByCharacter() != Character)
@@ -418,14 +421,14 @@ namespace fire_ash_server
                         {
                             foreach (InventorySlot inventorySlot in item.CarriableByInventorySlots)
                             {
-                                if (!(Character.EquippedItems.TryGetValue(inventorySlot, out var equippedItem) && equippedItem == item))
+                                if (Character.EquippedItems.TryGetValue(inventorySlot, out var equippedItem) && equippedItem == item)
+                                    AddPossibleMove(new Unequip(this, item, inventorySlot));
+                                else
                                     AddPossibleMove(new Equip(this, item, inventorySlot));
                             }
 
                             if (item is Consumable)
                                 AddPossibleMove(new Consume(this, (Consumable)item));
-                            if (item.ReadText != null && Character.Inventory.Items.Contains(item))
-                                AddPossibleMove(new Read(this, item));
                             
                             AddPossibleMove(new DropItem(this, item));
                         }
@@ -451,9 +454,10 @@ namespace fire_ash_server
                 bool lookAtWithLight = !(characterLookAtLightSate == Light.Darkness && !Character.HasPointLight());
                 if (lookAtWithLight)
                 {
-                    foreach (SkillCheck skillCheck in Character.LookAt.moves.Where(move => move.GetType() == typeof(SkillCheck)))
+                    foreach (Move move in Character.LookAt.moves)
                     {
-                        AddPossibleUnusedMove(skillCheck.CreatePossibleMove(this, Character.LookAt));
+                        if (IsValidCloseSingleTargetMove(move) && move.IsValid(this))
+                            AddPossibleUnusedMove(move.CreatePossibleMove(this, Character.LookAt));
                     }
                 }
                 if (lookAtWithLight && Character.LookAt is not Inventory)
@@ -543,7 +547,7 @@ namespace fire_ash_server
                     if (Character.LookAt == Character.CurrentRoom) // or force (todo)
                         AddPossibleMove(new LookAt(this, exit));
 
-                    if (exit.State.IsOpen)
+                    if (exit.State.IsOpen && RoomChange.CanTraverseInCurrentLight(Character, exit))
                     {
                         if (ReferenceEquals(Character.LookAt, exit))
                         {
@@ -577,7 +581,7 @@ namespace fire_ash_server
                 }
                 else if (ReferenceEquals(Character.LookAt, Character.CurrentRoom))
                 {
-                    if (exit.GetLightState(Character) != Light.Darkness)
+                    if (exit.DynamicDescription || exit.GetLightState(Character) != Light.Darkness)
                         AddPossibleMove(new MoveTo(this, exit));
                 }
             }

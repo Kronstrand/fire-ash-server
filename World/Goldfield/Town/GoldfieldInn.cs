@@ -4,7 +4,7 @@ using fire_ash_server.Props.Items;
 using fire_ash_server.Props.Items.Armoring;
 using static fire_ash_server.Helpers;
 
-namespace fire_ash_server.World.Goldfield
+namespace fire_ash_server.World.Goldfield.Town
 {
     internal class GoldfieldInn
     {

@@ -13,6 +13,21 @@ namespace fire_ash_server.World
 {
     internal static class Feats
     {
+        internal static readonly Dictionary<string, Dictionary<Skill, int>> SkillModifiers = new()
+        {
+            [Description(FeatKey.PrincessesFavour)] = new()
+            {
+                [Skill.Deception] = 1, [Skill.Persuasion] = 1, [Skill.Insight] = -1
+            },
+            [Description(FeatKey.EchoOfTheNinthBell)] = new()
+            {
+                [Skill.Insight] = 1, [Skill.Perception] = 1, [Skill.Deception] = -1
+            }
+        };
+
+        internal static string DescribeSkills(string name) =>
+            name + " (" + string.Join(", ", SkillModifiers[name].Select(m => $"{m.Value:+0;-0} {Description(m.Key)}")) + ")";
+
         public static Feat? GetWithoutMoves(string key, Soul soul) //soul is not needed
         {
             return Get(key, soul, null, true);
@@ -24,6 +39,9 @@ namespace fire_ash_server.World
         private static Feat? Get(string key, Soul soul, Prop? target, bool skipMove)
         {
             Feat feat;
+
+            if (SkillModifiers.ContainsKey(key))
+                return new Feat(key);
 
             if (key == Description(FeatKey.PickPocket))
             {

@@ -1,9 +1,10 @@
 using fire_ash_server.Enums;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
+using fire_ash_server.World.Goldfield.Fields;
 using static fire_ash_server.Helpers;
 
-namespace fire_ash_server.World.Goldfield
+namespace fire_ash_server.World.Goldfield.Town
 {
     internal class GoldfieldSquare
     {

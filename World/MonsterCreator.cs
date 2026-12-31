@@ -68,6 +68,26 @@ namespace fire_ash_server.World
             "Golden furred", "Dark furred", "Jaw scarred"
         };
 
+        public static Character DrownedWheelman()
+        {
+            Character dead = new Character("Drowned Wheelman",
+                "The wheelman's flesh is swollen and discoloured. A frayed rope hangs from its wrist, and water seeps between its teeth.",
+                Kindred.Human, CreatureType.Undead, 11, 8, 12, 4, 8, 3,
+                "The wheelman's bloated corpse lies in a pool of murky water that has seeped from its mouth. A frayed rope remains tied around its wrist.")
+            { HP = 9, NeedsToBreathe = false };
+            dead.SetFaction(FactionKey.Drowned);
+            dead.AddFeat(FeatKey.DarkVision);
+            dead.AddFeat(FeatKey.MeleeAttack);
+            dead.AddEquippedItem(InventorySlot.MainHand, WeaponList.RustedSword());
+
+            Item water = new Item(Names.CursedWater,
+                "A bead of black water the size of a pearl. It holds its shape even when turned upside down. " +
+                "Somewhere deep inside it, a tiny air bubble rises and rises.", 0.5);
+            ItemPopulation.TryAddLimitedItem(water, dead);
+            water.SetIsBodyPart();
+            return dead;
+        }
+
         public static Character Shadecreeper()
         {
             Character shadecreeper = new Character(
@@ -389,7 +409,7 @@ namespace fire_ash_server.World
 
         public static Character Wolf()
         {
-            return Wolf(10);
+            return Wolf(Random.Shared.Next(6, 9));
         }
         public static Character Wolf(int hp)
         {

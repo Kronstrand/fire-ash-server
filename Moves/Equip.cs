@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using fire_ash_server.Enums;
+using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
 using static fire_ash_server.Helpers;
 
@@ -27,7 +28,6 @@ namespace fire_ash_server.Moves
         {
             if (item.HeldBy == null) throw new ArgumentNullException(nameof(item.HeldBy), "Item has to be held when grabbed.");
 
-            bool roomWasDark = soul.Character.CurrentRoom.GetLightState(soul.Character) == Light.Darkness;
             string GrabFrom = item.HeldBy.Name;
 
             return async () =>
@@ -38,12 +38,24 @@ namespace fire_ash_server.Moves
                 }
                 else if (GrabFrom == item.HeldBy.Name)
                 {
-                    soul.Character.TryUnequipFromSlot(inventorySlot);
-                    soul.Character.AddEquippedItem(inventorySlot, item);
+                    Character character = soul.Character;
+                    Room room = character.CurrentRoom;
+                    Prop? focus = character.LookAt;
+                    if (focus == character.Inventory || focus == item)
+                        focus = character.lookAtBeforeInventory;
 
-                    soul.Character.BroadcastToSoulsInRoom($"{soul.Character.Name} eqiupped {item.Name}.");
-                    if (roomWasDark && soul.Character.CurrentRoom.GetLightState(soul.Character) > Light.Darkness)
-                        _ = LookAt.LookAtAction(soul, soul.Character.CurrentRoom);
+                    bool roomWasDark = room.GetLightState(character) == Light.Darkness;
+                    bool focusWasDark = focus != null && focus != room && focus.IsInRoomOrIsRoom(room) &&
+                        focus.GetLightState(character) == Light.Darkness;
+
+                    character.TryUnequipFromSlot(inventorySlot);
+                    character.AddEquippedItem(inventorySlot, item);
+
+                    character.BroadcastToSoulsInRoom($"{character.Name} equipped {item.Name}.");
+                    if (roomWasDark && room.GetLightState(character) > Light.Darkness)
+                        await LookAt.LookAtAction(soul, room);
+                    if (focusWasDark && focus!.GetLightState(character) > Light.Darkness)
+                        await LookAt.LookAtAction(soul, focus);
                 }
                 else
                 {

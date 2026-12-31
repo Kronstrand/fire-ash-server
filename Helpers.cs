@@ -17,7 +17,12 @@ namespace fire_ash_server
     internal static class Helpers
     {
         private static int randomIdentifer = 0;
-        public static Dictionary<string, string> irregularNouns = new Dictionary<string, string> { ["undead"] = "undead" };
+        public static Dictionary<string, string> irregularNouns = new Dictionary<string, string>
+        {
+            ["undead"] = "undead",
+            ["Drowned Wheelman"] = "Drowned Wheelmen",
+            ["Drowned Waterman"] = "Drowned Watermen"
+        };
 
         static Dictionary<int, string> numberWords = new Dictionary<int, string>
     {

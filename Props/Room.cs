@@ -811,8 +811,11 @@ namespace fire_ash_server.Props
                 IEnumerable<Character> population = roamingBehavior != null
                     ? Program.WorldSoul.Rooms.Values.SelectMany(room => room.Characters)
                     : Characters;
+                // Multi-word names have spaces that the factory method omits (Drowned Wheelman).
                 int count = population.Count(c => !c.Dead && c.Soul.IsDaemon &&
-                    (roamingBehavior != null ? c.BehaviorKey == roamingBehavior : c.Name.Contains(rootName)));
+                    (roamingBehavior != null
+                        ? c.BehaviorKey == roamingBehavior
+                        : c.Name.Replace(" ", "").Contains(rootName)));
                 if (count >= maxSpawns)
                 {
                     ScheduleNextSpawn();

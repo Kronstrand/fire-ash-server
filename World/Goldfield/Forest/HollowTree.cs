@@ -3,7 +3,7 @@ using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
 using static fire_ash_server.Helpers;
 
-namespace fire_ash_server.World.Goldfield
+namespace fire_ash_server.World.Goldfield.Forest
 {
     internal class HollowTree
     {

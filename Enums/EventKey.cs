@@ -20,6 +20,9 @@ namespace fire_ash_server.Enums
         TriggerIntroduction,
         FelendrikAfterCombat,
         SellGoldberryToMira,
-        GraveRatDeath
+        GraveRatDeath,
+        TakeNimsOffering,
+        WickGuardsCourt,
+        ReturnFloodLedger
     }
 }

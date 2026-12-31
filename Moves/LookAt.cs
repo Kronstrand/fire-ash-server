@@ -89,13 +89,12 @@ namespace fire_ash_server.Moves
                 await soul.SendAsync(room.GetAdditionalRoomDescription(soul.Character));
                 return;
             }
-            else if (prop is Character)
+            else if (prop is Character { Dead: false } target)
             {
-                Character character = (Character)prop;
-                string opinion = character.GetPersonalOpinion(soul.Character).Description;
-                await soul.SendAsync(character.GetDescription(soul.Character) +
-                    $"\n\n{FormatPossessive(character.Name)} opinion of {soul.Character.Name}: {opinion}" +
-                    $"\nFaction: {character.Faction.Name} ({Description(soul.Character.GetRelationshipStatus(character))})");
+                string opinion = target.GetPersonalOpinion(soul.Character).Description;
+                await soul.SendAsync(target.GetDescription(soul.Character) +
+                    $"\n\n{FormatPossessive(target.Name)} opinion of {soul.Character.Name}: {opinion}" +
+                    $"\nFaction: {target.Faction.Name} ({Description(soul.Character.GetRelationshipStatus(target))})");
                 return;
             }
             else if (prop is Armor)

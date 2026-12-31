@@ -25,6 +25,23 @@ namespace fire_ash_server.Enums
         CountedForSale,
         LearnedAboutGraveRatPie,
         CompanionConfrontation,
-        IntimidatedCompanion
+        IntimidatedCompanion,
+        LedgerBurned,
+        LedgerExposed,
+        HelpedFelendrikWithSong,
+        HeardFelendrikWhistleStory,
+        FelendrikAnsweredGulletBottle,
+        SignedFloodPetition,
+        HeardAboutAda,
+        ToldWickAboutAda,
+        GrantedPassage = 27,
+        PaidWicksToll,
+        SeenFloodPetition,
+        WickRefusedToShowPetition,
+        QuestionedVeysOffer,
+        AskedWickToRemember,
+        OrrenSupperPending,
+        AskedOrrenToRemember,
+        AskedVeyToRemember
     }
 }

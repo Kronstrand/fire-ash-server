@@ -3,7 +3,7 @@ using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
 using fire_ash_server.Props.Items.Weapons;
 
-namespace fire_ash_server.World.Goldfield
+namespace fire_ash_server.World.Goldfield.Forest
 {
     internal static class MarrowMill
     {

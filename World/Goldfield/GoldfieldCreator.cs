@@ -6,6 +6,7 @@ using fire_ash_server.World.BioMechWorld.Complex;
 using System.Text.Json;
 using static fire_ash_server.Helpers;
 using System.Text.Json.Serialization;
+using fire_ash_server.World.Goldfield.Town;
 
 namespace fire_ash_server.World.Goldfield
 {
@@ -19,6 +20,8 @@ namespace fire_ash_server.World.Goldfield
 
         private static void SetFactions()
         {
+            Relationship.Set(FactionKey.Drowned, FactionKey.Players, -5);
+            Relationship.Set(FactionKey.Drowned, FactionKey.PennyCourt, -5);
             foreach (FactionKey faction in Enum.GetValues<FactionKey>())
                 if (faction != FactionKey.Wolves)
                     Relationship.Set(FactionKey.Wolves, faction, -5);

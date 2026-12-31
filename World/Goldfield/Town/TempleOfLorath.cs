@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using static System.Formats.Asn1.AsnWriter;
 using static fire_ash_server.Helpers;
 
-namespace fire_ash_server.World.Goldfield
+namespace fire_ash_server.World.Goldfield.Town
 {
     internal class TempleOfLorath
     {
