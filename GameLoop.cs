@@ -264,12 +264,22 @@ namespace fire_ash_server
                         await soul.SendPossibleMovesAsync(genderChoices);
                     }
 
-                    await soul.SendAsync($"Ah, a {Description(soul.Character.Gender).ToLower()}. What would you like to name your character? (Enter a name and press Enter)");
-                    string name = await soul.AwaitInput(true);
-                    while (name.Contains("$["))
+                    string nameInputFlag = soul.Character.Gender switch
                     {
-                        await soul.SendAsync("That name contains a reserved command prefix. Please choose another name.");
+                        Gender.Male => "$[nameinputmale]",
+                        Gender.Female => "$[nameinputfemale]",
+                        Gender.DualSoul => "$[nameinputdualsoul]",
+                        _ => throw new InvalidOperationException("Choose a gender before entering a name.")
+                    };
+                    await soul.SendAsync($"Ah, a {Description(soul.Character.Gender).ToLower()}. What would you like to name your character? (Enter a name and press Enter)");
+                    string name;
+                    while (true)
+                    {
+                        await soul.SendAsync(nameInputFlag);
                         name = await soul.AwaitInput(true);
+                        if (!name.Contains("$["))
+                            break;
+                        await soul.SendAsync("That name contains a reserved command prefix. Please choose another name.");
                     }
                     soul.Character.Name = name;
 
