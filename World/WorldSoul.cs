@@ -23,6 +23,7 @@ namespace fire_ash_server.World
         public ConcurrentDictionary<Thread, string> ThreadBufferText = new ConcurrentDictionary<Thread, string>();
         public ConcurrentDictionary<string, Character> SoulstonedCharacters = new ConcurrentDictionary<string, Character>();
         public Dictionary<string, Room> Rooms = new Dictionary<string, Room>();
+        [JsonIgnore] public readonly Dictionary<string, int> MonsterSpawnLimits = new();
         public List<Faction> Factions = new List<Faction>();
         public List<Relationship> Relationships = new List<Relationship>();
         public List<Feat> Features = new List<Feat>();

@@ -40,17 +40,16 @@ namespace fire_ash_server.World.Goldfield.Fields
 
             
 
+            mausoleum.CreateRespawningMonster(MonsterCreator.Skeleton, 5, 30, 1, null);
+            mausoleum.CreateRespawningMonster(MonsterCreator.Rat, 5, 10, 1, sarcophagus);
+
+            if (!initProps)
+                return mausoleum;
+
             Character skeleton = MonsterCreator.Skeleton();
             skeleton.GoToRoom(mausoleum);
             skeleton.AddToInventory(ConsumableList.BookOfTwoWeapons());
             skeleton.AddFeat(FeatKey.DualWield);
-
-            mausoleum.CreateRespawningMonster(MonsterCreator.Skeleton, 5, 30, 1, null);
-
-            mausoleum.CreateRespawningMonster(MonsterCreator.Rat, 5, 10, 1, sarcophagus, BehaviorKey.GraveRat);
-
-            if (!initProps)
-                return mausoleum;
 
             return mausoleum;
         }

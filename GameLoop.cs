@@ -150,8 +150,8 @@ namespace fire_ash_server
                     soul.Character.AddFeat(FeatKey.RangedAttack);
                     soul.Character.AddToInventory(new Coins(10, 10)); // For playtesting
                     //soul.Character.AddToInventory(ConsumableList.BoneDust()); // For playtesting
-                    soul.Character.AddEquippedItem(InventorySlot.MainHand, WeaponList.ShortSword()); // For playtesting
-                    soul.Character.AddEquippedItem(InventorySlot.OffHand, WeaponList.Torch()); // For playtesting
+                    //soul.Character.AddEquippedItem(InventorySlot.MainHand, WeaponList.ShortSword()); // For playtesting
+                    //soul.Character.AddEquippedItem(InventorySlot.OffHand, WeaponList.Torch()); // For playtesting
 
                     /*soul.Character.AddFeat(FeatKey.Stealth);
                     soul.Character.AddToInventory(ConsumableList.ARC2000());
@@ -197,7 +197,7 @@ namespace fire_ash_server
                     //string locations = $"1) Goldfield" + "\n2) The Rot-Blight Steading";
                     //await soul.SendPossibleMovesAsync(locations);
 
-                    RoomKey startingRoom = RoomKey.BellLoft; // The Bell Loft, for playtesting
+                    RoomKey startingRoom = RoomKey.GoldfieldSquare;
                     soul.Character.Kindred = Kindred.Human;
                     /*
                     while (true)

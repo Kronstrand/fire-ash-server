@@ -791,46 +791,33 @@ namespace fire_ash_server.Props
         }
 
         public void CreateRespawningMonster(Func<Character> monsterFactory, int minMinutes, int maxMinutes,
-            int maxSpawns, Prop? moveToProp, BehaviorKey? roamingBehavior = null)
+            int maxSpawns, Prop? moveToProp)
         {
-            //return;
             DateTime nextSpawn = DateTime.UtcNow;
             string rootName = monsterFactory.Method.Name;
+            // Each room's local cap also contributes to the world cap for this monster.
+            var limits = Program.WorldSoul.MonsterSpawnLimits;
+            limits[rootName] = limits.GetValueOrDefault(rootName) + maxSpawns;
+
+            // Names can include a prefix ("Grave Rat") or spaces ("Drowned Wheelman").
+            bool IsLivingMonster(Character c) => !c.Dead && c.Soul.IsDaemon &&
+                c.Name.Replace(" ", "").EndsWith(rootName, StringComparison.Ordinal);
 
             Update += () =>
             {
-                void ScheduleNextSpawn()
-                {
-                    nextSpawn = DateTime.UtcNow.AddMinutes(
-                        GetRandomInt(maxMinutes - minMinutes + 1) + minMinutes
-                    );
-                }
-
                 if (DateTime.UtcNow < nextSpawn)
                     return;
 
-                // Roaming monsters still count towards the cap when away from their spawn room.
-                IEnumerable<Character> population = roamingBehavior != null
-                    ? Program.WorldSoul.Rooms.Values.SelectMany(room => room.Characters)
-                    : Characters;
-                // Multi-word names have spaces that the factory method omits (Drowned Wheelman).
-                int count = population.Count(c => !c.Dead && c.Soul.IsDaemon &&
-                    (roamingBehavior != null
-                        ? c.BehaviorKey == roamingBehavior
-                        : c.Name.Replace(" ", "").Contains(rootName)));
-                if (count >= maxSpawns)
-                {
-                    ScheduleNextSpawn();
+                nextSpawn = DateTime.UtcNow.AddMinutes(GetRandomInt(maxMinutes - minMinutes + 1) + minMinutes);
+                if (Characters.Count(IsLivingMonster) >= maxSpawns)
                     return;
-                }
+                if (Program.WorldSoul.Rooms.Values.SelectMany(room => room.Characters).Count(IsLivingMonster) >= limits[rootName])
+                    return;
 
                 Character monster = monsterFactory();
-
                 monster.GoToRoom(this);
                 if (moveToProp != null)
                     monster.MoveToGroup(moveToProp);
-
-                ScheduleNextSpawn();
             };
         }
     }
