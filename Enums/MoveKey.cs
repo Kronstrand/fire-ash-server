@@ -41,5 +41,6 @@ namespace fire_ash_server.Enums
         offer,
         slide,
         climb,
+        mm, //menu mode
     }
 }

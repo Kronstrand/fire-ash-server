@@ -12,7 +12,7 @@ namespace fire_ash_server.Moves
 {
     internal class LookInventory : Move
     {
-        public LookInventory(Soul soul) : this(soul, soul.Character, "Iventory")
+        public LookInventory(Soul soul) : this(soul, soul.Character, "Inventory")
         {
         }
 
@@ -31,8 +31,6 @@ namespace fire_ash_server.Moves
 
             Action = async () =>
             {
-                soul.Character.lookAtBeforeInventory = soul.Character.LookAt;
-
                 bool hasEquippedItem = (targetCharacter.EquippedItems.Count  > 0);
                 bool hasInventoryItem = (targetCharacter.Inventory.Items.Count > 0);
 
@@ -60,6 +58,8 @@ namespace fire_ash_server.Moves
                             inventory += $"\n{item.Name}";
                         }
                     }
+                    if (soul.Character.LookAt != targetCharacter.Inventory)
+                        soul.Character.lookAtBeforeInventory = soul.Character.LookAt;
                     soul.Character.SetLookAt(targetCharacter.Inventory);
                     await soul.SendAsync(inventory);
                 }                

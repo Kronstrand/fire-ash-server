@@ -29,6 +29,7 @@ namespace fire_ash_server
         private Character? character;
         public Guid Id;
         public bool IsDaemon;
+        public bool MenuMode;
         public ConcurrentDictionary<string, Move> AllPossibleMoves = new ConcurrentDictionary<string, Move>();
         public ConcurrentDictionary<string, Move> ShownPossibleMoves = new ConcurrentDictionary<string, Move>();
         public CancellationTokenSource CancelTokenSource = new CancellationTokenSource();
@@ -321,6 +322,7 @@ namespace fire_ash_server
 
             if (Character.SpeakingTo != null && Character.SpeakingTo.DialogueManager != null && Character.SpeakingTo.DialogueManager.Initiater == Character)
             {
+                MenuMode = false;
                 DialogueManager dialogueManager = Character.SpeakingTo.DialogueManager;
                 DialogueNode currentNode = dialogueManager.CurrentNode;
                 for (int i = currentNode.Choices.Count() - 1; i >= 0; i--)
@@ -333,6 +335,21 @@ namespace fire_ash_server
                 }
                 return;
             }
+            if (MenuMode)
+            {
+                AddPossibleMove(new LookCharacterStats(this) { Hidden = false, Description = "Character" });
+                AddPossibleMove(new LookInventory(this) { Hidden = false });
+                AddPossibleMove(new Back(this) { Description = "Back", Action = () => Task.CompletedTask });
+                return;
+            }
+
+            if (!IsDaemon)
+                AddPossibleMove(new Move(MoveKey.mm.ToString(), "Menu Mode", () =>
+                {
+                    MenuMode = true;
+                    return Task.CompletedTask;
+                }) { Hidden = true, Type = MoveType.MinorAction });
+
             AddPossibleHiddenLookAtMove(Character);
             AddPossibleHiddenSayMove(Character);
             AddPossibleHiddenEmoteMove(Character);
@@ -707,7 +724,7 @@ namespace fire_ash_server
                 .Where(kvp => !kvp.Value.Hidden)
                 .OrderBy(kvp => int.Parse(kvp.Key))
                 .Select(kvp => kvp.Value is Back or StopBrowseGoods
-                    ? $"{MoveKey.q}) {kvp.Value.Description}"
+                    ? $"{kvp.Value.Key}) {kvp.Value.Description}"
                     : $"{kvp.Key.ToUpper()}) {kvp.Value.Description}"));
         }
 

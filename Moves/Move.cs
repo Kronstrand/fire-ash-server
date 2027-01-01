@@ -184,6 +184,8 @@ namespace fire_ash_server.Moves
         }
         public async Task Execute(Soul soul, Character activeCharacter)
         {
+            soul.MenuMode = false;
+
             if (this is Attack && Prop == soul.Character)
             {
                 EnablesCombat = false;
