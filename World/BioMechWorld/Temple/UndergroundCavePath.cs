@@ -84,7 +84,7 @@ namespace fire_ash_server.World.BioMechWorld
             rustBeetle.GoToRoom(undergroundCavePath);
             rustBeetle.MoveToGroup(abandonedGuardPost);
             rustBeetle.InitAttack = false;
-            //Events.AddCharacterMoveFromCharacterAndIsAttacked(rustBeetle);
+            rustBeetle.AddOnBeforeMoveFromEvent(BioMechEvents.RustBeetleAmbush(rustBeetle), false);
 
             TempleCourtyard.Create(undergroundCavePath);
 

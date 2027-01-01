@@ -34,17 +34,7 @@ namespace fire_ash_server.World.BioMechWorld.Complex
                 caretakerRoom);
             nexusBridge.AddExit(toCareTakersRoomFromNexusBridge);
 
-            /*toCareTakersRoomFromNexusBridge.AddOnAfterMoveToEvent((Soul) =>
-            {
-                _ = Soul.SendAsync(
-                    "A biomechanical rat scurries out from the enclosed room, " +
-                    "its metallic spine glinting as it vanishes into the shadows."); // the caretakers rat
-                Soul.Character.CurrentRoom.BroadcastToSoulsInRoom("\"Aah Squee?! Where did you go now?\" " +
-                    "a muffled, robotic-sounding voice emanates from the enclosed room.");
-
-                return Task.FromResult(true);
-            },
-            true);*/
+            toCareTakersRoomFromNexusBridge.AddOnAfterMoveToEvent(EventKey.SqueeEscapes, true);
 
             Exit toNexusBridgeFromCaretakerRoom = new Exit(
                 "A doorway opens into a sprawling industrial expanse",

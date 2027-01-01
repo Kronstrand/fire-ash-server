@@ -24,6 +24,14 @@ namespace fire_ash_server.Enums
         TakeNimsOffering,
         WickGuardsCourt,
         ReturnFloodLedger,
-        FelendrikAfterAttack
+        FelendrikAfterAttack,
+        NexusBridgeBreeze,
+        SqueeEscapes,
+        WeaponsTraderNod,
+        ArmorTraderGreeting,
+        AuroraHealing,
+        EriskaHealing,
+        ReleaseFromIncubator,
+        ShadecreeperAmbush
     }
 }

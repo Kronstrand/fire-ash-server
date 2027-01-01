@@ -18,6 +18,9 @@ namespace fire_ash_server.Enums
         EatRatPie,
         ThrowStiffGraveRat,
         BookOfStealth,
-        BookOfPickpocketing
+        BookOfPickpocketing,
+        ScrollOfEntanglement,
+        AetherRotCannon2000,
+        BookOfHealth
     }
 }

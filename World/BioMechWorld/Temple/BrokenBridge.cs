@@ -47,7 +47,7 @@ namespace fire_ash_server.World.BioMechWorld.Temple
             //shadeCreeper.AddToInventory(ConsumableList.BearTrap());
             shadeCreeper.GoToRoom(brokenBridge);
 
-            //Events.AddCharacterMoveToAndIsrangedAttacked(shadeCreeper, exitToUndergroundCavePath);
+            exitToUndergroundCavePath.AddOnAfterMoveToEvent(EventKey.ShadecreeperAmbush, true);
 
 
 

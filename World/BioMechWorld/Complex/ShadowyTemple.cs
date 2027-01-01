@@ -114,24 +114,7 @@ namespace fire_ash_server.World.BioMechWorld.Complex
             auroraTheShadowmancer.GoToRoom(templeOfShadowsAndTechnology);
             auroraTheShadowmancer.MoveToGroup(altar);
 
-            /*auroraTheShadowmancer.AddOnAfterMoveToEvent((soul) =>
-            {
-                if (auroraTheShadowmancer.Dead)
-                    return Task.FromResult(false);
-                if (soul.Character.IsHidden())
-                    return Task.FromResult(false);
-                if (soul.Character.HP == soul.Character.CurrentHP)
-                    return Task.FromResult(false);
-
-                soul.Character.CurrentRoom.BroadcastToSoulsInRoom(
-                    $"Aurora turns to greet {soul.Character.Name} with a serene smile. " +
-                    $"She extends her hand, resting it lightly on {FormatPossessive(soul.Character.Name)} shoulder, " +
-                    $"and a soothing warmth flows through them as she heals their wounds.");
-                soul.Character.GainLife(soul.Character.HP - soul.Character.CurrentHP);
-
-                return Task.FromResult(true);
-            },
-            false);*/
+            auroraTheShadowmancer.AddOnAfterMoveToEvent(EventKey.AuroraHealing, false);
 
             Character nyx = new Character(
                 "Nyx, the Temple Cat",

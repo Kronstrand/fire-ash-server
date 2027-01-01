@@ -28,6 +28,14 @@ namespace fire_ash_server.World
 
         public static void InitConsumableDicts()
         {
+            ConsumableEffects.TryAdd(ConsumableKey.ScrollOfEntanglement, UseEntanglement);
+            ConsumableEffects.TryAdd(ConsumableKey.AetherRotCannon2000, FireCannon);
+            ConsumableEffects.TryAdd(ConsumableKey.BookOfHealth, (soul, item) =>
+            {
+                // Raising HP also increases current health by the same amount.
+                soul.Character.HP += 6;
+                return soul.SendAsync("* As you read through the book, you gain 6 additional health points. *");
+            });
             ConsumableEffects.TryAdd(ConsumableKey.HealthPotion, UseHealthPotion());
             ConsumableEffects.TryAdd(ConsumableKey.SetBearTrap, SetBearTrap());
             ConsumableEffects.TryAdd(ConsumableKey.EatFood, EatFood());
@@ -372,98 +380,73 @@ namespace fire_ash_server.World
         }
 
 
-        /*
-        public static Consumable ScrollOfEntanglement()
+        private const int EntanglementTurns = 4;
+
+        public static Consumable ScrollOfEntanglement() => new Consumable(
+            ScrollofEntanglementName,
+            $"Casting Entanglement successfully will root the target for {EntanglementTurns} turns. A rooted target can't move.",
+            ConsumableKey.ScrollOfEntanglement, 39)
         {
-            int turns = 4;
-            Consumable scrollOfEntanglement = new Consumable(
-                ScrollofEntanglementName,
-                $"Casting Entanglement successfully will root the target for {turns} turns. A rooted target can't move.",
-                (soul) =>
-                {
-                    if (!(soul.Character.lookAtBeforeInventory is Character))
-                        return Task.CompletedTask;
+            HasTarget = true,
+            Range = RangeType.RangeSingleTarget
+        };
 
-                    Character characterToAttack = (Character)soul.Character.lookAtBeforeInventory;
-                    Roll savingThrow = new Roll(characterToAttack.GetModifer(Ability.Dexterity), RollType.SavingThrow, characterToAttack);
-                    if (!savingThrow.BeatsDC(15 + soul.Character.GetModifer(Skill.Arcana)))
-                    {
-                        characterToAttack.Conditions.Add(new ActiveCondition(Condition.Rooted, turns));
-                        soul.Character.BroadcastToSoulsInRoom($"{soul.Character.Name} begins to read from a scroll to cast Entanglement. {characterToAttack.Name} fails their Dexterity saving throw, rolling {savingThrow}. They become entangled for {turns} turns.");
-                    }
-                    else
-                    {
-                        soul.Character.BroadcastToSoulsInRoom($"{soul.Character.Name} begins to read from a scroll to cast Entanglement. {characterToAttack.Name} succeeds their Dexterity saving throw, rolling {savingThrow}.");
-                    }
+        private static Task UseEntanglement(Soul soul, Item item)
+        {
+            Character caster = soul.Character;
+            Character? target = Consume.CharacterTarget(caster, item);
+            if (target == null || !caster.Inventory.Items.Contains(item))
+                return MissingTarget(soul, item);
 
-                    soul.Character.SetEnableCombatWith(characterToAttack);
-
-                    return Task.CompletedTask;
-                },
-                39);
-
-            scrollOfEntanglement.HasTarget = true;
-
-            return scrollOfEntanglement;
+            if (caster.IsHidden())
+                caster.Unhide();
+            Roll save = new Roll(target.GetModifer(Ability.Dexterity), RollType.SavingThrow, target);
+            string cast = $"{caster.Name} begins to read from a scroll to cast Entanglement.";
+            if (save.BeatsDC(15 + caster.GetModifer(Skill.Arcana)))
+                caster.BroadcastToSoulsInRoom($"{cast} {target.Name} succeeds their Dexterity saving throw, rolling {save}.");
+            else
+            {
+                target.AddBuffDebuff(new BuffDebuff(Description(Condition.Rooted), Condition.Rooted, EntanglementTurns));
+                caster.BroadcastToSoulsInRoom($"{cast} {target.Name} fails their Dexterity saving throw, rolling {save}. They become entangled for {EntanglementTurns} turns.");
+            }
+            caster.EnableCombatWith = new ToxicRelationship(target, false, isAttack: true);
+            return Task.CompletedTask;
         }
 
         public static Consumable ARC2000()
         {
             Weapon weapon = new AetherRotCannon2000();
-            //make sure to enable combat
-            Consumable cannon = new Consumable(
-                weapon.Name,
+            return new Consumable(weapon.Name,
                 weapon.Description + $" For a single use, {weapon.Name} deals {weapon.DamageDie}+{weapon.Modifier} {weapon.DamageType} damage with a high probability of hitting its target.",
-                async (soul) =>
-                {
-                    Character lookAtCharacter;
-                    if (soul.Character.lookAtBeforeInventory is Character)
-                    {
-                        lookAtCharacter = (Character)soul.Character.lookAtBeforeInventory;
-                        RangedAttack rangedAttack = new RangedAttack(soul, lookAtCharacter);
-                        rangedAttack.weapon = weapon;
-                        await rangedAttack.Execute(soul);
-                    }
-                },
-                70);
-            cannon.Weapon = weapon;
-            cannon.Range = RangeType.RangeSingleTarget;
-            cannon.Requirement = Attack.AttackIsValid;
-            cannon.NotAvailable = Attack.InvalidAttack;
-            cannon.HasTarget = true;
-
-            return cannon;
+                ConsumableKey.AetherRotCannon2000, 70)
+            {
+                Weapon = weapon,
+                Range = RangeType.RangeSingleTarget,
+                HasTarget = true
+            };
         }
 
-        public static Consumable BookOfHealth()
+        private static Task FireCannon(Soul soul, Item item)
         {
-            return new Consumable(
-                "Book of Health",
-                "Grants the gift of increased health points.",
-                (soul) =>
-                {
-                    _ = soul.SendAsync("* As you read through the book, you gain 6 additional health points. *");
-                    soul.Character.HP += 6;
-                    soul.Character.GainLife(6);
+            Character? target = Consume.CharacterTarget(soul.Character, item);
+            if (target == null || !soul.Character.Inventory.Items.Contains(item) || item is not Consumable { Weapon: Weapon cannon })
+                return MissingTarget(soul, item);
 
-                    return Task.CompletedTask;
-                },
-                45);
+            var attack = new RangedAttack(soul, target) { weapon = cannon };
+            return attack.Execute(soul);
         }
 
-        public static Consumable BookOfDualWield()
+        private static Task MissingTarget(Soul soul, Item item)
         {
-            return new Consumable(
-                "Book of Two Weapons",
-                "Teaches the art of dual-wielding",
-                async (soul) =>
-                {
-                    await soul.SendAsync("* As you read through the book, you acquire the feat of dual-wielding. *");
-                    soul.Character.AddFeat(FeatKey.DualWield);
-                },
-                130);
+            ((Consumable)item).WasNotConsumed = true;
+            return soul.SendAsync($"Look at a living character in this room before using {item.Name}.");
         }
-        */
+
+        public static Consumable BookOfHealth() => new Consumable(
+            "Book of Health", "Grants the gift of increased health points.", ConsumableKey.BookOfHealth, 45)
+        {
+            UsableInCombat = false
+        };
 
         public static Item HealthPotion()
         {

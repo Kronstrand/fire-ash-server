@@ -81,28 +81,11 @@ namespace fire_ash_server.World.BioMechWorld.Temple
             eriska.AddToInventory(ConsumableList.HealthPotion());
             eriska.AddToInventory(ConsumableList.HealthPotion());
             eriska.AddToInventory(ConsumableList.HealthPotion());
-            //eriska.AddToInventory(ConsumableList.BookOfHealth());
+            eriska.AddToInventory(ConsumableList.BookOfHealth());
             eriska.AddToInventory(new Coins(200, 32));
 
 
-            /*eriska.AddOnAfterMoveToEvent((Soul soul) =>
-            {
-                if (eriska.Dead)
-                    return Task.FromResult(false);
-                if (soul.Character.IsHidden())
-                    return Task.FromResult(false);
-                if (soul.Character.HP == soul.Character.CurrentHP)
-                    return Task.FromResult(false);
-
-                soul.Character.CurrentRoom.BroadcastToSoulsInRoom(
-                    $"With a slow gesture, Eriska traces a pattern in the air, and faint ribbons of light drift toward {soul.Character.Name}. " +
-                    $"The energy settles over {FormatPossessive(soul.Character.Name)} wounds, " +
-                    $"stitching them closed with a soft, fleeting warmth before fading into nothing.");
-                soul.Character.GainLife(soul.Character.HP - soul.Character.CurrentHP);
-
-                return Task.FromResult(true);
-            },
-            false);*/
+            eriska.AddOnAfterMoveToEvent(EventKey.EriskaHealing, false);
 
             DialogueNode eriskaIntroNode = new DialogueNode(
                 "I see you have met Lily... Such a fragile thing, isn't she? A pity, truly, what has become of her. But pity does little to mend what is broken."

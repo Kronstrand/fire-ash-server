@@ -16,7 +16,6 @@ namespace fire_ash_server.World.BioMechWorld.Complex
     internal class CreationChamber
     {
         private Room creationChamber;
-        private Item emptyIncubatorPod;
 
         public CreationChamber()
         {
@@ -38,7 +37,7 @@ namespace fire_ash_server.World.BioMechWorld.Complex
             );
             creationChamber.Light = Light.Bright;
 
-            emptyIncubatorPod = new Item(
+            Item emptyIncubatorPod = new Item(
                 "Incubator Pod",
                 "The incubator pod stands vacant, a fusion of organic and mechanical elements. " +
                 "Its translucent, flesh-like walls glisten with a faint, greenish residue from the drained amniotic fluid. " +
@@ -116,34 +115,6 @@ namespace fire_ash_server.World.BioMechWorld.Complex
                 "constricting slightly before relaxing again."
             );
 
-            Action<Soul> incubatorRelease = (s) =>
-            {
-                if (s.Character.CurrentRoom != incubator)
-                    return;
-
-                /*_ = s.SendAsync($"Suddenly, the floor beneath {s.Character.Name} begins to shift and open. " +
-                    $"The membrane tears away, and {s.Character.Name} is flushed out of the enclosed space in a rush of fluids, " +
-                    $"tumbling into the larger chamber beyond. The fluid is warm and viscous, carrying {s.Character.Name} with surprising force. " +
-                    $"As {s.Character.Name} emerges, they find themselves lying on a slick, metallic surface, " +
-                    $"surrounded by the eerie, mechanical environment of the larger chamber.");*/
-
-                _ = s.SendAsync($"Suddenly, the floor beneath you begins to shift and open. " +
-                    $"The membrane tears away, and you are flushed out of the enclosed space in a rush of fluids, " +
-                    $"tumbling into the larger chamber beyond. The fluid is warm and viscous, carrying you with surprising force. " +
-                    $"As you emerge, you find yourself lying on a slick, metallic surface, " +
-                    $"surrounded by the eerie, mechanical environment of the larger chamber.");
-                _ = s.MoveCharToRoomAndSendDescriptionAsync(creationChamber);
-                s.Character.MoveToGroup(emptyIncubatorPod);
-
-                /*s.Character.Journal.AddNewEntry(
-                    JournalKey.TheMecharions, 
-                    "I've escaped the pod. The chamber I'm in is vast, " + 
-                    "filled with more incubation pods, " + 
-                    "all connected to an intricate network of cables and machinery. " + 
-                    "A towering machine looms in the center, tending to the pods. " + 
-                    "I need to figure out where I am and why I was created here.");*/
-            };
-
             Item umbilicalTube = new Item(
                 "Umbilical Tube",
                 "The umbilical tube is a disturbing technology, connecting you to the enclosure. " +
@@ -211,8 +182,7 @@ namespace fire_ash_server.World.BioMechWorld.Complex
                 ocularSentinel.GoToRoom(incubator);
                 ocularSentinel.MoveToGroup(s.Character);
 
-                // Legacy incubator callback, retired with the room's Action events.
-                // incubator.AddOnAfterCombatEvent(() => incubatorRelease(s));
+                s.Character.AddOnAfterCombatEvent(EventKey.ReleaseFromIncubator, true);
             };
 
             int tubeMoveUsed = 0;
@@ -231,7 +201,7 @@ namespace fire_ash_server.World.BioMechWorld.Complex
                         $"You notice the intricate mechanical elements, " +
                         "and with precise understanding, manage to disconnect it without causing harm. " +
                         "The tube detaches with a soft hiss, and you feel a slight release of pressure as it comes free.");
-                    incubatorRelease(s);
+                    await BioMechEvents.ReleaseFromIncubator(s, s.Character);
                     return "";
                 },
                 async (s) =>
@@ -272,7 +242,7 @@ namespace fire_ash_server.World.BioMechWorld.Complex
                         "The tube tears free with a violent jerk, and a brief sting of pain shoots through you before a rush of relief as it detaches. " +
                         "Blood trickles from the wound left behind.");
                     s.Character.TakeDamage(new Damage(new Roll(new Die(1, 1), 0, RollType.Damage, s.Character), DamageType.None), umbilicalTube.Name); // Player takes damage regardless of success
-                    incubatorRelease(s);
+                    await BioMechEvents.ReleaseFromIncubator(s, s.Character);
                     return "";
                 },
                 async (s) =>

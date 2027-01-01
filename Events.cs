@@ -11,6 +11,7 @@ using fire_ash_server.Moves.Attacks;
 using fire_ash_server.Props;
 using fire_ash_server.Props.Items;
 using fire_ash_server.World;
+using fire_ash_server.World.BioMechWorld;
 using fire_ash_server.World.BioMechWorld.Temple;
 using fire_ash_server.World.Goldfield;
 using fire_ash_server.World.Goldfield.Cave;
@@ -58,6 +59,14 @@ namespace fire_ash_server
             events.Add(Description(EventKey.VexisBlocksPassage), BlockPassage("Vexis"));
             events.Add(Description(EventKey.LilyBlocksPassage), BlockPassage("Lily"));
             events.Add(Description(EventKey.PuristGate), ZigzaggingStairway.PuristGate);
+            events.Add(Description(EventKey.ShadecreeperAmbush), BioMechEvents.ShadecreeperAmbush);
+            events.Add(Description(EventKey.NexusBridgeBreeze), BioMechEvents.NexusBridgeBreeze);
+            events.Add(Description(EventKey.SqueeEscapes), BioMechEvents.SqueeEscapes);
+            events.Add(Description(EventKey.WeaponsTraderNod), BioMechEvents.WeaponsTraderNod);
+            events.Add(Description(EventKey.ArmorTraderGreeting), BioMechEvents.ArmorTraderGreeting);
+            events.Add(Description(EventKey.AuroraHealing), BioMechEvents.AuroraHealing);
+            events.Add(Description(EventKey.EriskaHealing), BioMechEvents.EriskaHealing);
+            events.Add(Description(EventKey.ReleaseFromIncubator), BioMechEvents.ReleaseFromIncubator);
         }
 
         public static async Task<bool> RunEvents(Soul soul, Prop prop, ThreadSafeList<EventKey> events,
@@ -379,46 +388,5 @@ namespace fire_ash_server
             };
         }
 
-        /*
-        public static void AddCharacterMoveFromCharacterAndIsAttacked(Character attackingCharacter)
-        {
-            attackingCharacter.AddOnBeforeMoveFromEvent(async (soul) => {
-                if (attackingCharacter.InCombat)
-                    return false;
-                if (attackingCharacter.Dead)
-                    return false;
-                if (soul.Character.IsHidden())
-                    return false; //idealy this would would not trigger the event so it could be re-run..
-
-
-                Move move = new MeleeAttack(attackingCharacter.Soul, soul.Character);
-                await move.Execute(attackingCharacter.Soul, soul.Character);
-
-                return true; 
-            }, 
-            true);
-        }
-
-        public static void AddCharacterMoveToAndIsrangedAttacked(Character attackingCharacter, Prop moveTo)
-        {
-            moveTo.AddOnAfterMoveToEvent(async (soul) =>
-            {
-                if (attackingCharacter.InCombat)
-                    return false;
-                if (attackingCharacter.Dead)
-                    return false;
-                if (soul.Character.IsHidden())
-                    return false;
-                if (!attackingCharacter.EquippedItems.TryGetValue(Enums.InventorySlot.Ranged, out Item? rangedWeaoon))
-                    return false;
-
-                Move move = new RangedAttack(attackingCharacter.Soul, soul.Character);
-                await move.Execute(attackingCharacter.Soul, soul.Character);
-
-                return true;
-            },
-            true);
-        }
-        */
     }
 }

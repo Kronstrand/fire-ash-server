@@ -76,26 +76,13 @@ namespace fire_ash_server.World.BioMechWorld.Complex
             weaponsTrader.GoToRoom(weaponStallRoom);
             weaponStallRoom.propsInImage.Add(weaponsTrader);
 
-            /*
-            weaponsTrader.AddOnAfterMoveToEvent(
-                (soul) =>
-                {
-                    if (soul.Character.IsHidden()) return Task.FromResult(false);
-
-                    Character movedToCharacter = weaponsTrader;
-                    movedToCharacter.SetLookAt(soul.Character);
-                    _ = soul.SendAsync($"{movedToCharacter.Name} gives you a measured look, a subtle nod suggesting you make a purchase or continue on your journey.");
-
-                    return Task.FromResult(true);
-                },
-                false);
-            */
+            weaponsTrader.AddOnAfterMoveToEvent(EventKey.WeaponsTraderNod, false);
 
             weaponsTrader.AddToInventory(WeaponList.ColtARFifteen());
             weaponsTrader.AddToInventory(WeaponList.HolographicBlade());
             weaponsTrader.AddToInventory(WeaponList.LuminarBaton());
             weaponsTrader.AddToInventory(WeaponList.Machete());
-            //weaponsTrader.AddToInventory(ConsumableList.BookOfDualWield());
+            weaponsTrader.AddToInventory(ConsumableList.BookOfTwoWeapons());
             weaponsTrader.AddToInventory(new Coins(150, 25));
 
 
@@ -146,27 +133,7 @@ namespace fire_ash_server.World.BioMechWorld.Complex
             armorTrader.AddToInventory(ArmorList.SteelShield());
             armorTrader.AddToInventory(new Coins(130, 30));
 
-            /*
-            armorTrader.AddOnAfterMoveToEvent(
-                (soul) =>
-                {
-                    if (soul.Character.IsHidden()) return Task.FromResult(false);
-
-                    Character movedToCharacter = armorTrader;
-                    string[] dialogues =
-                    [
-                        "Armor isn't just metal and plates; it's an art of the old world, refined with a touch of the future. What's your preference, antiquity or innovation?",
-                        "In this stall, each piece of armor carries a legacy. My eye discerns the worth in every alloy. What do you seek, a shield for the soul or a mask for the mind?",
-                        "Under this helmet, vision is clarity. Every curve, every seam, serves a purpose. Tell me, what do you need protection from, the world outside or the one within?"
-                    ];
-                    Random random = new Random();
-                    int index = random.Next(dialogues.Length);
-                    movedToCharacter.Speak(dialogues[index]);
-
-                    return Task.FromResult(true);
-                },
-                false);
-            */
+            armorTrader.AddOnAfterMoveToEvent(EventKey.ArmorTraderGreeting, false);
 
             Room artifactStallRoom = new Room(
                 "Cogs & Curios",
@@ -215,7 +182,7 @@ namespace fire_ash_server.World.BioMechWorld.Complex
 
             artifactTrader.AddToInventory(WeaponList.FlashLight());
             artifactTrader.AddToInventory(ConsumableList.HealthPotion());
-            //artifactTrader.AddToInventory(ConsumableList.ScrollOfEntanglement());
+            artifactTrader.AddToInventory(ConsumableList.ScrollOfEntanglement());
             artifactTrader.AddToInventory(new Coins(90, 40));
 
             new MainHallRoom(bazar);

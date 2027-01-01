@@ -16,10 +16,24 @@ namespace fire_ash_server.World.BioMechWorld
 {
     internal class BioMechCreator
     {
-        public CreationChamber startingRoom;
+        public CreationChamber StartingRoom { get; }
         public BioMechCreator()
         {
-            startingRoom = new CreationChamber();
+            Program.GlobalVariables = new GlobalVariables();
+            SetFactions();
+            StartingRoom = new CreationChamber();
+        }
+
+        public void SetStartingStats(Character player)
+        {
+            player.Strength = 14;
+            player.Dexterity = 13;
+            player.Constition = 11;
+            player.Intelligence = 12;
+            player.Wisdom = 10;
+            player.Charisma = 10;
+            player.HP = 15;
+            player.CurrentHP = player.HP;
         }
 
         public void SetFactions()

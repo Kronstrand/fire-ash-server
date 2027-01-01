@@ -27,6 +27,22 @@ namespace fire_ash_server
 {
     internal class GameLoop
     {     
+        private BioMechCreator? mecharions;
+
+        private void CreateSolthera()
+        {
+            Program.WorldSoul.World = GoldfieldCreator.Create(
+                !File.Exists(Path.Combine(Program.SaveFolder, "soulstoned_NPCs.json")));
+            LoadPersistedWorld();
+        }
+
+        private void CreateMecharions()
+        {
+            Program.SaveFolder = Path.Combine(Program.SaveFolder, "Mecharions");
+            mecharions = new BioMechCreator();
+            Program.WorldSoul.World = Program.WorldSoul.GetRoom(RoomKey.CreationChamber);
+        }
+
         public async Task Open(int port, string[] args)
         {
             bool isProduction = Environment.MachineName == "moonzone";
@@ -39,16 +55,20 @@ namespace fire_ash_server
             Behavior.InitBehavior();
             Dialogues.InitDicts();
 
-            Program.WorldSoul.World = GoldfieldCreator.Create(
-                !File.Exists(
-                    Path.Combine(Program.SaveFolder, "soulstoned_NPCs.json")));
+            var world = new ConfigurationBuilder().AddCommandLine(args).Build()["world"];
+            switch (world?.ToLowerInvariant())
+            {
+                case null:
+                case "solthera":
+                    CreateSolthera();
+                    break;
+                case "mecharions":
+                    CreateMecharions();
+                    break;
+                default:
+                    throw new ArgumentException("Expected --world=solthera or --world=mecharions.");
+            }
 
-            //Program.WorldSoul.World = new BioMechCreator();
-            //Program.WorldSoul.World = new CyberTempleCreator();
-
-
-            LoadPersistedWorld();
-            //Program.WorldTick.StartWorldEventQueue();
             Program.WorldTick.StartRoomsLoop();
 
             var builder = WebApplication.CreateBuilder(args);
@@ -138,17 +158,11 @@ namespace fire_ash_server
                 else
                 {
                     soul.Character = new Character(soul, "Player" + Program.WorldSoul.Souls.Count);
-                    /*soul.Character.Strength = 14;
-                    soul.Character.Dexterity = 13;
-                    soul.Character.Constition = 11;
-                    soul.Character.Intelligence = 12;
-                    soul.Character.Wisdom = 10;
-                    soul.Character.Charisma = 10;*/
                     //soul.Character.AddFeat(FeatKey.Stealth);
                     soul.Character.AddFeat(FeatKey.MeleeAttack);
                     //soul.Character.AddFeat(FeatKey.DualWield);
                     soul.Character.AddFeat(FeatKey.RangedAttack);
-                    soul.Character.AddToInventory(new Coins(10, 10)); // For playtesting
+                    //soul.Character.AddToInventory(new Coins(10, 10)); // For playtesting
                     //soul.Character.AddToInventory(ConsumableList.BoneDust()); // For playtesting
                     //soul.Character.AddEquippedItem(InventorySlot.MainHand, WeaponList.ShortSword()); // For playtesting
                     //soul.Character.AddEquippedItem(InventorySlot.OffHand, WeaponList.Torch()); // For playtesting
@@ -168,66 +182,21 @@ namespace fire_ash_server
                     soul.Character.AddToInventory(ArmorList.DriftersVest());
                     soul.Character.AddToInventory(new Coins(7000, 30));*/
 
-                    await soul.SendAsync("Welcome to Fire & Ashes: The Death of Solthera.");
-
-                    await soul.SendAsync("The world continues in the aftermath. " +
-                        "Its regions no longer share a common rhythm. Each has settled into its own way of enduring.\n\n" +
-                        "You begin in Goldfield, where human settlements and farmlands preserve the appearance of a world that has already ended. " +
-                        "People trade, tend failing crops, and repeat old prayers with quiet, fragile insistence, pretending the old rules still apply. " +
-                        "It is a place of anxious dignity, where everyone knows the soil is fading, but no one dares to say it aloud.");
-
-                                        /*
-                                        await soul.SendAsync(
-                                           "Welcome to Fire & Ashes: Death of Solthera.");
-
-                                        await soul.SendAsync(
-                                            "The world continues in the aftermath of the Death of Solthera.\n\n" +
-
-                                            "Its regions no longer share a rhythm. Each follows its own distinct order.\n\n" +
-
-                                            "In Goldfield, human settlements and farmlands preserve the appearances of a world that has already ended. People trade, tend failing crops, and repeat old prayers with a quiet, fragile insistence, pretending the old rules still apply. It is a place of anxious dignity, where everyone knows the soil is fading but no one dares to say it aloud.\n\n" +
-
-                                            "In Rot-Blight, orc-held steads and industrial decay are bound into grim routine along the wetlands. Heat, manual toil, and rot are part of daily life there, folded into the same repeated processes that keep things functioning.\n\n" +
-
-                                            "You do not arrive at the world as a whole, only within one of its continuing places.\n\n" +
-
-                                            "Where you will take your place?"
-                                            );*/
-
-                    //string locations = $"1) Goldfield" + "\n2) The Rot-Blight Steading";
-                    //await soul.SendPossibleMovesAsync(locations);
-
-                    RoomKey startingRoom = RoomKey.GoldfieldSquare;
-                    soul.Character.Kindred = Kindred.Human;
-                    /*
-                    while (true)
+                    if (mecharions != null)
                     {
-                        string startingInput = await soul.AwaitInput(false);
-                        if (startingInput == "1")
-                        {
-                            soul.Character.Kindred = Kindred.Human;
-                            soul.Character.SetFaction(FactionKey.Goldfield);
-                            startingRoom = RoomKey.GoldfieldSquare;
-                            break;
-                        }
-                        else if (startingInput == "2")
-                        {
-                            soul.Character.Kindred = Kindred.Orc;
-                            
-                            soul.Character.Strength += 2;
-                            soul.Character.Dexterity -= 1;
-                            soul.Character.Constition += 2;
-                            soul.Character.Intelligence -= 1;
-                            soul.Character.Charisma -= 2;
-                            soul.Character.SetFaction(FactionKey.KettleKeepers);
-                            startingRoom = RoomKey.RotBlightSteading;
-                            break;
-                        }
-
-                        await soul.SendAsync("Invalid input. Please choose a gender.");
-                        await soul.SendPossibleMovesAsync(locations);
+                        await soul.SendAsync("Welcome to Fire & Ashes: The Mecharions.");
                     }
-                    */
+                    else
+                    {
+                        await soul.SendAsync("Welcome to Fire & Ashes: The Death of Solthera.");
+
+                        await soul.SendAsync("The world continues in the aftermath. " +
+                            "Its regions no longer share a common rhythm. Each has settled into its own way of enduring.\n\n" +
+                            "You begin in Goldfield, where human settlements and farmlands preserve the appearance of a world that has already ended. " +
+                            "People trade, tend failing crops, and repeat old prayers with quiet, fragile insistence, pretending the old rules still apply. " +
+                            "It is a place of anxious dignity, where everyone knows the soil is fading, but no one dares to say it aloud.");
+                    }
+                    soul.Character.Kindred = Kindred.Human;
 
                     await soul.SendAsync("What gender are you?");
 
@@ -285,7 +254,10 @@ namespace fire_ash_server
 
                     await soul.SendAsync("A name remembered.");
 
-                    soul.Character.HP = 14 + soul.Character.GetModifer(Ability.Constitution);
+                    if (mecharions != null)
+                        mecharions.SetStartingStats(soul.Character);
+                    else
+                        soul.Character.HP = 14 + soul.Character.GetModifer(Ability.Constitution);
                     soul.Character.Faction = Character.NewPersonalFaction(soul.Character.Name);
 
                     string messageToSoul =
@@ -293,16 +265,10 @@ namespace fire_ash_server
                         soul.Character.StatsToString();
                     await soul.SendAsync(messageToSoul + "\n\n");
 
+                    Room startingRoom = mecharions?.StartingRoom.CreateIncubator()
+                        ?? Program.WorldSoul.GetRoom(RoomKey.GoldfieldSquare);
                     await soul.MoveCharToRoomAndSendDescriptionAsync(startingRoom);
                 }
-
-                
-                //await soul.MoveCharToRoomAndSendDescriptionAsync(RoomKey.AbandonedArcade);                
-                //if (Program.WorldSoul.World == null)
-                //    throw new Exception("World is not initiatited and is null");
-                //await soul.MoveCharToRoomAndSendDescriptionAsync(RoomKey.GoldfieldSquare);
-                //await soul.MoveCharToRoomAndSendDescriptionAsync(Program.WorldSoul.World.startingRoom.CreateIncubator());
-                //await soul.MoveCharToRoomAndSendDescriptionAsync(RoomKey.ThresholdOfTheNameless);
 
                 await soul.SendAsync($"$[setPlayerName]{soul.Character.NameWithTitle()}$[setPlayerNameEnd]");
                 soul.InitToolTipCounters();
