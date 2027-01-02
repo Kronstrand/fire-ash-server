@@ -120,7 +120,7 @@ namespace fire_ash_server.World
             {
                 if (!victim.NeedsToBreathe)
                 {
-                    room.BroadcastToSoulsInRoom($"{victim.Name} is unaffected by the bone dust.");
+                    room.BroadcastToSoulsInRoom($"The dust hangs about {victim.Name}, waiting for a breath that never comes.");
                     continue;
                 }
 
