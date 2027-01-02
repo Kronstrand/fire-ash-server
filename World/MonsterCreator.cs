@@ -188,7 +188,7 @@ namespace fire_ash_server.World
             //skeleton.AddFeat(FeatKey.DarkVision); // Enables it to see in the dark, typical for undead creatures
 
             // Optional: Add some simple loot or effects
-            skeleton.AddToInventory(Coins.GenerateCoins(5));
+            //skeleton.AddToInventory(Coins.GenerateCoins(5));
 
             // Skeleton hit reactions
             if (!Character.hitReactions.ContainsKey(skeleton.Name))
@@ -422,7 +422,7 @@ namespace fire_ash_server.World
                 "It moves with deliberate control, every motion precise, as if nothing is wasted.",
                 Kindred.None,
                 CreatureType.Beast,
-                12,  // strength
+                10,  // strength
                 15,  // dexterity
                 10,  // constitution
                 6,   // intelligence

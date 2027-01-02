@@ -54,7 +54,7 @@ namespace fire_ash_server.World.Goldfield.Fields
             );
             graveyard.AddExit(toMausoleum);
 
-            graveyard.CreateRespawningMonster(MonsterCreator.Skeleton, 3, 10, 1, gravestones);
+            graveyard.CreateRespawningMonster(MonsterCreator.Skeleton, 4, 12, 1, toMausoleum);
 
             if (!initProps)
                 return graveyard;

@@ -135,19 +135,22 @@ namespace fire_ash_server.World
             ten.AddChoice("I'll think about it.", new DialogueNode("Take your time. It's a family tradition."));
             bargain.AddChoice("I'll think about it.", new DialogueNode("Of course. That's how it starts."));
 
-            var burn = new DialogueChoice("Take Vey's offer and let her burn the ledger.", dm =>
+            static DialogueChoice BurnLedger(string text, bool acceptGold) => new DialogueChoice(text, dm =>
             {
                 Character player = dm.Initiater!;
                 Character vey = dm.SpeakingCharacter;
                 if (!ThievesDen.ResolveLedger(player, FlagKey.LedgerBurned))
                     return new DialogueNode("No exchange today, then.");
-                return new DialogueNode(_ =>
-                    $"Vey counts ten gold into {Helpers.FormatPossessive(player.Name)} hand. She feeds the book to a lamp, one page at a time.\n" +
+                string action = acceptGold
+                    ? $"Vey counts ten gold into {Helpers.FormatPossessive(player.Name)} hand. She feeds the book to a lamp, one page at a time."
+                    : "Vey leaves the gold on the table and feeds the book to the lamp, one page at a time.";
+                return new DialogueNode(_ => action + "\n" +
                     "\"Father made me count out the ransom. I was twelve. I remember being pleased I'd got the sums right.\"")
                 {
-                    OnAfterEvent = _ => ThievesDen.RevealFate(player, vey, FlagKey.LedgerBurned)
+                    OnAfterEvent = _ => ThievesDen.RevealFate(player, vey, FlagKey.LedgerBurned, acceptGold)
                 };
             }, dm => dm.Initiater!.Inventory.Items.Any(i => i.Name == Names.FloodLedger));
+            var burn = BurnLedger("Take Vey's offer and let her burn the ledger.", acceptGold: true);
             var binding = new DialogueNode(_ =>
                 "Vey reaches for the red book, then draws her hand back.\n\"How far did you get?\"");
             DialogueNode confession = new DialogueNode(_ =>
@@ -173,6 +176,14 @@ namespace fire_ash_server.World
             confession.AddChoice("What would you have done in your father's place?", dilemma);
             dilemma.AddChoice("Let Orren hear the truth, then.", choice);
             dilemma.AddChoice("I'm keeping it for now.", new DialogueNode("Then keep it dry."));
+            var kindness = new DialogueNode(_ =>
+                "Vey looks down at the ledger.\n\"I should like to believe that.\"\n" +
+                "She draws the nearest oil lamp towards her.\n" +
+                "\"I'd rather he hated me for lying than hated himself for living.\"\n" +
+                "She holds the last page just above the flame.");
+            dilemma.AddChoice("Sometimes a lie is the last kindness we have left to give.", kindness);
+            kindness.AddChoice(BurnLedger("[Let her burn it.]", acceptGold: false));
+            kindness.AddChoice("No. Orren deserves to know.", choice);
             choice.AddChoice("Push the gold back. \"I'll take it to him.\"", new DialogueNode(_ =>
                 "Vey nods. She leaves the gold where it is.\n\"Stay with him while he reads it. Please.\""));
             choice.AddChoice(burn);

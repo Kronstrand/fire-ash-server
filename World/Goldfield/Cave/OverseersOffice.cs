@@ -23,7 +23,7 @@ namespace fire_ash_server.World.Goldfield.Cave
                 "sunkenCountingHouse.desk") { HoldsDescription = "inside the" };
             accounts.AddItem(desk);
 
-            accounts.CreateRespawningMonster(MonsterCreator.DrownedWheelman, 5, 10, 3, desk);
+            accounts.CreateRespawningMonster(MonsterCreator.DrownedWheelman, 5, 10, 1, desk);
 
             if (initProps)
             {

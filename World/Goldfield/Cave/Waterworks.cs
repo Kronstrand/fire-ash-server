@@ -46,7 +46,7 @@ namespace fire_ash_server.World.Goldfield.Cave
                 "A wooden door marked 'Overseer' stands open. An oak desk fills most of the little office beyond.",
                 accounts, $"{sluice.RoomKey}To{accounts.RoomKey}"));
 
-            sluice.CreateRespawningMonster(MonsterCreator.DrownedWheelman, 10, 20, 3, exitToFloodedCavern);
+            sluice.CreateRespawningMonster(MonsterCreator.DrownedWheelman, 10, 20, 1, exitToFloodedCavern);
 
             return sluice;
         }

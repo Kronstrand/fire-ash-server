@@ -78,7 +78,7 @@ namespace fire_ash_server.World.Goldfield.Cave
             );
             goldfieldCave.AddExit(toFarmland);
 
-            //goldfieldCave.CreateRespawningMonster(MonsterCreator.Wolf, 5, 17, 1, null);
+            goldfieldCave.CreateRespawningMonster(MonsterCreator.Wolf, 5, 17, 1, null);
 
             return goldfieldCave;
         }

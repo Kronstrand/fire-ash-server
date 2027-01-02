@@ -61,7 +61,7 @@ namespace fire_ash_server.World.Goldfield.Cave
                 loft, $"{stairs.RoomKey}To{loft.RoomKey}");
             stairs.AddExit(exitToLoft);
 
-            loft.CreateRespawningMonster(MonsterCreator.DrownedWheelman, 7, 16, 3, exitToLoft);
+            stairs.CreateRespawningMonster(MonsterCreator.DrownedWheelman, 7, 16, 1, exitToLoft);
 
             return stairs;
         }

@@ -604,6 +604,7 @@ namespace fire_ash_server.Props
             lock (TradeLock)
             {
                 if (!item.Sellable || item.HeldByCharacter() != seller ||
+                    (seller.IsTrader && item.HeldBy != seller.Inventory) ||
                     !TransferCoinTo(seller, price.Gold, price.Silver))
                     return false;
 

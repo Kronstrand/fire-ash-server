@@ -111,7 +111,7 @@ namespace fire_ash_server.World.Goldfield.Cave
             return true;
         }
 
-        public static void RevealFate(Character player, Character recipient, FlagKey outcome)
+        public static void RevealFate(Character player, Character recipient, FlagKey outcome, bool acceptedGold = false)
         {
             string vision = outcome == FlagKey.LedgerBurned
                 ? "The last page curls in the flame. You smell wet paper. One by one the lamps go out.\n" +
@@ -129,9 +129,11 @@ namespace fire_ash_server.World.Goldfield.Cave
                 "The dead are living the last hours before that second flood, over and over.");
             bool burned = outcome == FlagKey.LedgerBurned;
             string feat = Helpers.Description(burned ? FeatKey.PrincessesFavour : FeatKey.EchoOfTheNinthBell);
+            string payment = acceptedGold
+                ? "You open your hand. The ten gold coins crumble into dust between your fingers.\n\n"
+                : "";
             _ = player.Soul.SendAsync((burned
-                ? "You open your hand. Ten small copper pennies lie in your palm, green with age.\n" +
-                  "As you watch, they crumble into dust.\n\nSome secrets are worth more than gold."
+                ? payment + "Some secrets are worth more than gold."
                 : "Sometimes, just before danger strikes, you hear a distant bell.") +
                 "\nPermanent feat gained: " + Feats.DescribeSkills(feat));
             recipient.ModifyPersonalRelationshipAndBroadcast(player, 3);

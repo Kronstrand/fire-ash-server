@@ -398,10 +398,10 @@ namespace fire_ash_server
                 else if (Character.LookAt is Inventory)
                 {
                     Inventory inventory = (Inventory)Character.LookAt;
-                    Character? tagetCharacter = inventory.HeldByCharacter();
-                    if (tagetCharacter != null)
-                        foreach(KeyValuePair<InventorySlot, Item> SlotAndItem in tagetCharacter.EquippedItems)
-                            AddPossibleMove(new LookAt(this, SlotAndItem.Value));
+                    Character? owner = inventory.HeldByCharacter();
+                    if (owner != null && owner != Character.TradingWith)
+                        foreach (Item equipped in owner.EquippedItems.Values)
+                            AddPossibleMove(new LookAt(this, equipped));
 
                     foreach (Item item in inventory.Items)
                     {
@@ -421,7 +421,7 @@ namespace fire_ash_server
 
                     if (Character.TradingWith != null && item.Sellable)
                     {
-                        if (item.HeldByCharacter() == Character.TradingWith)
+                        if (item.HeldBy == Character.TradingWith.Inventory)
                             AddPossibleMove(new BuyItem(this, item, Character.TradingWith));
                         else if (item.HeldByCharacter() == Character)
                             AddPossibleMove(new SellItem(this, item, Character.TradingWith));
