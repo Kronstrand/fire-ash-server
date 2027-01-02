@@ -653,7 +653,8 @@
               "RelativeToolTip": "Soul.cs",
               "ViewState": "AgIAAIwCAAAAAAAAAAAQwJoCAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-08-14T11:44:50.937Z"
+              "WhenOpened": "2026-08-14T11:44:50.937Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -785,7 +786,8 @@
               "RelativeToolTip": "Moves\\BuyItem.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAiAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-29T15:33:53.307Z"
+              "WhenOpened": "2026-12-29T15:33:53.307Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",

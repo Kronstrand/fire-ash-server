@@ -16,7 +16,7 @@ namespace fire_ash_server.World.Goldfield.Cave
         private static bool HasNimEffect(Character player) =>
             player.BuffDebuffs.Any(b => b.Name is Blessing or Curse or Rejection);
 
-        public static Room Create()
+        public static Room Create(bool initProps)
         {
             Room river = new Room(RoomKey.UndergroundRiver, "Underground River",
                 "A narrow bank of smooth grey pebbles lies between the river and the cavern wall. " +
@@ -32,12 +32,28 @@ namespace fire_ash_server.World.Goldfield.Cave
                 "Someone has scratched a prayer into the rock at his knees. 'Nim, god of thieves, look the other way.'",
                 "undergroundRiver.shrine")
             { HoldsDescription = "resting in the palm of the" };
+            if (initProps)
+                AddOffering(shrine, 2);
+
             shrine.AddMove(new Move(MoveKey.offer.ToString(), "Place one gold coin in Nim's palm. (Religion)",
                 soul => soul.Character.GetCoins()?.Gold >= OfferingCost && !HasNimEffect(soul.Character),
                 soul => MakeOffering(soul, shrine)));
             river.AddItem(shrine);
 
             return river;
+        }
+
+        private static void AddOffering(Item shrine, int gold)
+        {
+            Coins? pile = shrine.Items.OfType<Coins>().FirstOrDefault();
+            if (pile == null)
+            {
+                pile = new Coins(gold, 0);
+                pile.AddOnAfterPickUpEvent(EventKey.TakeNimsOffering, true);
+                shrine.AddItem(pile);
+            }
+            else
+                pile.SetValues(pile.Gold + gold, pile.Silver);
         }
 
         private static Task MakeOffering(Soul soul, Item shrine)
@@ -57,15 +73,7 @@ namespace fire_ash_server.World.Goldfield.Cave
                 else
                     purse.SetValues(purse.Gold - OfferingCost, purse.Silver);
 
-                Coins? pile = shrine.Items.OfType<Coins>().FirstOrDefault();
-                if (pile == null)
-                {
-                    pile = new Coins(OfferingCost, 0);
-                    pile.AddOnAfterPickUpEvent(EventKey.TakeNimsOffering, true);
-                    shrine.AddItem(pile);
-                }
-                else
-                    pile.SetValues(pile.Gold + OfferingCost, pile.Silver);
+                AddOffering(shrine, OfferingCost);
 
                 player.BroadcastToSoulsInRoom($"{player.Name} places one gold coin in Nim's palm.");
                 ResolveNimCheck(player, offering: true);

@@ -54,12 +54,12 @@ namespace fire_ash_server.Moves
                 else
                 {
                     string grabDescriptions;
-                    if (item is Coins && PropPosition is Item container)
+                    if (item is Coins && PropPosition is Item or Room)
                     {
                         // Another player may have taken or added coins since the menu was shown.
                         lock (Character.TradeLock)
                         {
-                            if (!container.Items.Contains(item))
+                            if (!PropPosition.Items.Contains(item))
                                 return;
                             grabDescriptions = soul.Character.AddToInventory(item);
                         }

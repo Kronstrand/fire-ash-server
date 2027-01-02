@@ -88,7 +88,9 @@ Now the world persists, but no longer in agreement with itself. Growth, decay, a
             caretaker.AddFeat(FeatKey.MeleeAttack);
             caretaker.Faction = Program.WorldSoul.GetFaction(FactionKey.Goldfield);
             caretaker.GoToRoom(templeOfLorath);
-            caretaker.MoveToGroup(altar);
+            caretaker.SetPost(altar);
+            caretaker.BehaviorKey = BehaviorKey.TempleCaretaker;
+            caretaker.NextAmbientAction = DateTime.UtcNow.AddSeconds(15);
             caretaker.SetDialogue(DialogueKey.CaretakerTempleOfLorath);
             caretaker.AddToInventory(new Coins(100,0));
 

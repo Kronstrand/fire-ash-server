@@ -59,6 +59,9 @@ namespace fire_ash_server.Moves
                 else
                     await soul.SendAsync($"{consumable.Name} doesn't do anything and is discarded."); //should not happen
 
+                if (consumable.HasTarget)
+                    Type = consumable.WasNotConsumed ? MoveType.MinorAction : MoveType.Action;
+
                 if (consumable.WasNotConsumed)
                 {
                     consumable.WasNotConsumed = false;

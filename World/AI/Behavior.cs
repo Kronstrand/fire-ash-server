@@ -1,6 +1,7 @@
 using fire_ash_server.Enums;
 using fire_ash_server.Moves;
 using fire_ash_server.Props;
+using fire_ash_server.Props.Items;
 using fire_ash_server.World.AI;
 using static fire_ash_server.Helpers;
 
@@ -21,6 +22,7 @@ namespace fire_ash_server.World
             behaviors.TryAdd(BehaviorKey.KettleRunner, UpdateKettleRunner);
             behaviors.TryAdd(BehaviorKey.KettleGuard, UpdateKettleGuard);
             behaviors.TryAdd(BehaviorKey.ReturnToPost, UpdateReturnToPost);
+            behaviors.TryAdd(BehaviorKey.TempleCaretaker, UpdateTempleCaretaker);
             goalActionsByBehaviorKey.TryAdd(BehaviorKey.KettleRunner, new Dictionary<Goal, GoalAction>
             {
                 [Goal.GatherGoldberries] = new GoalAction(GatherGoldberries, Goal.DeliverGoldberries, null, false),
@@ -46,6 +48,56 @@ namespace fire_ash_server.World
                 npc.AI_TravelTo(home);
             else if (home.GetPropsInRoom().FirstOrDefault(p => p.Id == npc.PostPropId) is Prop post)
                 _ = new MoveTo(npc.Soul, post).Execute(npc.Soul);
+        }
+
+        private static void UpdateTempleCaretaker(Character caretaker)
+        {
+            if (caretaker.Dead || caretaker.InCombat || caretaker.SpeakingTo != null ||
+                caretaker.TradingWith != null || caretaker.HasCondition(Condition.Stunned) ||
+                caretaker.HasCondition(Condition.Rooted) || DateTime.UtcNow < caretaker.NextAmbientAction)
+                return;
+
+            Room room = caretaker.CurrentRoom;
+            bool atPost = caretaker.CanSpeakHere();
+            Coins? coins;
+            if (atPost)
+            {
+                if (DateTime.UtcNow < caretaker.LastAmbientAction.AddSeconds(15))
+                    return;
+                caretaker.LastAmbientAction = DateTime.UtcNow;
+                coins = room.Items.OfType<Coins>().FirstOrDefault(c => !c.IsHidden());
+                if (coins == null)
+                    return;
+
+                if (caretaker.IsInGroupWith(coins) != true)
+                {
+                    caretaker.NextAmbientAction = DateTime.UtcNow.AddSeconds(2);
+                    _ = new MoveTo(caretaker.Soul, coins).Execute(caretaker.Soul);
+                    caretaker.TryEnableCombat();
+                    return;
+                }
+            }
+            else
+            {
+                coins = caretaker.LookAt as Coins;
+                if (room.RoomKey != caretaker.PostRoomKey || coins == null ||
+                    !room.Items.Contains(coins) || caretaker.IsInGroupWith(coins) != true)
+                {
+                    UpdateReturnToPost(caretaker);
+                    return;
+                }
+            }
+
+            caretaker.NextAmbientAction = DateTime.UtcNow.AddSeconds(2);
+            lock (Character.TradeLock)
+            {
+                if (!room.Items.Contains(coins) || coins.IsHidden())
+                    return;
+                _ = new Grab(caretaker.Soul, coins).Execute(caretaker.Soul);
+                if (!room.Items.Contains(coins))
+                    caretaker.Speak("Ah, a gift from Lorath!");
+            }
+            caretaker.TryEnableCombat();
         }
 
         private static void UpdateKettleGuard(Character guard)

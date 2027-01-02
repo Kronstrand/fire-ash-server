@@ -43,7 +43,7 @@ namespace fire_ash_server.World.Goldfield.Cave
 
             Room gullet = WhistlingPassage.Create();
             Room den = ThievesDen.Create(initDen);
-            Room river = UndergroundRiver.Create();
+            Room river = UndergroundRiver.Create(initDen);
             Room toll = TollBridge.Create(initDen, gullet, den, river);
             Room loft = BellLoft.Create(initDen);
             Room row = FloodedCavern.Create(initDen);
