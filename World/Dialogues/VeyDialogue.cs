@@ -191,7 +191,7 @@ namespace fire_ash_server.World
             confession.AddChoice("I'm keeping it for now.", new DialogueNode("Then keep it dry."));
             foreach (var node in new[] { offer, families, flood, petition, ada, admission, protect, truth, bargain, lamp, ten, debt })
                 node.AddChoice(showBook);
-            var insight = new DialogueChoice("Why are you telling me where to find your brother? (Insight)", dm =>
+            var insight = new DialogueChoice("Are you suggesting I tell your brother? (Insight)", dm =>
             {
                 Character player = dm.Initiater!;
                 Character vey = dm.SpeakingCharacter;
@@ -204,7 +204,7 @@ namespace fire_ash_server.World
                 var answer = success
                     ? new DialogueNode(_ =>
                         "Vey starts to smile. For a moment it looks as though she has an answer ready.\n" +
-                        "\"Because I've had twenty years to decide what to do with that book.\"\n" +
+                        "\"I've had twenty years to decide what to do with that book.\"\n" +
                         "She slides a gold piece towards you.\n\"Perhaps you'll be quicker.\"")
                     : new DialogueNode("I like to know what a person's loyalty costs. Difficult to establish without a competing offer.");
                 foreach (var reply in dm.CurrentNode.Choices.Where(dm.ChoiceIsValid))
@@ -213,7 +213,6 @@ namespace fire_ash_server.World
             }, dm => !dm.Initiater!.HasFlag(FlagKey.QuestionedVeysOffer, dm.SpeakingCharacter.Id));
             bargain.AddChoice(insight);
             lamp.AddChoice(insight);
-            ten.AddChoice(insight);
             confession.AddChoice(insight);
             var returning = new DialogueNode(_ =>
                 "Vey stops a spinning coin with the flat of her hand.\n\"Go on. I'm listening.\"");

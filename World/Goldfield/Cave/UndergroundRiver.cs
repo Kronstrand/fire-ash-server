@@ -24,7 +24,7 @@ namespace fire_ash_server.World.Goldfield.Cave
                 "A small shrine is cut into the cavern wall. A hooded man carved from the rock kneels inside, one palm held out. " +
                 "A broken oar turns slowly in an eddy where a channel branches off the river. " +
                 "The channel runs beneath an old waterworks, a long building of massive stone blocks streaked with rust. " +
-                "A round stone tower rises from one side of the building, well above the bridge.");
+                "A round stone tower rises from one side of the building and disappears through an opening in the cavern ceiling.");
 
             Item shrine = new Item("Riverside Shrine", "Beside the river",
                 "The hooded man covers his eyes with one hand. Between two fingers, a single eye peeks out. " +
